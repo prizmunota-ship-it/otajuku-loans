@@ -64,7 +64,7 @@
     /* ===== カレンダー表示用のデータ変換 =====
        scheduleDataは編集しやすさ優先で date:"15(火)" / "10(木)〜11(金)" という文字列。
        ここで日付を数値に起こしてカレンダーに置く（複数日イベントは期間中の全日に出す）。 */
-    const YEAR = 2026;
+    const monthKey = mo => mo.events[0]?.startDate.slice(0,7) || `${mo.year || 2026}-${String(parseInt(mo.month,10)).padStart(2,'0')}`;
     const WD = ['日', '月', '火', '水', '木', '金', '土'];
     /* 令和8年(2026)の祝日。このカレンダーが扱う8〜12月分のみ。
        9/22は敬老の日(21)と秋分の日(23)に挟まれるため「国民の休日」。12月に祝日はない。
@@ -84,10 +84,10 @@
         const s = (ev.date.match(/^(\d+)/) || [])[1];
         if (!s) return;
         const e = (ev.date.match(/〜\s*(\d+)/) || [])[1];
-        ALL_EVENTS.push({ ...ev, m: mm, d: parseInt(s, 10), dEnd: e ? parseInt(e, 10) : parseInt(s, 10) });
+        ALL_EVENTS.push({ ...ev, ym: ev.startDate.slice(0,7), m: mm, d: parseInt(s, 10), dEnd: e ? parseInt(e, 10) : parseInt(s, 10) });
       });
     });
-    const MONTHS = scheduleData.map(mo => parseInt(mo.month, 10));
+    const MONTHS = scheduleData.map(monthKey);
 
     // 3ヶ月ごとに分割（行にするため）
     const rows = [];
@@ -375,32 +375,32 @@
       const now = new Date();
       /* 初期表示は「これから予定がある一番近い月」。今月の予定が全て終わっていれば翌月以降を開く。 */
       const initM = (() => {
-        if (now.getFullYear() !== YEAR) return MONTHS[0];
-        const cm = now.getMonth() + 1;
-        const next = MONTHS.find(mm => mm > cm || (mm === cm && ALL_EVENTS.some(e => e.m === mm && e.dEnd >= now.getDate())));
+        const cm = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}`;
+        const next = MONTHS.find(key => key > cm || (key === cm && ALL_EVENTS.some(e => e.ym === key && e.dEnd >= now.getDate())));
         return next || MONTHS[MONTHS.length - 1];
       })();
-      const [m, setM] = useState(initM);
+      const [ym, setM] = useState(initM);
+      const [year, m] = ym.split('-').map(Number);
       const [sel, setSel] = useState(null);
-      const idx = MONTHS.indexOf(m);
-      const lead = new Date(YEAR, m - 1, 1).getDay();
-      const last = new Date(YEAR, m, 0).getDate();
+      const idx = MONTHS.indexOf(ym);
+      const lead = new Date(year, m - 1, 1).getDay();
+      const last = new Date(year, m, 0).getDate();
       const cells = [];
       for (let i = 0; i < lead; i++) cells.push(null);
       for (let d = 1; d <= last; d++) cells.push(d);
       while (cells.length % 7) cells.push(null);
-      const evOf = (d) => ALL_EVENTS.filter(e => e.m === m && d >= e.d && d <= e.dEnd);
-      const monthEvents = ALL_EVENTS.filter(e => e.m === m).sort((a, b) => a.d - b.d);
+      const evOf = (d) => ALL_EVENTS.filter(e => e.ym === ym && d >= e.d && d <= e.dEnd);
+      const monthEvents = ALL_EVENTS.filter(e => e.ym === ym).sort((a, b) => a.d - b.d);
       const shown = sel ? evOf(sel) : monthEvents;
       const go = (step) => { const n = MONTHS[idx + step]; if (n) { setM(n); setSel(null); } };
-      const isToday = (d) => now.getFullYear() === YEAR && now.getMonth() + 1 === m && now.getDate() === d;
+      const isToday = (d) => now.getFullYear() === year && now.getMonth() + 1 === m && now.getDate() === d;
 
       return (
         <div>
           <div className="flex items-center justify-between mb-2">
             <button onClick={() => go(-1)} disabled={idx === 0}
               className={`w-8 h-8 rounded-full font-black text-lg ${idx === 0 ? 'text-amber-200' : 'text-amber-700 hover:bg-amber-100'}`}>‹</button>
-            <div className="font-black text-amber-900 text-base">{YEAR}年 {m}月</div>
+            <div className="font-black text-amber-900 text-base">{year}年 {m}月</div>
             <button onClick={() => go(1)} disabled={idx === MONTHS.length - 1}
               className={`w-8 h-8 rounded-full font-black text-lg ${idx === MONTHS.length - 1 ? 'text-amber-200' : 'text-amber-700 hover:bg-amber-100'}`}>›</button>
           </div>
@@ -413,7 +413,7 @@
               if (!d) return <div key={i} className="bg-white/40 h-10"></div>;
               const evs = evOf(d);
               const on = sel === d;
-              const hol = HOLIDAYS[m + '-' + d];
+              const hol = year === 2026 ? HOLIDAYS[m + '-' + d] : (year === 2027 && m === 1 ? ({1:'元日',11:'成人の日'}[d]) : undefined);
               /* 予定がある日はマスごと色で塗りつぶす（点だと小さくて見落とすため 2026-08-08）。
                  種別が2つ以上ある日は斜めの2色分割にする。 */
               const cols = [...new Set(evs.map(e => EV_HEX[e.type] || EV_HEX['リアル']))];
@@ -474,7 +474,7 @@
             <div className="mb-3 sm:mb-5 text-center">
               <h1 className="text-[0.95rem] sm:text-2xl font-black text-amber-900 flex items-center justify-center gap-1.5 mb-2 tracking-tight whitespace-nowrap">
                 <span className="text-lg sm:text-3xl drop-shadow-sm">🌻</span>
-                <span>令和８年太田塾年間イベント一覧</span>
+                <span>太田塾年間イベント一覧</span>
                 <span className="text-lg sm:text-3xl drop-shadow-sm">🌻</span>
               </h1>
               <div className="flex flex-wrap justify-center gap-2.5 sm:gap-4 text-[10px] sm:text-xs font-bold bg-white px-3 py-1 rounded-full shadow-sm border border-amber-200 mx-auto w-fit">
@@ -531,6 +531,7 @@
                       }
                       return (
                         <div key={colIdx} className="flex-1 relative z-10 flex flex-col">
+                          <div className="text-center text-[10px] font-bold text-amber-800 mb-1">{monthKey(data).slice(0,4)}年</div>
                           <div className="mx-auto bg-amber-500 text-white w-10 h-10 sm:w-11 sm:h-11 rounded-full flex items-center justify-center font-black text-sm sm:text-base border-[3px] border-white shadow-sm z-20 relative">
                             <span>{data.month.replace('月', '')}</span><span className="text-[10px] sm:text-xs ml-0.5">月</span>
                           </div>
