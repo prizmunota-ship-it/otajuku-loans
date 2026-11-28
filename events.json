@@ -923,7 +923,28 @@
         "mapUrl": "https://www.google.com/maps/search/?api=1&query=ANAクラウンプラザホテル福岡",
         "venueMapLink": true,
         "venueUrl": "https://www.anacrowneplaza-fukuoka.jp/restaurant/taoli/",
-        "venueLinkLabel": "中国料理TAO-LI 公式サイト ↗"
+        "venueLinkLabel": "中国料理TAO-LI 公式サイト ↗",
+        "standardDetails": true,
+        "agenda": [
+          [
+            "18:00",
+            "食事・本音トークの交流会スタート"
+          ],
+          [
+            "終了",
+            "終了時刻は未定です"
+          ]
+        ],
+        "venuePhotos": [
+          {
+            "src": "/assets/events/hoeruyoru/taoli-round.jpg",
+            "alt": "中国料理TAO-LIの円卓席",
+            "caption": "TAO-LIの円卓席（会場イメージ／一休.com掲載写真）",
+            "width": 2400,
+            "height": 1200,
+            "wide": true
+          }
+        ]
       }
     ]
   },
@@ -963,7 +984,19 @@
         "notice": "女性で参加希望の方は、男装してご参加ください♥️",
         "attendancePinnedIds": [
           "6c513417f1ee0cbccaf5c10067937c27e631a6352d8c69787660a172cb4209db"
-        ]
+        ],
+        "standardDetails": true,
+        "agenda": [
+          [
+            "18:00",
+            "食事・本音トークの交流会スタート"
+          ],
+          [
+            "終了",
+            "終了時刻は未定です"
+          ]
+        ],
+        "venuePending": true
       }
     ]
   }
