@@ -909,8 +909,8 @@
         "endDate": "2026-12-30",
         "endAt": "2026-12-30T18:00:00+09:00",
         "time": "18:00開始",
-        "location": "ANAクラウンプラザホテル福岡",
-        "venue": "ANAクラウンプラザホテル福岡 中国料理 TAO-LI（個室）\n福岡市博多区博多駅前3-3-3",
+        "location": "確認中（天神・博多周辺）",
+        "venue": "確認中（天神・博多周辺）",
         "fee": "お一人8,000円",
         "note": "年末年始の交流企画",
         "description": [
@@ -920,10 +920,6 @@
           "お互いの価値観や意外な一面を知り、ご縁を深める時間にしましょう✨"
         ],
         "notice": "男性で参加希望の方は、女装してご参加ください♥️",
-        "mapUrl": "https://www.google.com/maps/search/?api=1&query=ANAクラウンプラザホテル福岡",
-        "venueMapLink": true,
-        "venueUrl": "https://www.anacrowneplaza-fukuoka.jp/restaurant/taoli/",
-        "venueLinkLabel": "中国料理TAO-LI 公式サイト ↗",
         "standardDetails": true,
         "agenda": [
           [
@@ -935,16 +931,7 @@
             "終了時刻は未定です"
           ]
         ],
-        "venuePhotos": [
-          {
-            "src": "/assets/events/hoeruyoru/taoli-round.jpg",
-            "alt": "中国料理TAO-LIの円卓席",
-            "caption": "TAO-LIの円卓席（会場イメージ／一休.com掲載写真）",
-            "width": 2400,
-            "height": 1200,
-            "wide": true
-          }
-        ]
+        "venuePending": true
       }
     ]
   },
