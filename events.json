@@ -748,6 +748,46 @@
     "month": "12月",
     "events": [
       {
+        "id": "2026-12-01-online-study",
+        "date": "1(火)",
+        "type": "オンライン",
+        "title": "オンライン勉強会｜大家⇒入居者までの仕組み",
+        "startDate": "2026-12-01",
+        "endDate": "2026-12-01",
+        "endAt": "2026-12-01T09:00:00+09:00",
+        "audience": "太田塾メンバー",
+        "time": "9:00〜10:00（1時間）",
+        "venue": "オンライン（Zoom）",
+        "location": "Zoom",
+        "zoom": "https://us06web.zoom.us/j/83003669381?pwd=dCNwwLUXT6A1me1V7L79Vodj11IYF2.1",
+        "attendance": true,
+        "sessions": [
+          {
+            "id": "main",
+            "label": "勉強会への参加",
+            "time": "9:00〜10:00"
+          }
+        ],
+        "descriptionTitle": "イベント案内",
+        "description": [
+          "毎月第１火曜日の朝９時から、太田塾のオンライン勉強会を開催します。",
+          "今回のテーマは「大家⇒入居者までの仕組み」。大家から入居者までのつながりを整理します。"
+        ],
+        "agenda": [
+          [
+            "9:00",
+            "オンライン勉強会開始"
+          ],
+          [
+            "10:00",
+            "終了"
+          ]
+        ],
+        "notice": "参加希望の方は、開催までに出欠をご回答ください。出欠の参加者が０名の場合は開催しません。",
+        "note": "毎月第１火曜日9:00〜10:00／参加者０名の場合は開催しません",
+        "standardDetails": true
+      },
+      {
         "id": "2026-12-03-chogin-afterparty",
         "date": "3(木)",
         "type": "リアル",
@@ -940,6 +980,46 @@
     "year": 2027,
     "events": [
       {
+        "id": "2027-01-05-online-study",
+        "date": "5(火)",
+        "type": "オンライン",
+        "title": "オンライン勉強会",
+        "startDate": "2027-01-05",
+        "endDate": "2027-01-05",
+        "endAt": "2027-01-05T09:00:00+09:00",
+        "audience": "太田塾メンバー",
+        "time": "9:00〜10:00（1時間）",
+        "venue": "オンライン（Zoom）",
+        "location": "Zoom",
+        "zoom": "https://us06web.zoom.us/j/83003669381?pwd=dCNwwLUXT6A1me1V7L79Vodj11IYF2.1",
+        "attendance": true,
+        "sessions": [
+          {
+            "id": "main",
+            "label": "勉強会への参加",
+            "time": "9:00〜10:00"
+          }
+        ],
+        "descriptionTitle": "イベント案内",
+        "description": [
+          "毎月第１火曜日の朝９時から、太田塾のオンライン勉強会を開催します。",
+          "テーマは決まり次第ご案内します。"
+        ],
+        "agenda": [
+          [
+            "9:00",
+            "オンライン勉強会開始"
+          ],
+          [
+            "10:00",
+            "終了"
+          ]
+        ],
+        "notice": "参加希望の方は、開催までに出欠をご回答ください。出欠の参加者が０名の場合は開催しません。",
+        "note": "毎月第１火曜日9:00〜10:00／参加者０名の場合は開催しません",
+        "standardDetails": true
+      },
+      {
         "type": "リアル",
         "audience": "男性限定",
         "descriptionTitle": "イベント案内",
@@ -984,6 +1064,512 @@
           ]
         ],
         "venuePending": true
+      }
+    ]
+  },
+  {
+    "month": "2月",
+    "year": 2027,
+    "events": [
+      {
+        "id": "2027-02-02-online-study",
+        "date": "2(火)",
+        "type": "オンライン",
+        "title": "オンライン勉強会",
+        "startDate": "2027-02-02",
+        "endDate": "2027-02-02",
+        "endAt": "2027-02-02T09:00:00+09:00",
+        "audience": "太田塾メンバー",
+        "time": "9:00〜10:00（1時間）",
+        "venue": "オンライン（Zoom）",
+        "location": "Zoom",
+        "zoom": "https://us06web.zoom.us/j/83003669381?pwd=dCNwwLUXT6A1me1V7L79Vodj11IYF2.1",
+        "attendance": true,
+        "sessions": [
+          {
+            "id": "main",
+            "label": "勉強会への参加",
+            "time": "9:00〜10:00"
+          }
+        ],
+        "descriptionTitle": "イベント案内",
+        "description": [
+          "毎月第１火曜日の朝９時から、太田塾のオンライン勉強会を開催します。",
+          "テーマは決まり次第ご案内します。"
+        ],
+        "agenda": [
+          [
+            "9:00",
+            "オンライン勉強会開始"
+          ],
+          [
+            "10:00",
+            "終了"
+          ]
+        ],
+        "notice": "参加希望の方は、開催までに出欠をご回答ください。出欠の参加者が０名の場合は開催しません。",
+        "note": "毎月第１火曜日9:00〜10:00／参加者０名の場合は開催しません",
+        "standardDetails": true
+      }
+    ]
+  },
+  {
+    "month": "3月",
+    "year": 2027,
+    "events": [
+      {
+        "id": "2027-03-02-online-study",
+        "date": "2(火)",
+        "type": "オンライン",
+        "title": "オンライン勉強会",
+        "startDate": "2027-03-02",
+        "endDate": "2027-03-02",
+        "endAt": "2027-03-02T09:00:00+09:00",
+        "audience": "太田塾メンバー",
+        "time": "9:00〜10:00（1時間）",
+        "venue": "オンライン（Zoom）",
+        "location": "Zoom",
+        "zoom": "https://us06web.zoom.us/j/83003669381?pwd=dCNwwLUXT6A1me1V7L79Vodj11IYF2.1",
+        "attendance": true,
+        "sessions": [
+          {
+            "id": "main",
+            "label": "勉強会への参加",
+            "time": "9:00〜10:00"
+          }
+        ],
+        "descriptionTitle": "イベント案内",
+        "description": [
+          "毎月第１火曜日の朝９時から、太田塾のオンライン勉強会を開催します。",
+          "テーマは決まり次第ご案内します。"
+        ],
+        "agenda": [
+          [
+            "9:00",
+            "オンライン勉強会開始"
+          ],
+          [
+            "10:00",
+            "終了"
+          ]
+        ],
+        "notice": "参加希望の方は、開催までに出欠をご回答ください。出欠の参加者が０名の場合は開催しません。",
+        "note": "毎月第１火曜日9:00〜10:00／参加者０名の場合は開催しません",
+        "standardDetails": true
+      }
+    ]
+  },
+  {
+    "month": "4月",
+    "year": 2027,
+    "events": [
+      {
+        "id": "2027-04-06-online-study",
+        "date": "6(火)",
+        "type": "オンライン",
+        "title": "オンライン勉強会",
+        "startDate": "2027-04-06",
+        "endDate": "2027-04-06",
+        "endAt": "2027-04-06T09:00:00+09:00",
+        "audience": "太田塾メンバー",
+        "time": "9:00〜10:00（1時間）",
+        "venue": "オンライン（Zoom）",
+        "location": "Zoom",
+        "zoom": "https://us06web.zoom.us/j/83003669381?pwd=dCNwwLUXT6A1me1V7L79Vodj11IYF2.1",
+        "attendance": true,
+        "sessions": [
+          {
+            "id": "main",
+            "label": "勉強会への参加",
+            "time": "9:00〜10:00"
+          }
+        ],
+        "descriptionTitle": "イベント案内",
+        "description": [
+          "毎月第１火曜日の朝９時から、太田塾のオンライン勉強会を開催します。",
+          "テーマは決まり次第ご案内します。"
+        ],
+        "agenda": [
+          [
+            "9:00",
+            "オンライン勉強会開始"
+          ],
+          [
+            "10:00",
+            "終了"
+          ]
+        ],
+        "notice": "参加希望の方は、開催までに出欠をご回答ください。出欠の参加者が０名の場合は開催しません。",
+        "note": "毎月第１火曜日9:00〜10:00／参加者０名の場合は開催しません",
+        "standardDetails": true
+      }
+    ]
+  },
+  {
+    "month": "5月",
+    "year": 2027,
+    "events": [
+      {
+        "id": "2027-05-04-online-study",
+        "date": "4(火)",
+        "type": "オンライン",
+        "title": "オンライン勉強会",
+        "startDate": "2027-05-04",
+        "endDate": "2027-05-04",
+        "endAt": "2027-05-04T09:00:00+09:00",
+        "audience": "太田塾メンバー",
+        "time": "9:00〜10:00（1時間）",
+        "venue": "オンライン（Zoom）",
+        "location": "Zoom",
+        "zoom": "https://us06web.zoom.us/j/83003669381?pwd=dCNwwLUXT6A1me1V7L79Vodj11IYF2.1",
+        "attendance": true,
+        "sessions": [
+          {
+            "id": "main",
+            "label": "勉強会への参加",
+            "time": "9:00〜10:00"
+          }
+        ],
+        "descriptionTitle": "イベント案内",
+        "description": [
+          "毎月第１火曜日の朝９時から、太田塾のオンライン勉強会を開催します。",
+          "テーマは決まり次第ご案内します。"
+        ],
+        "agenda": [
+          [
+            "9:00",
+            "オンライン勉強会開始"
+          ],
+          [
+            "10:00",
+            "終了"
+          ]
+        ],
+        "notice": "参加希望の方は、開催までに出欠をご回答ください。出欠の参加者が０名の場合は開催しません。",
+        "note": "毎月第１火曜日9:00〜10:00／参加者０名の場合は開催しません",
+        "standardDetails": true
+      }
+    ]
+  },
+  {
+    "month": "6月",
+    "year": 2027,
+    "events": [
+      {
+        "id": "2027-06-01-online-study",
+        "date": "1(火)",
+        "type": "オンライン",
+        "title": "オンライン勉強会",
+        "startDate": "2027-06-01",
+        "endDate": "2027-06-01",
+        "endAt": "2027-06-01T09:00:00+09:00",
+        "audience": "太田塾メンバー",
+        "time": "9:00〜10:00（1時間）",
+        "venue": "オンライン（Zoom）",
+        "location": "Zoom",
+        "zoom": "https://us06web.zoom.us/j/83003669381?pwd=dCNwwLUXT6A1me1V7L79Vodj11IYF2.1",
+        "attendance": true,
+        "sessions": [
+          {
+            "id": "main",
+            "label": "勉強会への参加",
+            "time": "9:00〜10:00"
+          }
+        ],
+        "descriptionTitle": "イベント案内",
+        "description": [
+          "毎月第１火曜日の朝９時から、太田塾のオンライン勉強会を開催します。",
+          "テーマは決まり次第ご案内します。"
+        ],
+        "agenda": [
+          [
+            "9:00",
+            "オンライン勉強会開始"
+          ],
+          [
+            "10:00",
+            "終了"
+          ]
+        ],
+        "notice": "参加希望の方は、開催までに出欠をご回答ください。出欠の参加者が０名の場合は開催しません。",
+        "note": "毎月第１火曜日9:00〜10:00／参加者０名の場合は開催しません",
+        "standardDetails": true
+      }
+    ]
+  },
+  {
+    "month": "7月",
+    "year": 2027,
+    "events": [
+      {
+        "id": "2027-07-06-online-study",
+        "date": "6(火)",
+        "type": "オンライン",
+        "title": "オンライン勉強会",
+        "startDate": "2027-07-06",
+        "endDate": "2027-07-06",
+        "endAt": "2027-07-06T09:00:00+09:00",
+        "audience": "太田塾メンバー",
+        "time": "9:00〜10:00（1時間）",
+        "venue": "オンライン（Zoom）",
+        "location": "Zoom",
+        "zoom": "https://us06web.zoom.us/j/83003669381?pwd=dCNwwLUXT6A1me1V7L79Vodj11IYF2.1",
+        "attendance": true,
+        "sessions": [
+          {
+            "id": "main",
+            "label": "勉強会への参加",
+            "time": "9:00〜10:00"
+          }
+        ],
+        "descriptionTitle": "イベント案内",
+        "description": [
+          "毎月第１火曜日の朝９時から、太田塾のオンライン勉強会を開催します。",
+          "テーマは決まり次第ご案内します。"
+        ],
+        "agenda": [
+          [
+            "9:00",
+            "オンライン勉強会開始"
+          ],
+          [
+            "10:00",
+            "終了"
+          ]
+        ],
+        "notice": "参加希望の方は、開催までに出欠をご回答ください。出欠の参加者が０名の場合は開催しません。",
+        "note": "毎月第１火曜日9:00〜10:00／参加者０名の場合は開催しません",
+        "standardDetails": true
+      }
+    ]
+  },
+  {
+    "month": "8月",
+    "year": 2027,
+    "events": [
+      {
+        "id": "2027-08-03-online-study",
+        "date": "3(火)",
+        "type": "オンライン",
+        "title": "オンライン勉強会",
+        "startDate": "2027-08-03",
+        "endDate": "2027-08-03",
+        "endAt": "2027-08-03T09:00:00+09:00",
+        "audience": "太田塾メンバー",
+        "time": "9:00〜10:00（1時間）",
+        "venue": "オンライン（Zoom）",
+        "location": "Zoom",
+        "zoom": "https://us06web.zoom.us/j/83003669381?pwd=dCNwwLUXT6A1me1V7L79Vodj11IYF2.1",
+        "attendance": true,
+        "sessions": [
+          {
+            "id": "main",
+            "label": "勉強会への参加",
+            "time": "9:00〜10:00"
+          }
+        ],
+        "descriptionTitle": "イベント案内",
+        "description": [
+          "毎月第１火曜日の朝９時から、太田塾のオンライン勉強会を開催します。",
+          "テーマは決まり次第ご案内します。"
+        ],
+        "agenda": [
+          [
+            "9:00",
+            "オンライン勉強会開始"
+          ],
+          [
+            "10:00",
+            "終了"
+          ]
+        ],
+        "notice": "参加希望の方は、開催までに出欠をご回答ください。出欠の参加者が０名の場合は開催しません。",
+        "note": "毎月第１火曜日9:00〜10:00／参加者０名の場合は開催しません",
+        "standardDetails": true
+      }
+    ]
+  },
+  {
+    "month": "9月",
+    "year": 2027,
+    "events": [
+      {
+        "id": "2027-09-07-online-study",
+        "date": "7(火)",
+        "type": "オンライン",
+        "title": "オンライン勉強会",
+        "startDate": "2027-09-07",
+        "endDate": "2027-09-07",
+        "endAt": "2027-09-07T09:00:00+09:00",
+        "audience": "太田塾メンバー",
+        "time": "9:00〜10:00（1時間）",
+        "venue": "オンライン（Zoom）",
+        "location": "Zoom",
+        "zoom": "https://us06web.zoom.us/j/83003669381?pwd=dCNwwLUXT6A1me1V7L79Vodj11IYF2.1",
+        "attendance": true,
+        "sessions": [
+          {
+            "id": "main",
+            "label": "勉強会への参加",
+            "time": "9:00〜10:00"
+          }
+        ],
+        "descriptionTitle": "イベント案内",
+        "description": [
+          "毎月第１火曜日の朝９時から、太田塾のオンライン勉強会を開催します。",
+          "テーマは決まり次第ご案内します。"
+        ],
+        "agenda": [
+          [
+            "9:00",
+            "オンライン勉強会開始"
+          ],
+          [
+            "10:00",
+            "終了"
+          ]
+        ],
+        "notice": "参加希望の方は、開催までに出欠をご回答ください。出欠の参加者が０名の場合は開催しません。",
+        "note": "毎月第１火曜日9:00〜10:00／参加者０名の場合は開催しません",
+        "standardDetails": true
+      }
+    ]
+  },
+  {
+    "month": "10月",
+    "year": 2027,
+    "events": [
+      {
+        "id": "2027-10-05-online-study",
+        "date": "5(火)",
+        "type": "オンライン",
+        "title": "オンライン勉強会",
+        "startDate": "2027-10-05",
+        "endDate": "2027-10-05",
+        "endAt": "2027-10-05T09:00:00+09:00",
+        "audience": "太田塾メンバー",
+        "time": "9:00〜10:00（1時間）",
+        "venue": "オンライン（Zoom）",
+        "location": "Zoom",
+        "zoom": "https://us06web.zoom.us/j/83003669381?pwd=dCNwwLUXT6A1me1V7L79Vodj11IYF2.1",
+        "attendance": true,
+        "sessions": [
+          {
+            "id": "main",
+            "label": "勉強会への参加",
+            "time": "9:00〜10:00"
+          }
+        ],
+        "descriptionTitle": "イベント案内",
+        "description": [
+          "毎月第１火曜日の朝９時から、太田塾のオンライン勉強会を開催します。",
+          "テーマは決まり次第ご案内します。"
+        ],
+        "agenda": [
+          [
+            "9:00",
+            "オンライン勉強会開始"
+          ],
+          [
+            "10:00",
+            "終了"
+          ]
+        ],
+        "notice": "参加希望の方は、開催までに出欠をご回答ください。出欠の参加者が０名の場合は開催しません。",
+        "note": "毎月第１火曜日9:00〜10:00／参加者０名の場合は開催しません",
+        "standardDetails": true
+      }
+    ]
+  },
+  {
+    "month": "11月",
+    "year": 2027,
+    "events": [
+      {
+        "id": "2027-11-02-online-study",
+        "date": "2(火)",
+        "type": "オンライン",
+        "title": "オンライン勉強会",
+        "startDate": "2027-11-02",
+        "endDate": "2027-11-02",
+        "endAt": "2027-11-02T09:00:00+09:00",
+        "audience": "太田塾メンバー",
+        "time": "9:00〜10:00（1時間）",
+        "venue": "オンライン（Zoom）",
+        "location": "Zoom",
+        "zoom": "https://us06web.zoom.us/j/83003669381?pwd=dCNwwLUXT6A1me1V7L79Vodj11IYF2.1",
+        "attendance": true,
+        "sessions": [
+          {
+            "id": "main",
+            "label": "勉強会への参加",
+            "time": "9:00〜10:00"
+          }
+        ],
+        "descriptionTitle": "イベント案内",
+        "description": [
+          "毎月第１火曜日の朝９時から、太田塾のオンライン勉強会を開催します。",
+          "テーマは決まり次第ご案内します。"
+        ],
+        "agenda": [
+          [
+            "9:00",
+            "オンライン勉強会開始"
+          ],
+          [
+            "10:00",
+            "終了"
+          ]
+        ],
+        "notice": "参加希望の方は、開催までに出欠をご回答ください。出欠の参加者が０名の場合は開催しません。",
+        "note": "毎月第１火曜日9:00〜10:00／参加者０名の場合は開催しません",
+        "standardDetails": true
+      }
+    ]
+  },
+  {
+    "month": "12月",
+    "year": 2027,
+    "events": [
+      {
+        "id": "2027-12-07-online-study",
+        "date": "7(火)",
+        "type": "オンライン",
+        "title": "オンライン勉強会",
+        "startDate": "2027-12-07",
+        "endDate": "2027-12-07",
+        "endAt": "2027-12-07T09:00:00+09:00",
+        "audience": "太田塾メンバー",
+        "time": "9:00〜10:00（1時間）",
+        "venue": "オンライン（Zoom）",
+        "location": "Zoom",
+        "zoom": "https://us06web.zoom.us/j/83003669381?pwd=dCNwwLUXT6A1me1V7L79Vodj11IYF2.1",
+        "attendance": true,
+        "sessions": [
+          {
+            "id": "main",
+            "label": "勉強会への参加",
+            "time": "9:00〜10:00"
+          }
+        ],
+        "descriptionTitle": "イベント案内",
+        "description": [
+          "毎月第１火曜日の朝９時から、太田塾のオンライン勉強会を開催します。",
+          "テーマは決まり次第ご案内します。"
+        ],
+        "agenda": [
+          [
+            "9:00",
+            "オンライン勉強会開始"
+          ],
+          [
+            "10:00",
+            "終了"
+          ]
+        ],
+        "notice": "参加希望の方は、開催までに出欠をご回答ください。出欠の参加者が０名の場合は開催しません。",
+        "note": "毎月第１火曜日9:00〜10:00／参加者０名の場合は開催しません",
+        "standardDetails": true
       }
     ]
   }

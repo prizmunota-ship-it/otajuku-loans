@@ -7,7 +7,8 @@ test('standard event pages include agenda, venue evidence and preserved RSVP',()
     assert.ok(e.description?.length,e.id+' description');
     assert.ok(e.agenda?.length,e.id+' agenda');
     assert.ok(e.attendance && e.sessions?.length,e.id+' RSVP');
-    if(!e.venuePending){
+    if(e.type==='オンライン'){assert.ok(e.zoom,e.id+' Zoom');}
+    else if(!e.venuePending){
       assert.ok(e.venueUrl && e.mapUrl && e.venueMapLink,e.id+' venue links');
       assert.ok(e.venuePhotos?.length,e.id+' venue photos');
       for(const p of e.venuePhotos){assert.ok(p.alt && p.width && p.height);if(p.src.startsWith('/'))assert.ok(fs.existsSync(new URL('..'+p.src,import.meta.url)));}
