@@ -1,12 +1,12 @@
 {
   "asof": "2026/11/30",
   "total": 267,
-  "vacant": 9,
+  "vacant": 8,
   "applied": 15,
   "taikyo": 1,
-  "lossMan": 116,
+  "lossMan": 88,
   "target": 97,
-  "rate": 96.6,
+  "rate": 97.0,
   "props": [
     {
       "name": "プライマリー上津バイパス",
@@ -250,5 +250,6 @@
       "parkVacant": 0,
       "kanri": ""
     }
-  ]
+  ],
+  "scope": "空室一覧対象（propsは従来の所有物件連携用）"
 }
