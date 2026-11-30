@@ -147,6 +147,16 @@ h1 { font-size:20px; font-weight:900; color:#fff; letter-spacing:0.04em; }
 .login-msg.error { color:#B52020; }
 .login-msg.loading { color:#A08040; }
 .login-msg.success { color:#1A7A3A; font-weight:700; }
+
+.bank-docs{margin:0 14px 13px;border:1px solid #dce5ec;border-radius:10px;background:#f9fbfd;color:#173249}
+.bank-docs summary{padding:11px 13px;font-size:15px;font-weight:800;line-height:1.45;cursor:pointer;color:#15476b}
+.bank-docs summary:focus-visible{outline:2px solid #15476b;outline-offset:2px;border-radius:8px}
+.bank-docs-content{padding:0 13px 12px;line-height:1.6;font-size:14px;overflow-wrap:anywhere}
+.bank-docs-content h3{margin:12px 0 4px;font-size:15px}
+.bank-docs-content p{margin:6px 0}
+.bank-docs-content ul{margin:4px 0 8px;padding-left:1.35em}
+.bank-docs-content li{margin:4px 0}
+.bank-docs-content a{color:#15476b;text-decoration:underline}
 </style>
 <link rel="stylesheet" href="/loan-finder.css">
 </head>
@@ -639,7 +649,7 @@ d("2026/11/24","銀行","豊和銀行",
 "・土地の評価が出やすいところ。審査は自社独自のものによる\n・物件情報を担当者に投げたら、目線を教えてくれる\n・新築は融資年数が延びないため、評価が出る中古（築20年台くらいまで）RCが評価が出やすい印象\n・鑑定書を出したら融資年数を伸ばせる\n\n＜融資目線：北九州支店　竹浦支店長代理コメント＞\n・築20〜25年RCで利回り8.5%前後を目安\n・築35年以上RCで利回り13%以上を目安",
 "物件評価により、フルローン可能",
 "2%〜3%","個人⇒連帯保証人 / 法人⇒代表者",
-"×","×","融資額5,000万以上は33万","・地方の築浅RCは融資条件が良い傾向（地方銀行の中でも好条件。大分銀行と並んで狙い目）\n・【査定の家賃】融資査定は満室想定の家賃ではなく、現在契約中（実際に入ってくる）の家賃収入ベースで見る。空室が多い物件は査定が伸びにくい点に注意\n\n【2026/11/24 塾内共有・本審査中】北九州・戸畑、築37年RC、価格6,300万円。満室なら6,100万円、空室1室なら5,900万円との融資目線。実際の稼働が査定に響く。今回の担当者からは入居申込み段階でも相談可と説明があり、この段階では送金明細等の確認なし。大規模修繕の実績も審査で確認される。一般条件や承認額ではない。");
+"×","×","融資額5,000万以上は33万","・地方の築浅RCは融資条件が良い傾向（地方銀行の中でも好条件。大分銀行と並んで狙い目）\n・【査定の家賃】融資査定は満室想定の家賃ではなく、現在契約中（実際に入ってくる）の家賃収入ベースで見る。空室が多い物件は査定が伸びにくい点に注意\n\n【2026/11/24 塾内共有・本審査中】北九州・戸畑、築37年RC、価格6,300万円。満室なら6,100万円、空室1室なら5,900万円との融資目線。実際の稼働が査定に響く。今回の担当者からは入居申込み段階でも相談可と説明があり、この段階では送金明細等の確認なし。大規模修繕の実績も審査で確認される。一般条件や承認額ではない。\n\n【2026/12/01 太田共有・今回の提出事例】レントロール提出時、送金明細などの追加の裏付け資料は求められなかった。大規模修繕は、こちらで作成した写真付き報告書のみで足りたとのこと。今回の対応であり、他の案件の提出要件は担当者に確認。");
 
 d("2026/06/02","銀行","西日本シティ銀行","支店のある地域","400万〜","○","○","【資産形成ローン（個人）】\n・上限2億円\n・審査はほぼ全て保証会社\n・支店側の関与は入り口のみ\n・基準も可否も保証会社判断で、銀行はコントロール不可\n・属性・他行借入・貯蓄の総合評価\n\n【プロパーローン（通常融資）】\n・金利は資産形成ローンより低いことが多い\n・自己資金は東京カンテイ（収益評価）で大きく変動\n・フルローンの時もあれば、自己資金多めの時もある","九州地域","","","○ 35年-築","○ 35年-築","—","—","35年","・木造・軽量鉄骨（軽量化構造）は35年-築年数。新築・築浅向け\n・決済完了まで他物件の購入は厳禁（審査が通らなくなる）","最大 総事業費の95%（資産形成ローン）","変動2.45%前後","—","—","—","22万円","・借入額は年収の10倍が基準（金融資産が多いと加味）\n・東京では家賃収入を合算（約7割）してくれる例あり\n・出典：金融機関編セミナー（2026/06・要確認）");
 
@@ -1210,6 +1220,24 @@ function hasAnyInfo(d){
   return (d.契約エリア&&d.契約エリア!=="—")||(d.金利&&d.金利!=="—")||(d.木造&&d.木造!=="—");
 }
 
+
+function howaDocuments(name){
+  if(name!=="豊和銀行") return "";
+  return '<details class="bank-docs"><summary>必要書類</summary><div class="bank-docs-content">'+
+    '<p>2026年12月の法人取引事例（本店が福岡県糸島市の場合）。支店・案件により異なります。</p>'+
+    '<h3>口座開設時</h3><ul>'+
+    '<li><strong><a href="https://houmukyoku.moj.go.jp/fukuoka/table/shikyokutou/all/nisijin.html">法務局（例：西新出張所）</a></strong>：法人の印鑑証明書・履歴事項全部証明書（謄本）を各1通。いずれも発行後3か月以内。印鑑証明書の取得には法人の印鑑カードが必要。</li>'+
+    '<li><strong>手元で準備</strong>：代表者の運転免許証の写し、法人の定款の写し（持参時に押印）、社判・実印・銀行印。</li></ul>'+
+    '<h3>融資契約時</h3><ul>'+
+    '<li><strong><a href="https://www.pref.fukuoka.lg.jp/contents/kokuzei-shozaichi.html">本店を管轄する税務署（糸島市は西福岡税務署）</a></strong>：法人の国税納税証明書「その3の3」1通。</li>'+
+    '<li><strong><a href="https://www.pref.fukuoka.lg.jp/contents/nishifukuokakenzei-annai.html">県税事務所（例：西福岡県税事務所）</a></strong>：県税の滞納がない証明、金額記載なしで1通。</li>'+
+    '<li><strong><a href="https://www.city.itoshima.lg.jp/s009/010/010/080/020/zei-syoumei.html">本店所在地の市役所（例：糸島市役所）</a></strong>：市税の滞納がない証明、金額記載なしで1通。市税・県税・国税の証明は本店登記の所在地分のみ。</li>'+
+    '<li><strong>法務局</strong>：口座開設時の法人の印鑑証明書・謄本を契約時にも使用。司法書士提出用の追加書類は、種類と部数を担当者に確認。</li>'+
+    '<li><strong>印紙の取扱窓口</strong>：今回の収入印紙は4,000円・6万円を各1枚。必要額は案件ごとに確認。</li>'+
+    '<li><strong>手元で準備</strong>：社判・実印・銀行印、加入後の火災保険証券の写し、決済当日の資金の流れが分かる資料。</li></ul>'+
+    '</div></details>';
+}
+
 function renderCard(d,idx){
   var m1=markInfo(d.個人), m2=markInfo(d.法人);
   var meta="";
@@ -1261,6 +1289,7 @@ function renderCard(d,idx){
       '</div>'+
       '<svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>'+
     '</div>'+
+    howaDocuments(d.名称)+
     '<div class="card-body"><div class="card-body-inner">'+bodyContent+'</div></div>'+
   '</div>';
 }
