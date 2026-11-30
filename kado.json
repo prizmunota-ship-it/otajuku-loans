@@ -1,12 +1,12 @@
 {
   "asof": "2026/11/30",
   "total": 267,
-  "vacant": 8,
+  "vacant": 9,
   "applied": 15,
-  "taikyo": 1,
+  "taikyo": 2,
   "lossMan": 88,
   "target": 97,
-  "rate": 97.0,
+  "rate": 96.6,
   "props": [
     {
       "name": "プライマリー上津バイパス",
@@ -154,10 +154,10 @@
     {
       "name": "プライマリー鷹の巣",
       "units": 24,
-      "vacant": 0,
-      "occupied": 24,
+      "vacant": 1,
+      "occupied": 23,
       "applied": 0,
-      "taikyo": 0,
+      "taikyo": 1,
       "parkTotal": 3,
       "parkVacant": 0,
       "kanri": "エイブル"
