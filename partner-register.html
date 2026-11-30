@@ -21,7 +21,49 @@
 const $=id=>document.getElementById(id);const fields=['company','person','strength','website','areas','contact','phone','feedback','contactMethod','contactHours'];
 function updateContactInput(){const method=$('contactMethod').value;const config={email:['メールアドレス','email','例：info@example.com'],line:['LINE URL','url','例：https://line.me/…'],phone:['電話番号','tel','例：092-123-4567']};const [label,type,placeholder]=config[method]||['問い合わせ先','text','既存の連絡先'];$('contactLabel').textContent=label+' *';$('contact').type=type;$('contact').placeholder=placeholder;}
 $('contactMethod').onchange=updateContactInput;
-let logoValue;let inventoryTouched=false;
+let logoValue;let inventoryTouched=false;let busyPhotos=0;
+async function resizeExterior(file){
+ if(!file.type.startsWith('image/')||file.size>25*1024*1024)throw Error('25MB以下の写真を選んでください。');
+ const url=URL.createObjectURL(file);
+ try{
+  const img=new Image();img.src=url;await img.decode();
+  if(!img.naturalWidth||!img.naturalHeight)throw Error('写真を読み込めませんでした。');
+  const canvas=document.createElement('canvas');
+  const scale=Math.min(1,1280/Math.max(img.naturalWidth,img.naturalHeight));
+  const ctx=canvas.getContext('2d',{alpha:false});
+  if(!ctx)throw Error('写真を処理できませんでした。');
+  for(const ratio of [1,0.8,0.65,0.5]){
+   canvas.width=Math.max(1,Math.round(img.naturalWidth*scale*ratio));canvas.height=Math.max(1,Math.round(img.naturalHeight*scale*ratio));
+   ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(img,0,0,canvas.width,canvas.height);
+   for(const quality of [0.84,0.66,0.48]){
+    const photo=canvas.toDataURL('image/jpeg',quality);
+    if(photo.startsWith('data:image/jpeg;base64,')&&photo.length<=136550)return photo;
+   }
+  }
+  throw Error('写真を圧縮できませんでした。');
+ }finally{URL.revokeObjectURL(url);}
+}
+function exteriorField(r){
+ const wrap=document.createElement('div');wrap.style.margin='12px 0';
+ const label=document.createElement('label');label.textContent='外観写真（任意・1枚）';
+ const pick=document.createElement('input');pick.type='file';pick.accept='image/*';
+ const stored=document.createElement('input');stored.type='hidden';stored.dataset.key='exteriorPhoto';stored.value=r.exteriorPhoto||'';
+ const hint=document.createElement('small');hint.textContent='外壁や建物の外観が分かる写真を選んでください。人物・車のナンバー・表札などが写っていない写真をご使用ください。';
+ const preview=document.createElement('img');preview.alt='外観写真のプレビュー';preview.style.cssText='display:block;max-width:min(100%,280px);max-height:175px;object-fit:contain;border-radius:6px;margin:8px 0';
+ const remove=document.createElement('button');remove.type='button';remove.textContent='写真を削除';
+ const status=document.createElement('small');status.setAttribute('role','status');status.style.display='block';
+ const show=()=>{const has=!!stored.value;preview.style.display=has?'block':'none';remove.hidden=!has;if(has)preview.src=stored.value;else preview.removeAttribute('src');};
+ let selection=0;
+ pick.onchange=async()=>{
+  const file=pick.files[0];if(!file)return;
+  const stamp=++selection;busyPhotos++;status.textContent='写真を読み込んでいます…';
+  try{const photo=await resizeExterior(file);if(stamp!==selection||!wrap.isConnected)return;stored.value=photo;inventoryTouched=true;show();status.textContent='';}
+  catch{if(stamp===selection)status.textContent='読み込めませんでした。25MB以下のJPEG・PNGなど、別の写真でお試しください。';}
+  finally{busyPhotos--;if(stamp===selection)pick.value='';}
+ };
+ remove.onclick=()=>{selection++;stored.value='';pick.value='';status.textContent='';inventoryTouched=true;show();};
+ label.append(pick);wrap.append(label,hint,stored,preview,remove,status);show();return wrap;
+}
 function addInventory(r={}){
  const row=document.createElement('div');row.className='inventory-row';row.style.cssText='border-bottom:1px solid #ddd;padding:10px 0';
  const choices={type:['新築','中古'],yieldWhole:Array.from({length:101},(_,i)=>String(i)),yieldDecimal:Array.from({length:100},(_,i)=>String(i).padStart(2,'0')),floors:Array.from({length:60},(_,i)=>String(i+1)),layout:['1R','1K','1DK','1LDK','2K','2DK','2LDK','3K','3DK','3LDK','4LDK','5LDK以上','複数の間取り'],units:Array.from({length:200},(_,i)=>String(i+1)),parking:Array.from({length:201},(_,i)=>String(i))};
@@ -32,7 +74,7 @@ function addInventory(r={}){
  input.required=['type','count','prefecture','city'].includes(key);input.value=r[key]??(key==='type'?'新築':key==='count'?'1':'');input.oninput=()=>inventoryTouched=true;input.onchange=()=>inventoryTouched=true;
  if(key==='price'){const wrap=document.createElement('span');wrap.className='price-input';input.placeholder='例：5000';input.inputMode='decimal';const unit=document.createElement('span');unit.className='price-unit';unit.textContent='万円';wrap.append(input,unit);label.append(wrap);const help=document.createElement('small');help.textContent='数字のみ入力（5,000万円なら5000）';label.append(help);}else label.append(input);row.append(label);
  }
- const hint=document.createElement('small');hint.textContent='利回り6.85％なら「6」と「85」を選択。整数部分だけなら小数は00として表示。未選択の情報は掲載されません。既存の説明は自動で消しません。';row.append(hint);
+ const hint=document.createElement('small');hint.textContent='利回り6.85％なら「6」と「85」を選択。整数部分だけなら小数は00として表示。未選択の情報は掲載されません。既存の説明は自動で消しません。';row.append(hint,exteriorField(r));
  const remove=document.createElement('button');remove.type='button';remove.textContent='この行を削除';remove.onclick=()=>{row.remove();inventoryTouched=true};row.append(remove);$('inventoryRows').append(row);
 }
 $('addInventory').onclick=()=>{if($('inventoryRows').children.length>=50)return;addInventory();inventoryTouched=true};
@@ -75,5 +117,5 @@ finally{if(sent)setTimeout(()=>{button.disabled=false;},60000);else button.disab
 $('authForm').onsubmit=e=>{e.preventDefault();void sendVerificationLink();};
 $('vendorEmail').value=localStorage.getItem('otajuku_email')||'';
 $('signOut').onclick=async()=>{const {error}=await sb.auth.signOut({scope:'local'});if(error){$('loadError').textContent='ログアウトできませんでした。もう一度お試しください。';return;}$('form').reset();$('inventoryRows').replaceChildren();$('form').hidden=true;$('authMessage').textContent='';$('sendLink').disabled=false;$('loadError').textContent='';await init();};
-$('form').onsubmit=async e=>{e.preventDefault();const services=[...document.querySelectorAll('[name=services]:checked')].map(e=>e.value);$('message').className='error';if(!services.length){$('message').textContent='相談できる内容を1つ以上選んでください。';return}const body=Object.fromEntries(fields.map(k=>[k,$(k).value.trim()]));body.services=services;if(inventoryTouched)body.inventory=[...document.querySelectorAll('.inventory-row')].map(row=>Object.fromEntries([...row.querySelectorAll('[data-key]')].map(e=>[e.dataset.key,e.dataset.key==='count'?Number(e.value):e.value.trim()])));if(logoValue!==undefined)body.logo=logoValue;body.consent=$('consent').checked;$('submit').disabled=true;$('message').textContent='保存しています…';try{const r=await api({method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});const d=await r.json();if(!r.ok)throw Error(d.error||'送信に失敗しました');$('message').className='success';$('message').textContent=d.status==='approved'?'太田塾メンバー向けの掲載内容を更新しました。':'登録を受け付けました。承認後、太田塾メンバー向けに掲載されます。';$('submit').textContent='登録内容を更新'}catch(e){$('message').className='error';$('message').textContent=e.message+' 入力内容は残っています。再送信してください。'}finally{$('submit').disabled=false}};init();
+$('form').onsubmit=async e=>{e.preventDefault();if(busyPhotos){$('message').className='error';$('message').textContent='写真の読み込みが終わってから保存してください。';return;}const services=[...document.querySelectorAll('[name=services]:checked')].map(e=>e.value);$('message').className='error';if(!services.length){$('message').textContent='相談できる内容を1つ以上選んでください。';return}const body=Object.fromEntries(fields.map(k=>[k,$(k).value.trim()]));body.services=services;if(inventoryTouched)body.inventory=[...document.querySelectorAll('.inventory-row')].map(row=>Object.fromEntries([...row.querySelectorAll('[data-key]')].map(e=>[e.dataset.key,e.dataset.key==='count'?Number(e.value):e.value.trim()])));if(logoValue!==undefined)body.logo=logoValue;body.consent=$('consent').checked;$('submit').disabled=true;$('message').textContent='保存しています…';try{const r=await api({method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});const d=await r.json();if(!r.ok)throw Error(d.error||'送信に失敗しました');$('message').className='success';$('message').textContent=d.status==='approved'?'太田塾メンバー向けの掲載内容を更新しました。':'登録を受け付けました。承認後、太田塾メンバー向けに掲載されます。';$('submit').textContent='登録内容を更新'}catch(e){$('message').className='error';$('message').textContent=e.message+' 入力内容は残っています。再送信してください。'}finally{$('submit').disabled=false}};init();
 </script></html>

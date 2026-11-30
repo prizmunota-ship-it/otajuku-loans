@@ -15,6 +15,9 @@ function inventoryBlock(d){
  const label=document.createElement('span'),name=document.createElement('span'),pref=document.createElement('span');name.className='inventory-label';name.textContent='【'+type+'】'+total+'件';pref.className='inventory-pref';pref.textContent=[...new Set(rows.map(r=>r.prefecture))].join('・');label.append(name);
  const toggle=document.createElement('span');toggle.className='inventory-toggle';toggle.setAttribute('aria-hidden','true');summary.append(label,toggle);details.append(summary);
  const items=document.createElement('div');items.className='inventory-items';for(const r of rows){const item=document.createElement('div');item.className='inventory-item';const place=document.createElement('strong');place.textContent=r.prefecture+' '+r.city;item.append(place);
+ if(typeof r.exteriorPhoto==='string'&&r.exteriorPhoto.startsWith('data:image/jpeg;base64,')){
+  const photo=document.createElement('img');photo.src=r.exteriorPhoto;photo.alt='建物の外観写真';photo.loading='lazy';photo.decoding='async';photo.style.cssText='display:block;max-width:100%;width:auto;max-height:320px;object-fit:contain;margin:8px 0;border-radius:8px';item.append(photo);
+ }
  const specs=[];if(r.price)specs.push('販売価格：'+Number(r.price).toLocaleString('ja-JP')+'万円');if(r.yieldWhole!==undefined&&r.yieldWhole!=='')specs.push('表面利回り：'+r.yieldWhole+'.'+(r.yieldDecimal||'00')+'％');if(r.floors)specs.push(r.floors+'階建て');if(r.layout)specs.push(r.layout);if(r.units)specs.push(r.units+'戸');if(r.parking!==undefined&&r.parking!=='')specs.push('駐車場'+r.parking+'台');if(specs.length){const p=document.createElement('p');p.textContent=specs.join(' ／ ');item.append(p)}
  if(r.overview){const p=document.createElement('p');p.textContent=r.overview;item.append(p)}items.append(item)}details.append(items);box.append(details);
  }return box;
