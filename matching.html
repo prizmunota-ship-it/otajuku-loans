@@ -54,19 +54,44 @@ function render(){
 }
 
 
-let loading=false;
-async function init(){
-if(loading)return;loading=true;records=[];$('cards').replaceChildren();$('listingCount').hidden=true;$('message').hidden=false;
-try{
-const email=localStorage.getItem('otajuku_email');
-if(localStorage.getItem('otajuku_auth')!=='ok'||!email){location.replace('/');return;}
-$('message').textContent='会員情報を確認しています…';
-const r=await fetch('https://ota-juku-gyosha-demo.prizmun-ota.chatgpt.site/api/member-directory',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'omit',body:JSON.stringify({email})});
-const d=await r.json();if(!r.ok)throw Error(d.error||'読み込めませんでした。');
-$('listingOrder').textContent=d.listingOrder||'';records=d.records;
-
-render();
-}catch(e){$('message').textContent=e.message||'読み込めませんでした。';}finally{loading=false;}
+function memberEmail(){
+ return localStorage.getItem('otajuku_auth')==='ok' ? (localStorage.getItem('otajuku_email')||'').trim().toLowerCase() : '';
 }
-window.addEventListener('focus',init);window.addEventListener('storage',init);init();
+let activeEmail;
+let pendingDirectory;
+async function syncDirectory(){
+ const email=memberEmail();
+ if(activeEmail===email)return;
+ activeEmail=email;
+ pendingDirectory?.abort();
+ records=[];
+ $('cards').replaceChildren();
+ $('listingCount').hidden=true;
+ $('listingOrder').textContent='';
+ $('message').hidden=false;
+ if(!email){location.replace('/');return;}
+ const request=new AbortController();
+ pendingDirectory=request;
+ $('message').textContent='会員情報を確認しています…';
+ try{
+  const r=await fetch('https://ota-juku-gyosha-demo.prizmun-ota.chatgpt.site/api/member-directory',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'omit',body:JSON.stringify({email}),signal:request.signal});
+  const d=await r.json();
+  if(request.signal.aborted||pendingDirectory!==request||memberEmail()!==email)return;
+  if(!r.ok||!Array.isArray(d.records))throw Error(d.error||'読み込めませんでした。ページを再読み込みしてください。');
+  $('listingOrder').textContent=d.listingOrder||'';
+  records=d.records;
+  render();
+ }catch(e){
+  if(!request.signal.aborted&&pendingDirectory===request&&memberEmail()===email)$('message').textContent=e.message||'読み込めませんでした。ページを再読み込みしてください。';
+ }finally{
+  if(pendingDirectory===request)pendingDirectory=undefined;
+ }
+}
+// Opening a company or returning focus uses the already loaded directory.
+// A real account change invalidates it immediately; a page reload fetches it again.
+window.addEventListener('storage',e=>{
+ if(e.storageArea===localStorage&&(e.key===null||e.key==='otajuku_auth'||e.key==='otajuku_email'))void syncDirectory();
+});
+window.addEventListener('pageshow',e=>{if(e.persisted)void syncDirectory();});
+void syncDirectory();
 </script></html>
