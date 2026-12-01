@@ -46,7 +46,7 @@ function browser(shared){
  const get=id=>elements[id]??=node();
  const store=new Map([['otajuku_email','member@test.com'],['jigyo_keikaku_v2',JSON.stringify(data)],['jigyo_hist_v1',JSON.stringify([{t:'旧計画',ts:1,d:data}])]]);
  let current=structuredClone(data);
- const ctx={document:{getElementById:get,createElement:node,body:{append(){}},head:{append(){}}},localStorage:{getItem:k=>store.get(k)||null,setItem:(k,v)=>store.set(k,v)},crypto:webcrypto,TextEncoder,console,confirm:()=>true,location:{origin:'https://test.com'},fetch:async(url,options)=>shared({env:{ZAIKO_KV:kv},request:new Request('https://test.com'+url,options)})};
+ const ctx={document:{getElementById:get,createElement:node,body:{append(){}},head:{append(){}}},localStorage:{getItem:k=>store.get(k)||null,setItem:(k,v)=>store.set(k,v)},crypto:webcrypto,TextEncoder,AbortSignal,console,confirm:()=>true,location:{origin:'https://test.com'},fetch:async(url,options)=>shared({env:{ZAIKO_KV:kv},request:new Request('https://test.com'+url,options)})};
  ctx.window={jigyoBridge:{read:()=>structuredClone(current),write:d=>current=structuredClone(d),history:()=>JSON.parse(store.get('jigyo_hist_v1'))},supabase:{createClient:()=>({auth:{getSession:async()=>({data:{session:{access_token:'A',user:{email:'member@test.com'}}}})}})}};
  vm.createContext(ctx);vm.runInContext(fs.readFileSync(new URL('jigyo-sync.js',base),'utf8'),ctx);
  return {ctx,elements,store,get,current:()=>current};
