@@ -107,7 +107,7 @@ select.fval{appearance:none;background-image:url("data:image/svg+xml;utf8,<svg x
 
 .empty-state{text-align:center;padding:60px 20px;color:#AAA;font-size:14px;}
 
-.fab{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);display:flex;gap:8px;z-index:120;max-width:96vw;}
+.fab{flex-wrap:wrap;justify-content:center;width:max-content;position:fixed;bottom:20px;left:50%;transform:translateX(-50%);display:flex;gap:8px;z-index:120;max-width:96vw;}
 .fab button{border:none;border-radius:26px;padding:13px 20px;font-size:14px;font-weight:700;font-family:'Noto Sans JP',sans-serif;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,0.18);white-space:nowrap;flex-shrink:0;}
 .fab .f-print{background:#1a1a1a;color:#fff;}
 .fab .f-clear{background:#fff;color:#777;border:1.5px solid #DDD;padding:13px 16px;}
@@ -342,6 +342,7 @@ function histSaveNow(){
   toast('「'+t+'」を履歴に保存しました');
 }
 function histLoadEntry(i){
+  window.jigyoCloudDetach?.();
   const e=histList()[i]; if(!e)return;
   if(!confirm('「'+e.t+'」を読み込みます。\nいま入力中の内容は置き換わります。よろしいですか？'))return;
   S=Object.assign(JSON.parse(JSON.stringify(blank)), e.d);
@@ -1008,7 +1009,7 @@ function renderFab(){
   // JSONの読込/保存は太田のみ。狭い画面では文字を隠してアイコンだけにする（作成履歴を押せる幅を確保）
   const dataBtns = isOwner() ? `<button class="f-clear" onclick="importData()">📂<span class="flab"> 読込</span></button><button class="f-clear" onclick="exportData()">💾<span class="flab"> 保存</span></button>` : '';
   // 作成履歴は全メンバーに表示（タイトル付きで各自の端末に最大10件）
-  const histBtn = `<button class="f-clear" onclick="openHistModal()">🕘 作成履歴</button>`;
+  const histBtn = `<button class="f-clear" onclick="openJigyoSync()">☁ 共有保存</button><button class="f-clear" onclick="openHistModal()">🕘 作成履歴</button>`;
   if(tab==='result'){
     f.innerHTML = `<button class="f-print" onclick="downloadPDF()">📄 A4のPDFを作成</button>`+histBtn+dataBtns;
   }else{
@@ -1042,6 +1043,7 @@ async function exportData(){
 }
 function importData(){ const i=document.getElementById('jk-import'); i.value=''; i.click(); }
 function onImportFile(ev){
+  window.jigyoCloudDetach?.();
   const file=ev.target.files&&ev.target.files[0]; if(!file) return;
   const rd=new FileReader();
   rd.onload=function(){
@@ -1159,6 +1161,14 @@ renderInput(); renderFab();
 window.addEventListener('resize', function(){ if(tab==='result') fitResult(); });
 window.addEventListener('orientationchange', function(){ setTimeout(function(){ if(tab==='result') fitResult(); },300); });
 </script>
+<script>
+window.jigyoBridge={
+ read:()=>JSON.parse(JSON.stringify(S)),
+ history:()=>histList(),
+ write:data=>{S=Object.assign(JSON.parse(JSON.stringify(blank)),data);save();showTab('input');renderInput();renderFab();}
+};
+</script>
+<script src="/jigyo-sync.js"></script>
 <script src="/usage.js"></script>
 </body>
 </html>
