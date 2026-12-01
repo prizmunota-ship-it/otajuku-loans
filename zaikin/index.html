@@ -1247,9 +1247,17 @@ body.editing .editbtn.on{box-shadow:0 2px 10px rgba(14,124,107,.4);}
   const rawVal=(p,c)=>{let v=p[c[1]];if(c[1]==="keika"){const k=chiku(p.built);if(k!=null)v=k;}if(DATEKEYS[c[1]]&&v!=null&&v!=="")v=Z2H(v);return v;};
   const GNAME={'個人':'個人：太田 圭一','法人':'法人：株式会社プライズムン','自宅':'自宅：太田 圭一'};
   const XCOLW=[3.5,30.5,35.5,3.5,4.5,4,7.5,6.5,7.5,13,13,13,9,9,5,5,4,5.5,17.5,6,3.5,15,13,12,12,12,12,11,13,11,11,12,12,7,7];
+  // 購入予定は一覧表の出力時だけ加算し、実所有・月次収支・預金には混ぜない。
+  function propertyListData(assets,plans){
+   const existing=new Set(assets.props.map(p=>p.id));
+   const added=(plans||[]).filter(p=>p.status==='planned'&&!existing.has(p.id)).map(p=>({...p,name:p.name+'【取得予定】',shutoku:p.shutoku+'予定'}));
+   if(!added.length)return assets;
+   const props=assets.props.concat(added);
+   return {...assets,props,xltot:computeXltot(props),total:computeTotal(props,assets.jihanki,null,assets.loans),includesPlans:true};
+  }
   function downloadExcel(){
    if(!ASSETS){alert('資産データを読み込み中です。少し待ってからお試しください。');return;}
-   const DATA=ASSETS, T=ASSETS.total;
+   const DATA=propertyListData(ASSETS,state.propertyListPlans), T=DATA.total;
    const run=async()=>{try{
     const NC=PCOLS.length+1;
     const HAL={al:'left',ac:'center',ar:'right'};
@@ -1273,7 +1281,8 @@ body.editing .editbtn.on{box-shadow:0 2px 10px rgba(14,124,107,.4);}
     const dcell=(p,c)=>{const v=rawVal(p,c);const n=isNum(c[2]);return {v:(v==null||v==='')?'':(n?(typeof v==='number'?v:Number(v)):String(v)),align:HAL[acl(c[1])],fmt:n?numFmt(c[2]):null};};
     let no=0;
     for(const g of ['個人','法人','自宅']){const arr=DATA.props.filter(p=>p.grp===g);if(!arr.length)continue;
-     const gr=ws.addRow([GNAME[g]+'（'+arr.length+'棟）']);ws.mergeCells(gr.number,1,gr.number,NC);
+     const planned=arr.filter(p=>p.status==='planned').length;
+     const gr=ws.addRow([GNAME[g]+'（'+arr.length+'棟'+(planned?'・取得予定'+planned+'棟含む':'')+'）']);ws.mergeCells(gr.number,1,gr.number,NC);
      for(let i=1;i<=NC;i++){const c=gr.getCell(i);c.border=bd();c.fill=FILL('FFF0E4C4');}
      const gc=gr.getCell(1);gc.font={name:FONT,size:11,bold:true,color:{argb:'FF5E4310'}};gc.alignment={horizontal:'left',vertical:'middle'};
      for(const p of arr){no++;addRow([{v:no,align:'right'},...PCOLS.map(c=>dcell(p,c))], no%2===0?'FFFAF8F1':null);}
