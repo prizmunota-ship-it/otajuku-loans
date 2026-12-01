@@ -8,7 +8,7 @@
  const panel=document.createElement('dialog');panel.id='jc-dialog';
  panel.innerHTML=`<div class="jc-head"><b>計画書の共有保存</b><button id="jc-close" aria-label="閉じる">✕</button></div>
  <p>同じメールアドレスでログインすると、PC・スマホで保存した計画書を開いて編集できます。</p>
- <div id="jc-auth"><label>メールアドレス<input id="jc-email" type="email" readonly autocomplete="username"></label><label>パスワード<input id="jc-pass" type="password" autocomplete="current-password" minlength="6"></label><p>資金繰り帳と同じアカウントです。初めての方は「初回登録」を選んでください。</p><button id="jc-login">ログイン</button> <button id="jc-signup">初回登録</button><p><button id="jc-reset">パスワードを忘れた方</button></p></div>
+ <div id="jc-auth"><label>メールアドレス<input id="jc-email" type="email" readonly autocomplete="username"></label><label>パスワード<input id="jc-pass" type="password" autocomplete="current-password" minlength="6"></label><p>初めての方は、パスワードを決めて「初回登録」を選んでください。登録済みの方は「ログイン」、パスワードが不明な方は下の再設定をご利用ください。</p><button id="jc-login">ログイン</button> <button id="jc-signup">初回登録</button><p><button id="jc-reset">パスワードを忘れた方</button></p></div>
  <div id="jc-signed" hidden><p id="jc-account"></p><label>計画書の名前<input id="jc-title" maxlength="120" placeholder="物件名・融資条件など"></label><button id="jc-save">今の計画書を共有保存</button> <button id="jc-copy">別の計画書として保存</button><p>編集後は、ここで共有保存してください。保存前の版も残ります。</p><button id="jc-refresh">一覧を更新</button> <button id="jc-migrate">この端末の過去の履歴をコピー</button><div id="jc-list"></div><button id="jc-logout">共有保存からログアウト</button></div>
  <details><summary>読込前に退避した端末のデータ</summary><div id="jc-backups"></div></details><p id="jc-status" role="status" aria-live="polite"></p>`;
  document.body.append(panel);
