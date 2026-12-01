@@ -949,9 +949,9 @@
         "endDate": "2026-12-30",
         "endAt": "2026-12-30T18:00:00+09:00",
         "time": "18:00開始",
-        "location": "確認中（天神・博多周辺の完全個室で検討中）",
-        "venue": "確認中（天神・博多周辺の完全個室で検討中）",
-        "fee": "お一人8,000円前後（予定）",
+        "location": "日本料理てら岡 中洲本店（円卓の完全個室）",
+        "venue": "日本料理てら岡 中洲本店（円卓の完全個室）",
+        "fee": "お一人11,000円（食事代込）",
         "note": "年末年始の交流企画",
         "description": [
           "仕事や家庭、日常のモヤモヤから、譲れないこだわりまで😊",
@@ -991,7 +991,23 @@
             "お題トーク終了の目安（会全体の終了時刻は未定）"
           ]
         ],
-        "venuePending": true
+        "venuePending": false,
+        "feeNotice": "※参加費が当初の予定より高くなったため、皆さんの飲み物代は太田が負担します。いくらでも飲んでください（笑）美味しいお酒もあるようです✨️",
+        "feeNoticeHighlight": "飲み物代は太田が負担",
+        "venueUrl": "https://tabelog.com/fukuoka/A4001/A400102/40001818/",
+        "venueLinkLabel": "会場の詳細・写真を見る（食べログ） ↗",
+        "mapUrl": "https://www.google.com/maps/search/?api=1&query=日本料理てら岡+中洲本店+福岡市博多区中洲5-2-6",
+        "venueMapLink": true,
+        "venuePhotos": [
+          {
+            "src": "/assets/events/teraoka-round-private-room.png",
+            "alt": "日本料理てら岡 中洲本店・円卓の完全個室",
+            "caption": "今回利用する円卓の完全個室（太田提供写真）",
+            "wide": true,
+            "width": 1280,
+            "height": 846
+          }
+        ]
       }
     ]
   },
