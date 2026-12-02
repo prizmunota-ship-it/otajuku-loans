@@ -1,7 +1,7 @@
 <!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>業者登録｜太田塾 マッチング不動産</title>
 <style>*{box-sizing:border-box}body{margin:0;background:#fffbef;color:#2d240e;font:16px/1.7 system-ui,sans-serif}header{background:#ffcf35;padding:16px 24px;font-weight:800}main{max-width:700px;margin:24px auto;padding:0 18px}h1{font-size:26px;margin:0}h2{font-size:20px}.card{background:white;border:1px solid #e2d5a6;border-radius:16px;padding:24px;margin:20px 0}label{display:block;font-weight:650;margin:14px 0 5px}input,textarea,button{font:inherit}input:not([type=checkbox]),textarea{width:100%;padding:12px;border:1px solid #a99460;border-radius:8px;background:white}textarea{min-height:90px}fieldset{border:1px solid #d8cda8;border-radius:8px;margin:18px 0;padding:12px}fieldset label{font-weight:400;margin:8px 0}input[type=checkbox]{width:20px;height:20px;vertical-align:middle;margin-right:8px}button,.button{display:inline-block;padding:12px 20px;border:0;border-radius:8px;background:#ffcf35;color:#2d240e;font-weight:750;text-decoration:none;cursor:pointer}button:disabled{opacity:.6}small,.help{font-size:14px;color:#655839}.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.error{color:#b3261e}.success{color:#176b42}#message{white-space:pre-line}a{color:#614200}*:focus-visible{outline:3px solid #826000;outline-offset:3px}[hidden]{display:none!important}@media(max-width:500px){.card{padding:16px}.row{grid-template-columns:1fr}}
 .price-input{position:relative;display:block}.price-input input{padding-right:76px!important}.price-unit{position:absolute;right:14px;top:50%;transform:translateY(-50%);pointer-events:none;font-weight:650}
-</style><header>太田塾㊙️ マッチング不動産</header><main><h1>自社情報の登録・編集</h1><p>会社の得意分野、対応エリア、お問い合わせ先を登録できます。</p>
+[hidden]{display:none!important}#registrationNav{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0}#registrationNav button[aria-current=page]{background:#2d240e;color:white}button,select{min-height:46px}.spec-pickers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 8px}.spec-pickers select,#propertyForm fieldset select{max-width:100%;font:inherit;padding:8px;border:1px solid #a99460;border-radius:8px;background:white}.spec-pickers label{min-width:0}.month-pickers{display:grid;grid-template-columns:1.15fr 1fr .8fr;gap:6px}.month-pickers select{min-width:0;padding:8px 4px!important}.inventory-row>summary{cursor:pointer;font-weight:700;padding:9px 0}.inventory-row{margin:12px 0}.inventory-row>small{display:block}#propertySaveBar{position:sticky;bottom:0;background:white;padding:8px 0}#propertySaveBar button{width:100%}@media(max-width:550px){main{padding:0 12px}.card{padding:15px}.inventory-row input,.inventory-row select{font-size:16px}}</style><header>太田塾㊙️ マッチング不動産</header><main><h1>業者登録・編集</h1><p id="account" class="help"></p><nav id="registrationNav" aria-label="登録画面" hidden><button id="companyTab" type="button">会社情報</button><button id="propertyTab" type="button">物件登録</button></nav>
 <section id="login" class="card" hidden aria-labelledby="loginTitle">
 <h2 id="loginTitle">メールで本人確認</h2>
 <p>太田塾の登録メールに確認リンクを送ります。メールのリンクを開くと、自社情報の入力・編集に進めます。</p>
@@ -11,12 +11,12 @@
 <p id="authMessage" role="status" aria-live="polite" style="white-space:pre-line"></p>
 </form></section>
 <button id="signOut" hidden type="button">ログアウト</button>
-<form id="form" class="card" hidden><p id="account" class="help"></p><label for="company">会社名 *</label><input id="company" required maxlength="100" autocomplete="organization"><label for="logo">会社ロゴ（任意）</label><input id="logo" type="file" accept="image/png,image/jpeg,image/webp"><small>PNG・JPEG・WebP、1MB以下。会社名の横に表示します。</small><p><img id="logoPreview" alt="会社ロゴのプレビュー" hidden style="width:80px;height:80px;object-fit:contain"></p><button id="removeLogo" type="button">ロゴを外す</button><label for="person">ご担当者名 *</label><input id="person" required maxlength="60" autocomplete="name"><label for="strength">特徴・得意なこと *</label><textarea id="strength" required maxlength="50" placeholder="例：福岡市の中古一棟と管理が得意。購入後の相談も対応。"></textarea><small id="counter">0 / 50文字</small>
+<form id="form" class="card" hidden><h2>会社情報</h2><label for="company">会社名 *</label><input id="company" required maxlength="100" autocomplete="organization"><label for="logo">会社ロゴ（任意）</label><input id="logo" type="file" accept="image/png,image/jpeg,image/webp"><small>PNG・JPEG・WebP、1MB以下。会社名の横に表示します。</small><p><img id="logoPreview" alt="会社ロゴのプレビュー" hidden style="width:80px;height:80px;object-fit:contain"></p><button id="removeLogo" type="button">ロゴを外す</button><label for="person">ご担当者名 *</label><input id="person" required maxlength="60" autocomplete="name"><label for="strength">特徴・得意なこと *</label><textarea id="strength" required maxlength="50" placeholder="例：福岡市の中古一棟と管理が得意。購入後の相談も対応。"></textarea><small id="counter">0 / 50文字</small>
 <label for="website">会社ホームページ（任意）</label><input id="website" type="url" maxlength="500" placeholder="https://…" autocomplete="url">
 <label for="areas">対応エリア *</label><textarea id="areas" required maxlength="500" placeholder="福岡県 福岡市博多区\n福岡県 久留米市"></textarea><small>都道府県＋市区町村を、1行に1つ。市全域の場合は「福岡県 福岡市全域」など。</small>
 <fieldset><legend>相談できる内容 *（複数選択可）</legend><label><input type="checkbox" name="services" value="売買">売買</label><label><input type="checkbox" name="services" value="管理">管理</label></fieldset>
-<fieldset><legend>現在の紹介案件</legend><small>新築／中古と所在地ごとに件数を入力。対応エリアとは別です。紹介なしの場合は全行を削除して保存。価格・構造・表面利回りは必須です。中古は築年数も入力してください。</small><div id="inventoryRows"></div><button type="button" id="addInventory">紹介案件を追加</button></fieldset><label for="phone">担当者の電話番号（任意）</label><input id="phone" type="tel" maxlength="40" autocomplete="tel" placeholder="例：090-1234-5678"><label for="contactMethod">お問い合わせ方法 *</label><select id="contactMethod" style="font:inherit;width:100%;padding:12px;border:1px solid #a99460;border-radius:8px"><option value="">既存の連絡先（方法未選択）</option><option value="email" selected>メール</option><option value="line">LINE</option><option value="phone">電話</option></select><label id="contactLabel" for="contact">メールアドレス *</label><input id="contact" required maxlength="250" type="email" placeholder="例：info@example.com"><small>メール・LINEでのお問い合わせを基本に、ご希望の方法を選択してください。</small><label for="contactHours">受付時間（任意）</label><input id="contactHours" maxlength="100" placeholder="例：平日9:30〜18:00／水曜定休"><small>メール・LINEの返信対応時間などをご記載ください。未入力なら表示しません。</small>
-<input id="feedback" type="hidden"><label><input id="consent" type="checkbox" required>登録・更新内容を太田塾メンバー向けに掲載することに同意します。</label><p class="help">初回は承認後に掲載されます。</p><button id="submit" type="submit">登録内容を送信</button><p id="message" role="status" aria-live="polite"></p></form>
+<label for="phone">担当者の電話番号（任意）</label><input id="phone" type="tel" maxlength="40" autocomplete="tel" placeholder="例：090-1234-5678"><label for="contactMethod">お問い合わせ方法 *</label><select id="contactMethod" style="font:inherit;width:100%;padding:12px;border:1px solid #a99460;border-radius:8px"><option value="">既存の連絡先（方法未選択）</option><option value="email" selected>メール</option><option value="line">LINE</option><option value="phone">電話</option></select><label id="contactLabel" for="contact">メールアドレス *</label><input id="contact" required maxlength="250" type="email" placeholder="例：info@example.com"><small>メール・LINEでのお問い合わせを基本に、ご希望の方法を選択してください。</small><label for="contactHours">受付時間（任意）</label><input id="contactHours" maxlength="100" placeholder="例：平日9:30〜18:00／水曜定休"><small>メール・LINEの返信対応時間などをご記載ください。未入力なら表示しません。</small>
+<input id="feedback" type="hidden"><label><input id="consent" type="checkbox" required>登録・更新内容を太田塾メンバー向けに掲載することに同意します。</label><p class="help">初回は承認後に掲載されます。</p><button id="submit" type="submit">会社情報を保存</button><p id="message" role="status" aria-live="polite"></p></form><form id="propertyForm" class="card" hidden><h2>物件登録</h2><p class="help">物件は1件ずつ追加できます。</p><div id="inventoryRows"></div><button type="button" id="addInventory">＋ 物件を追加</button><div id="propertySaveBar" hidden><button type="submit" id="saveProperties">物件情報を保存</button></div><p id="propertyMessage" role="status" aria-live="polite"></p></form>
 <p id="loadError" role="alert" class="error"></p><p><a href="/matching">マッチング不動産に戻る</a></p></main><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script>
 const $=id=>document.getElementById(id);const fields=['company','person','strength','website','areas','contact','phone','feedback','contactMethod','contactHours'];
 function updateContactInput(){const method=$('contactMethod').value;const config={email:['メールアドレス','email','例：info@example.com'],line:['LINE URL','url','例：https://line.me/…'],phone:['電話番号','tel','例：092-123-4567']};const [label,type,placeholder]=config[method]||['問い合わせ先','text','既存の連絡先'];$('contactLabel').textContent=label+' *';$('contact').type=type;$('contact').placeholder=placeholder;}
@@ -48,7 +48,7 @@ function exteriorField(r){
  const label=document.createElement('label');label.textContent='外観写真（任意・1枚）';
  const pick=document.createElement('input');pick.type='file';pick.accept='image/*';
  const stored=document.createElement('input');stored.type='hidden';stored.dataset.key='exteriorPhoto';stored.value=r.exteriorPhoto||'';
- const hint=document.createElement('small');hint.textContent='外壁や建物の外観が分かる写真を選んでください。人物・車のナンバー・表札などが写っていない写真をご使用ください。';
+ const hint=document.createElement('small');hint.textContent='外壁や建物の外観が分かる写真を選んでください。';
  const preview=document.createElement('img');preview.alt='外観写真のプレビュー';preview.style.cssText='display:block;max-width:min(100%,280px);max-height:175px;object-fit:contain;border-radius:6px;margin:8px 0';
  const remove=document.createElement('button');remove.type='button';remove.textContent='写真を削除';
  const status=document.createElement('small');status.setAttribute('role','status');status.style.display='block';
@@ -64,36 +64,166 @@ function exteriorField(r){
  remove.onclick=()=>{selection++;stored.value='';pick.value='';status.textContent='';inventoryTouched=true;show();};
  label.append(pick);wrap.append(label,hint,stored,preview,remove,status);show();return wrap;
 }
-const requiredSpecs=['price','structure','buildingAge','yieldWhole'];
-const specSignature=r=>JSON.stringify([r.type,r.prefecture,r.city,r.overview,...requiredSpecs.map(key=>key==='buildingAge'&&r.type!=='中古'?'':String(r[key]??'').trim()),String(r.yieldDecimal??'').padStart(2,'0')]);
+const eras={western:[0,1000,1,9999,12],reiwa:[2018,2019,5,9999,12],heisei:[1988,1989,1,2019,4],showa:[1925,1926,12,1989,1],taisho:[1911,1912,7,1926,12],meiji:[1867,1868,1,1912,7]};
+function currentMonth(now=new Date()){const parts=new Intl.DateTimeFormat('ja-JP-u-ca-gregory',{timeZone:'Asia/Tokyo',year:'numeric',month:'numeric'}).formatToParts(now);return Number(parts.find(p=>p.type==='year').value)*12+Number(parts.find(p=>p.type==='month').value);}
+function ageFromMonth(value,now=new Date()){const m=/^([1-9]\d{3})-(0[1-9]|1[0-2])$/.exec(value);if(!m)return '';const diff=currentMonth(now)-(+m[1]*12+(+m[2]));return diff<0?'':String(Math.floor(diff/12));}
+function encodeMonth(era,year,month){const e=eras[era];if(!e||!year||!month||+month<1||+month>12)return '';const y=e[0]+(+year),ym=y*12+(+month);if(ym<e[1]*12+e[2]||ym>e[3]*12+e[4])return '';return String(y)+'-'+String(month).padStart(2,'0');}
+const prefectures='北海道 青森県 岩手県 宮城県 秋田県 山形県 福島県 茨城県 栃木県 群馬県 埼玉県 千葉県 東京都 神奈川県 新潟県 富山県 石川県 福井県 山梨県 長野県 岐阜県 静岡県 愛知県 三重県 滋賀県 京都府 大阪府 兵庫県 奈良県 和歌山県 鳥取県 島根県 岡山県 広島県 山口県 徳島県 香川県 愛媛県 高知県 福岡県 佐賀県 長崎県 熊本県 大分県 宮崎県 鹿児島県 沖縄県'.split(' ');
+function setChoices(el,values,placeholder){el.replaceChildren(new Option(placeholder,''),...values.map(v=>Array.isArray(v)?new Option(v[1],v[0]):new Option(v,v)));}
 function addInventory(r={}){
  let prior=Object.keys(r).length?r:null;
- const inputs={}; let ageLabel;
- const draft=()=>Object.fromEntries(Object.entries(inputs).map(([k,e])=>[k,k==='count'?Number(e.value):e.value.trim()]));
- const sync=()=>{
-  const next=draft(), required=!prior||prior.count<next.count||specSignature(prior)!==specSignature(next);
-  const used=next.type==='中古';
-  ageLabel.hidden=!used;inputs.buildingAge.disabled=!used;
-  for(const key of requiredSpecs){
-   inputs[key].required=required&&(key!=='buildingAge'||used);
-   if(key==='structure') inputs[key].setCustomValidity(required&&inputs[key].value!==''&&!next[key]?'構造を入力してください。':'');
-  }
- };
- const markSaved=()=>{prior=draft();sync()};
-
- const row=document.createElement('div');row.className='inventory-row';row.style.cssText='border-bottom:1px solid #ddd;padding:10px 0';
- const choices={type:['新築','中古'],yieldWhole:Array.from({length:101},(_,i)=>String(i)),yieldDecimal:Array.from({length:100},(_,i)=>String(i).padStart(2,'0')),floors:Array.from({length:60},(_,i)=>String(i+1)),layout:['1R','1K','1DK','1LDK','2K','2DK','2LDK','3K','3DK','3LDK','4LDK','5LDK以上','複数の間取り'],units:Array.from({length:200},(_,i)=>String(i+1)),parking:Array.from({length:201},(_,i)=>String(i))};
- const labels=[['type','種別'],['count','紹介件数（集計用）'],['prefecture','都道府県'],['city','市区町村・所在地'],['price','販売価格（万円） *'],['structure','構造 *'],['buildingAge','築年数（年） *'],['yieldWhole','表面利回り：整数部分（％） *'],['yieldDecimal','表面利回り：小数部分（任意）'],['floors','階数（階建て・任意）'],['layout','間取り（任意）'],['units','総戸数（戸・任意）'],['parking','駐車台数（台・任意）'],['overview','補足・既存の説明（任意・100文字以内）']];
- for(const [key,title]of labels){const label=document.createElement('label');label.textContent=title;const input=document.createElement(choices[key]?'select':key==='overview'?'textarea':'input');input.dataset.key=key;inputs[key]=input;
- if(choices[key]){if(key!=='type')input.add(new Option(key==='yieldWhole'?'選択してください':'選択しない（非表示）',''));for(const v of choices[key])input.add(new Option(v,v));input.style.cssText='font:inherit;padding:12px;width:100%;border:1px solid #a99460;border-radius:8px;background:white'}
- else{input.type=['count','price','buildingAge'].includes(key)?'number':'text';if(key==='count'){input.min='1';input.max='9999';input.step='1'}else if(key==='price'){input.min='0.01';input.max='100000000';input.step='0.01'}else if(key==='buildingAge'){input.min='0';input.max='999';input.step='1';input.inputMode='numeric';input.placeholder='例：15';ageLabel=label;}else if(key==='structure'){input.maxLength=40;input.placeholder='例：木造、鉄骨造、RC造';}else input.maxLength=key==='prefecture'?10:key==='city'?50:100;}
- input.required=['type','count','prefecture','city'].includes(key);input.value=r[key]??(key==='type'?'新築':key==='count'?'1':'');input.oninput=input.onchange=()=>{inventoryTouched=true;sync();};
- if(key==='price'){const wrap=document.createElement('span');wrap.className='price-input';input.placeholder='例：5000';input.inputMode='decimal';const unit=document.createElement('span');unit.className='price-unit';unit.textContent='万円';wrap.append(input,unit);label.append(wrap);const help=document.createElement('small');help.textContent='数字のみ入力（5,000万円なら5000）';label.append(help);}else label.append(input);row.append(label);
+ const row=document.createElement('details');row.className='inventory-row';row.open=!prior;
+ const summary=document.createElement('summary');row.append(summary);
+ const inputs={};
+ function field(key,title,opts={}){
+  const label=document.createElement('label'), el=document.createElement(opts.choices?'select':['overview','layoutNote'].includes(key)?'textarea':'input');
+  if(opts.choices){setChoices(el,opts.choices,opts.placeholder||'選択してください');el.style.cssText='font:inherit;width:100%;padding:12px;border:1px solid #a99460;border-radius:8px;background:white';if(r[key]&&!opts.choices.includes(r[key]))el.add(new Option(r[key],r[key]));}
+  else{el.type='text';el.placeholder=opts.placeholder||'';el.maxLength=opts.max||100;if(opts.decimal)el.inputMode='decimal';}
+  label.append(title);
+  if(opts.unit){const wrap=document.createElement('span'),unit=document.createElement('span');wrap.className='price-input';unit.className='price-unit';unit.setAttribute('aria-hidden','true');unit.textContent=opts.unit;wrap.append(el,unit);label.append(wrap);}else label.append(el);
+  el.value=r[key]??'';inputs[key]=el;row.append(label);return [label,el];
  }
- sync();row.markInventorySaved=markSaved;const hint=document.createElement('small');hint.textContent='利回り6.85％なら「6」と「85」を選択し、小数がなければ未選択のままで大丈夫です。';row.append(hint,exteriorField(r));
- const remove=document.createElement('button');remove.type='button';remove.textContent='この行を削除';remove.onclick=()=>{row.remove();inventoryTouched=true};row.append(remove);$('inventoryRows').append(row);
+ const [,type]=field('type','種別',{choices:['新築','中古']});type.value=r.type||'中古';
+ field('prefecture','都道府県',{choices:prefectures});
+ field('city','市区町村・所在地',{placeholder:'例：飯塚市○○',max:50});
+ field('price','販売価格（万円）',{placeholder:'例：5000',unit:'万円',decimal:true});
+ const oldExtras=[r.floors?r.floors+'階建':'',r.units?'総戸数'+r.units+'戸':'',r.parking!==undefined&&r.parking!==''?'駐車場'+r.parking+'台':''].filter(Boolean);
+ const originalSpec=[r.structure,...oldExtras].filter(Boolean).join('・');
+ const specBox=document.createElement('fieldset'),specLegend=document.createElement('legend');specLegend.textContent='スペック';specBox.append(specLegend);
+ const specPickers=document.createElement('div');specPickers.className='spec-pickers';specBox.append(specPickers);
+ const structures=['木造','鉄骨造','軽量鉄骨造','重量鉄骨造','RC造','SRC造','その他'];
+ function picker(title,values,hint){const label=document.createElement('label'),el=document.createElement('select');el.setAttribute('aria-label',title);setChoices(el,values,hint);label.append(title,el);specPickers.append(label);return el;}
+ const struct=picker('構造',structures,'構造を選択');
+ const nums=(from,to,suffix)=>Array.from({length:to-from+1},(_,i)=>[String(i+from),(i+from)+suffix]);
+ const floors=picker('階数',nums(1,60,'階建'),'未選択（任意）');
+ const units=picker('総戸数',nums(1,500,'戸'),'未選択（任意）');
+ const parking=picker('駐車台数',nums(0,500,'台'),'未選択（任意）');
+ const otherLabel=document.createElement('label'),other=document.createElement('input');other.type='text';other.maxLength=65;other.placeholder='例：木造・鉄骨造';otherLabel.append('その他の構造',other);specBox.append(otherLabel);
+ const tokens=String(r.structure||'').split('・');
+ const legacyStruct=tokens[0]||'';
+ struct.value=structures.includes(legacyStruct)&&legacyStruct!=='その他'?legacyStruct:legacyStruct?'その他':'';
+ if(struct.value==='その他')other.value=legacyStruct;
+ function prefill(select,value,suffix){if(value===undefined||value==='')return;const text=String(value);if(![...select.options].some(o=>o.value===text))select.add(new Option(text+suffix,text));select.value=text;}
+ prefill(floors,r.floors??tokens.map(t=>t.match(/^(\d+)階建て?$/)?.[1]).find(Boolean),'階建');
+ prefill(units,r.units??tokens.map(t=>t.match(/^総戸数(\d+)戸$/)?.[1]).find(Boolean),'戸');
+ prefill(parking,r.parking??tokens.map(t=>t.match(/^駐車場(\d+)台$/)?.[1]).find(Boolean),'台');
+ const spec=document.createElement('input');spec.type='hidden';spec.value=originalSpec;specBox.append(spec);
+ const specPreview=document.createElement('small');specPreview.setAttribute('aria-live','polite');specBox.append(specPreview);row.append(specBox);
+ let specEdited=false;
+ function refreshSpec(){
+  const manual=struct.value==='その他';otherLabel.hidden=!manual;other.disabled=!manual;
+  const kind=manual?other.value.trim():struct.value;
+  if(specEdited||!prior)spec.value=[kind,floors.value?floors.value+'階建':'',units.value?'総戸数'+units.value+'戸':'',parking.value!==''?'駐車場'+parking.value+'台':''].filter(Boolean).join('・');
+  specPreview.textContent=spec.value?'掲載表示：'+spec.value:'例：木造・2階建・総戸数6戸・駐車場6台';
+ }
+ for(const el of [struct,floors,units,parking,other])el.addEventListener('input',()=>{specEdited=true;sync();});
+ for(const el of [struct,floors,units,parking,other])el.addEventListener('change',()=>{specEdited=true;sync();});
+ refreshSpec();
+ const monthBox=document.createElement('fieldset'), legend=document.createElement('legend');legend.textContent='築年月';monthBox.append(legend);
+ const monthControls=document.createElement('div');monthControls.className='month-pickers';monthBox.append(monthControls);
+ const era=document.createElement('select'),year=document.createElement('select'),month=document.createElement('select');
+ for(const [k,node] of [['暦',era],['年',year],['月',month]]){node.setAttribute('aria-label',k);monthControls.append(node);}
+ setChoices(era,[['western','西暦'],['reiwa','令和'],['heisei','平成'],['showa','昭和'],['taisho','大正'],['meiji','明治']],'暦');era.value='western';
+ const thisYear=Math.floor((currentMonth()-1)/12);
+ function years(){const [offset,start,,end]=eras[era.value||'western'];const floor=era.value==='western'?1868:start-offset, ceil=Math.min(thisYear,end)-offset;const values=[];for(let n=ceil;n>=floor;n--)values.push([String(n),n===1&&offset?'元年':n+'年']);setChoices(year,values,'年');}
+ years();setChoices(month,Array.from({length:12},(_,i)=>[String(i+1),i+1+'月']),'月');
+ if(r.builtMonth){const [y,m]=r.builtMonth.split('-');year.value=y;month.value=String(+m);}
+ const ageOut=document.createElement('small');ageOut.setAttribute('aria-live','polite');monthBox.append(ageOut);row.append(monthBox);
+ const finishBox=document.createElement('fieldset');
+ const finishLegend=document.createElement('legend');finishLegend.textContent='新築の竣工時期';finishBox.append(finishLegend);
+ const states=[['complete','竣工済み'],['scheduled','竣工予定'],['after_purchase','購入後に着工']];
+ const status=document.createElement('select');status.setAttribute('aria-label','新築の状況');setChoices(status,states,'状況を選択');status.value=r.completionStatus||'';finishBox.append(status);
+ const datePickers=document.createElement('div');datePickers.className='month-pickers';datePickers.style.gridTemplateColumns='1fr 1fr';finishBox.append(datePickers);
+ const finishYear=document.createElement('select'),finishMonth=document.createElement('select');
+ finishYear.setAttribute('aria-label','竣工年');finishMonth.setAttribute('aria-label','竣工月');
+ datePickers.append(finishYear,finishMonth);
+ setChoices(finishMonth,Array.from({length:12},(_,i)=>[String(i+1),i+1+'月']),'月');
+ const periodLabel=document.createElement('label'),period=document.createElement('select');
+ periodLabel.append('着工から竣工までの目安（任意）',period);finishBox.append(periodLabel);
+ setChoices(period,Array.from({length:60},(_,i)=>[String(i+1),'約'+(i+1)+'か月']),'未定・分からない');period.value=r.constructionMonths||'';
+ const doneHint=document.createElement('small');finishBox.append(doneHint);row.append(finishBox);
+ function finishYears(){
+  const selected=finishYear.value||(r.completionMonth||'').slice(0,4);
+  const first=status.value==='scheduled'?Math.min(thisYear,+selected||thisYear):Math.min(thisYear-15,+selected||thisYear);
+  const end=status.value==='scheduled'?Math.max(thisYear+10,+selected||thisYear):thisYear;
+  setChoices(finishYear,Array.from({length:end-first+1},(_,i)=>String(first+i)),'年');finishYear.value=selected;
+ }
+ finishYears();if(r.completionMonth)finishMonth.value=String(+r.completionMonth.slice(5));
+ status.onchange=()=>{finishYear.value='';finishMonth.value='';finishYears();finishYear.value='';sync();};
+ const [,rate]=field('rate','表面利回り（％）',{placeholder:'例：6.85',unit:'％',decimal:true,max:7});
+ if(r.yieldWhole!==undefined&&r.yieldWhole!=='')rate.value=r.yieldWhole+'.'+(r.yieldDecimal||'00');
+ const [,layout]=field('layout','間取り',{choices:['1R','1K','1DK','1LDK','2K','2DK','2LDK','3K','3DK','3LDK','4LDK','5LDK以上','複数の間取り'],placeholder:'選択しない'});
+ const [layoutNoteLabel,layoutNote]=field('layoutNote','間取りの内訳（自由入力）',{placeholder:'例：1LDKが6戸、2LDKが4戸'});
+ field('overview','補足（任意・100文字以内）');
+ const photo=exteriorField(r);row.append(photo);
+ const legacy=r.count>1?document.createElement('small'):null;
+ if(legacy){legacy.textContent='既存のまとめ登録：'+r.count+'件（件数はそのまま）';row.append(legacy);}
+ const strip=v=>String(v).normalize('NFKC').trim();
+ const getMonth=()=>type.value==='中古'?encodeMonth(era.value,year.value,month.value):'';
+ const parseRate=()=>{const v=strip(rate.value);return /^\d{1,3}(?:\.\d{1,2})?$/.test(v)&&+v<=100?String(+v).split('.'):null;};
+ function draft(){
+  const out={type:type.value,count:prior?.count||1};
+  for(const k of ['prefecture','city','price','layout','overview'])out[k]=k==='price'?strip(inputs[k].value):inputs[k].value.trim();
+  if(prior&&!specEdited){out.structure=prior.structure||'';for(const k of ['floors','units','parking'])if(prior[k]!==undefined)out[k]=prior[k];}
+  else out.structure=spec.value.trim();
+  if(layout.value==='複数の間取り'&&layoutNote.value.trim())out.layoutNote=layoutNote.value.trim();
+  const m=getMonth(), age=m?ageFromMonth(m):'';
+  if(type.value==='中古'){if(age!==''){out.builtMonth=m;out.buildingAge=age;}else if(prior?.type==='中古'&&prior.buildingAge!==undefined)out.buildingAge=prior.buildingAge;}
+  if(type.value==='新築'&&status.value){
+   out.completionStatus=status.value;
+   const d=encodeMonth('western',finishYear.value,finishMonth.value);
+   if((status.value==='complete'||status.value==='scheduled')&&d)out.completionMonth=d;
+   if(status.value==='after_purchase'&&period.value)out.constructionMonths=period.value;
+  }
+  const y=parseRate();if(y){out.yieldWhole=y[0];out.yieldDecimal=(y[1]||'').padEnd(2,'0');}
+  out.exteriorPhoto=photo.querySelector('[data-key=exteriorPhoto]').value;
+  return out;
+ }
+ function comparable(p){return JSON.stringify(['type','prefecture','city','overview','price','structure','builtMonth','completionStatus','completionMonth','constructionMonths','yieldWhole','yieldDecimal'].map(k=>String(p[k]??(k==='yieldDecimal'&&p.yieldWhole!==undefined?'00':''))));}
+ function sync(){
+  refreshSpec();const next=draft(), used=type.value==='中古', editingMonth=!!(year.value||month.value);
+  const required=!prior||comparable(prior)!==comparable(next);
+  summary.textContent=[type.value,inputs.prefecture.value,inputs.city.value].filter(Boolean).join(' ')||'物件';
+  monthBox.hidden=!used;for(const node of [era,year,month])node.disabled=!used;
+  for(const k of ['type','prefecture','city'])inputs[k].required=true;
+  for(const k of ['price','rate'])inputs[k].required=required;
+  struct.required=required;other.required=(required||specEdited)&&struct.value==='その他';
+  other.setCustomValidity((required||specEdited)&&struct.value==='その他'&&other.value&&!other.value.trim()?'構造を入力してください。':'');
+  layoutNoteLabel.hidden=layout.value!=='複数の間取り';layoutNote.disabled=layoutNoteLabel.hidden;
+  const newBuild=type.value==='新築';
+  const hasDate=['complete','scheduled'].includes(status.value),after=status.value==='after_purchase';
+  finishBox.hidden=!newBuild;status.disabled=!newBuild;status.required=newBuild&&required;
+  datePickers.hidden=!hasDate;periodLabel.hidden=!after;
+  for(const ctrl of [finishYear,finishMonth]){ctrl.disabled=!newBuild||!hasDate;ctrl.required=newBuild&&hasDate;}
+  period.disabled=!newBuild||!after;
+  const stamp=next.completionMonth?(+next.completionMonth.slice(0,4)*12)+(+next.completionMonth.slice(5)):null;
+  finishMonth.setCustomValidity(!newBuild||!hasDate||stamp===null?'':status.value==='complete'&&stamp>currentMonth()?'竣工済みは今月以前の年月を選んでください。':status.value==='scheduled'&&stamp<currentMonth()&&(!prior||prior.completionMonth!==next.completionMonth||prior.completionStatus!==status.value)?'竣工予定は今月以降の年月を選んでください。':'');
+  doneHint.textContent=after?'契約後に着工する物件です。期間が分からない場合は「未定」のままで登録できます。':!status.value&&prior?.type==='新築'?'掲載中の物件は、竣工状況が分かれば追記できます。':'';
+  const useLegacyAge=prior?.type==='中古'&&!required&&!editingMonth;
+  const requireMonth=used&&!useLegacyAge&&(required||editingMonth);
+  for(const node of [year,month])node.required=requireMonth;
+  const valid=next.builtMonth&&ageFromMonth(next.builtMonth)!=='';
+  month.setCustomValidity(used&&year.value&&month.value&&!valid?'有効な築年月を選んでください。未来の年月は選べません。':'');
+  ageOut.textContent=valid?Number(next.builtMonth.slice(0,4))+'年'+Number(next.builtMonth.slice(5))+'月築／現在：築'+next.buildingAge+'年':useLegacyAge&&prior?.buildingAge!==undefined?'登録済み：築'+prior.buildingAge+'年':'';
+  rate.setCustomValidity(rate.value.trim()&&!parseRate()?'利回りは0〜100の数字で、小数第2位まで入力してください。':'');
+  const price=strip(inputs.price.value);inputs.price.setCustomValidity(price&&(!/^\d+(?:\.\d{1,2})?$/.test(price)||+price<=0||+price>100000000)?'販売価格を万円単位の数字で入力してください。':'');
+ }
+ era.onchange=()=>{years();month.value='';sync();};row.addEventListener('input',sync);row.addEventListener('change',sync);
+ row.inventoryDraft=draft;row.syncInventory=sync;
+ const remove=document.createElement('button');remove.type='button';remove.textContent='この物件を一覧から外す';remove.onclick=()=>{row.remove();$('propertySaveBar').hidden=false;};row.append(remove);
+ $('inventoryRows').append(row);sync();
 }
-$('addInventory').onclick=()=>{if($('inventoryRows').children.length>=50)return;addInventory();inventoryTouched=true};
+$('addInventory').onclick=()=>{if($('inventoryRows').children.length>=50)return;addInventory();$('propertySaveBar').hidden=false;const row=$('inventoryRows').lastElementChild;row.scrollIntoView({block:'start',behavior:'smooth'});row.querySelector('select').focus({preventScroll:true});};
+let savedRecord=null,panel='company',propertyBusy=false,companyBusy=false;
+function showPanel(name){
+ panel=name==='properties'&&savedRecord?'properties':'company';
+ $('form').hidden=panel!=='company';$('propertyForm').hidden=panel!=='properties';
+ $('companyTab').setAttribute('aria-current',panel==='company'?'page':'false');
+ $('propertyTab').setAttribute('aria-current',panel==='properties'?'page':'false');
+ $('propertyTab').disabled=!savedRecord;
+}
+$('companyTab').onclick=()=>showPanel('company');$('propertyTab').onclick=()=>showPanel('properties');
+function loadProperties(d){$('inventoryRows').replaceChildren();for(const r of d?.inventory||[])addInventory(r);$('propertySaveBar').hidden=!d?.inventory?.length;}
 $('logo').onchange=async()=>{const file=$('logo').files[0];if(!file)return;if(file.size>1048576||!['image/png','image/jpeg','image/webp'].includes(file.type)){$('loadError').textContent='ロゴは1MB以下のPNG・JPEG・WebPを選んでください。';$('logo').value='';return}$('submit').disabled=true;const reader=new FileReader();reader.onerror=()=>{$('submit').disabled=false;$('loadError').textContent='画像を読み込めませんでした。別の画像を選んでください。'};reader.onload=()=>{$('submit').disabled=false;logoValue=reader.result;$('logoPreview').src=logoValue;$('logoPreview').hidden=false;$('loadError').textContent='';};reader.readAsDataURL(file)};
 $('removeLogo').onclick=()=>{logoValue='';$('logo').value='';$('logoPreview').hidden=true};
 $('strength').oninput=()=>{$('counter').textContent=Array.from($('strength').value).length+' / 50文字'};
@@ -105,11 +235,11 @@ let initBusy=false;
 async function api(options={}){const {data}=await sb.auth.getSession();if(!data.session)throw Error('先にメールで本人確認をしてください。');return fetch(API,{...options,credentials:'omit',headers:{...options.headers,Authorization:'Bearer '+data.session.access_token}});}
 async function init(){if(initBusy)return;initBusy=true;try{
 if(!sb)throw Error('読み込みに失敗しました。再読み込みしてください。');
-const {data}=await sb.auth.getSession();if(!data.session){$('login').hidden=false;$('form').hidden=true;$('signOut').hidden=true;if(callbackError&&!$('authMessage').textContent)$('authMessage').textContent='確認リンクが無効か期限切れです。この画面から新しいリンクを送ってください。';return;}
-const res=await api();const d=await res.json();if(!res.ok){$('login').hidden=true;$('form').hidden=true;$('signOut').hidden=false;throw Error(d.error||'自社情報を読み込めませんでした。時間をおいて再読み込みしてください。');}
-$('login').hidden=true;$('form').hidden=false;$('signOut').hidden=false;$('account').textContent='登録メール：'+data.session.user.email;
-$('form').reset();$('inventoryRows').replaceChildren();logoValue=undefined;inventoryTouched=false;$('logoPreview').hidden=true;$('message').textContent='';$('submit').textContent='登録内容を送信';$('loadError').textContent='';
-if(d.record){for(const row of d.record.inventory||[])addInventory(row);if(d.record.logo){$('logoPreview').src=d.record.logo;$('logoPreview').hidden=false;}for(const k of fields)$(k).value=d.record[k]||'';for(const e of document.querySelectorAll('[name=services]'))e.checked=d.record.services.includes(e.value);$('consent').checked=true;$('submit').textContent='登録内容を更新';$('message').textContent='登録済みの内容です。修正後は「登録内容を更新」を押してください。';$('strength').oninput();updateContactInput()}
+const {data}=await sb.auth.getSession();if(!data.session){$('login').hidden=false;$('form').hidden=true;$('propertyForm').hidden=true;$('registrationNav').hidden=true;$('signOut').hidden=true;if(callbackError&&!$('authMessage').textContent)$('authMessage').textContent='確認リンクが無効か期限切れです。この画面から新しいリンクを送ってください。';return;}
+const res=await api();const d=await res.json();if(!res.ok){$('login').hidden=true;$('form').hidden=true;$('propertyForm').hidden=true;$('registrationNav').hidden=true;$('signOut').hidden=false;throw Error(d.error||'自社情報を読み込めませんでした。時間をおいて再読み込みしてください。');}
+$('login').hidden=true;$('registrationNav').hidden=false;$('signOut').hidden=false;$('account').textContent='登録メール：'+data.session.user.email;
+$('form').reset();$('inventoryRows').replaceChildren();logoValue=undefined;inventoryTouched=false;$('logoPreview').hidden=true;$('message').textContent='';$('submit').textContent='会社情報を保存';$('loadError').textContent='';
+savedRecord=d.record;loadProperties(savedRecord);showPanel(new URLSearchParams(location.search).get('view')==='properties'?'properties':(savedRecord?'properties':'company'));if(d.record){if(d.record.logo){$('logoPreview').src=d.record.logo;$('logoPreview').hidden=false;}for(const k of fields)$(k).value=d.record[k]||'';for(const e of document.querySelectorAll('[name=services]'))e.checked=d.record.services.includes(e.value);$('consent').checked=true;$('submit').textContent='会社情報を更新';$('message').textContent='登録済みの内容です。修正後は「会社情報を更新」を押してください。';$('strength').oninput();updateContactInput()}
 }catch(e){$('loadError').textContent=e.message;}finally{initBusy=false;}}
 async function sendVerificationLink(){
 const button=$('sendLink'),message=$('authMessage');
@@ -132,6 +262,28 @@ finally{if(sent)setTimeout(()=>{button.disabled=false;},60000);else button.disab
 }
 $('authForm').onsubmit=e=>{e.preventDefault();void sendVerificationLink();};
 $('vendorEmail').value=localStorage.getItem('otajuku_email')||'';
-$('signOut').onclick=async()=>{const {error}=await sb.auth.signOut({scope:'local'});if(error){$('loadError').textContent='ログアウトできませんでした。もう一度お試しください。';return;}$('form').reset();$('inventoryRows').replaceChildren();$('form').hidden=true;$('authMessage').textContent='';$('sendLink').disabled=false;$('loadError').textContent='';await init();};
-$('form').onsubmit=async e=>{e.preventDefault();if(busyPhotos){$('message').className='error';$('message').textContent='写真の読み込みが終わってから保存してください。';return;}const services=[...document.querySelectorAll('[name=services]:checked')].map(e=>e.value);$('message').className='error';if(!services.length){$('message').textContent='相談できる内容を1つ以上選んでください。';return}const body=Object.fromEntries(fields.map(k=>[k,$(k).value.trim()]));body.services=services;if(inventoryTouched)body.inventory=[...document.querySelectorAll('.inventory-row')].map(row=>Object.fromEntries([...row.querySelectorAll('[data-key]')].filter(e=>!e.disabled).map(e=>[e.dataset.key,e.dataset.key==='count'?Number(e.value):e.value.trim()])));if(logoValue!==undefined)body.logo=logoValue;body.consent=$('consent').checked;$('submit').disabled=true;$('message').textContent='保存しています…';try{const r=await api({method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});const d=await r.json();if(!r.ok)throw Error(d.error||'送信に失敗しました');for(const row of document.querySelectorAll('.inventory-row'))row.markInventorySaved();$('message').className='success';$('message').textContent=d.status==='approved'?'太田塾メンバー向けの掲載内容を更新しました。':'登録を受け付けました。承認後、太田塾メンバー向けに掲載されます。';$('submit').textContent='登録内容を更新'}catch(e){$('message').className='error';$('message').textContent=e.message+' 入力内容は残っています。再送信してください。'}finally{$('submit').disabled=false}};init();
+$('signOut').onclick=async()=>{const {error}=await sb.auth.signOut({scope:'local'});if(error){$('loadError').textContent='ログアウトできませんでした。もう一度お試しください。';return;}$('form').reset();$('inventoryRows').replaceChildren();$('form').hidden=true;$('propertyForm').hidden=true;$('registrationNav').hidden=true;$('account').textContent='';savedRecord=null;$('authMessage').textContent='';$('sendLink').disabled=false;$('loadError').textContent='';await init();};
+async function postRegistration(body){const r=await api({method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});const d=await r.json();if(!r.ok)throw Error(d.error||'保存に失敗しました。');return d;}
+$('form').onsubmit=async e=>{
+ e.preventDefault();if(companyBusy||propertyBusy)return;
+ const services=[...document.querySelectorAll('[name=services]:checked')].map(e=>e.value),msg=$('message');
+ msg.className='error';if(!services.length){msg.textContent='相談できる内容を1つ以上選んでください。';return;}
+ const body=Object.fromEntries(fields.map(k=>[k,$(k).value.trim()]));body.services=services;body.consent=$('consent').checked;if(logoValue!==undefined)body.logo=logoValue;
+ const wasNew=!savedRecord;companyBusy=true;$('submit').disabled=true;msg.textContent='保存しています…';
+ try{const d=await postRegistration(body);savedRecord={...savedRecord,...body,inventoryUpdatedAt:d.inventoryUpdatedAt??savedRecord?.inventoryUpdatedAt??null};msg.className='success';msg.textContent=d.status==='approved'?'会社情報を更新しました。':'会社情報を保存しました。初回は承認後に掲載されます。';$('submit').textContent='会社情報を更新';$('propertyTab').disabled=false;if(wasNew){showPanel('properties');$('propertyMessage').textContent='会社情報を保存しました。続けて物件を追加できます。';}}
+ catch(err){msg.className='error';msg.textContent=err.message;}finally{companyBusy=false;$('submit').disabled=false;}
+};
+$('propertyForm').noValidate=true;
+$('propertyForm').onsubmit=async e=>{
+ e.preventDefault();if(propertyBusy||companyBusy||!savedRecord)return;
+ const msg=$('propertyMessage');msg.className='error';
+ if(busyPhotos){msg.textContent='写真の読み込みが終わってから保存してください。';return;}
+ const rows=[...$('inventoryRows').children];
+ for(const row of rows){row.syncInventory();const bad=[...row.querySelectorAll('input,select,textarea')].find(el=>el.willValidate&&!el.validity.valid);if(bad){row.open=true;msg.textContent='入力内容を確認してください。';bad.reportValidity();return;}}
+ const previousStamp=savedRecord.inventoryUpdatedAt??null;
+ const inventory=rows.map(row=>row.inventoryDraft());
+ propertyBusy=true;$('saveProperties').disabled=true;msg.textContent='保存しています…';
+ try{const d=await postRegistration({inventoryOnly:true,inventory,inventoryVersion:previousStamp});savedRecord.inventoryUpdatedAt=d.inventoryUpdatedAt??null;loadProperties({inventory});msg.className='success';msg.textContent=d.status==='approved'?'物件情報を保存しました。':'物件情報を保存しました。承認後に掲載されます。';}
+ catch(err){msg.className='error';msg.textContent=err.message+' 入力内容は残っています。';}finally{propertyBusy=false;$('saveProperties').disabled=false;}
+};init();
 </script></html>
