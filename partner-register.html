@@ -1,7 +1,7 @@
 <!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>業者登録｜太田塾 マッチング不動産</title>
 <style>*{box-sizing:border-box}body{margin:0;background:#fffbef;color:#2d240e;font:16px/1.7 system-ui,sans-serif}header{background:#ffcf35;padding:16px 24px;font-weight:800}main{max-width:700px;margin:24px auto;padding:0 18px}h1{font-size:26px;margin:0}h2{font-size:20px}.card{background:white;border:1px solid #e2d5a6;border-radius:16px;padding:24px;margin:20px 0}label{display:block;font-weight:650;margin:14px 0 5px}input,textarea,button{font:inherit}input:not([type=checkbox]),textarea{width:100%;padding:12px;border:1px solid #a99460;border-radius:8px;background:white}textarea{min-height:90px}fieldset{border:1px solid #d8cda8;border-radius:8px;margin:18px 0;padding:12px}fieldset label{font-weight:400;margin:8px 0}input[type=checkbox]{width:20px;height:20px;vertical-align:middle;margin-right:8px}button,.button{display:inline-block;padding:12px 20px;border:0;border-radius:8px;background:#ffcf35;color:#2d240e;font-weight:750;text-decoration:none;cursor:pointer}button:disabled{opacity:.6}small,.help{font-size:14px;color:#655839}.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.error{color:#b3261e}.success{color:#176b42}#message{white-space:pre-line}a{color:#614200}*:focus-visible{outline:3px solid #826000;outline-offset:3px}[hidden]{display:none!important}@media(max-width:500px){.card{padding:16px}.row{grid-template-columns:1fr}}
 .price-input{position:relative;display:block}.price-input input{padding-right:76px!important}.price-unit{position:absolute;right:14px;top:50%;transform:translateY(-50%);pointer-events:none;font-weight:650}
-[hidden]{display:none!important}#registrationNav{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0}#registrationNav button[aria-current=page]{background:#2d240e;color:white}button,select{min-height:46px}.month-pickers{display:grid;grid-template-columns:1.15fr 1fr .8fr;gap:6px}.month-pickers select{min-width:0;padding:8px 4px!important}.inventory-row>summary{cursor:pointer;font-weight:700;padding:9px 0}.inventory-row{margin:12px 0}.inventory-row>small{display:block}#propertySaveBar{position:sticky;bottom:0;background:white;padding:8px 0}#propertySaveBar button{width:100%}@media(max-width:550px){main{padding:0 12px}.card{padding:15px}.inventory-row input,.inventory-row select{font-size:16px}}</style><header>太田塾㊙️ マッチング不動産</header><main><h1>業者登録・編集</h1><p id="account" class="help"></p><nav id="registrationNav" aria-label="登録画面" hidden><button id="companyTab" type="button">会社情報</button><button id="propertyTab" type="button">物件登録</button></nav>
+[hidden]{display:none!important}#registrationNav{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0}#registrationNav button[aria-current=page]{background:#2d240e;color:white}button,select{min-height:46px}.spec-pickers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 8px}.spec-pickers select,#propertyForm fieldset select{max-width:100%;font:inherit;padding:8px;border:1px solid #a99460;border-radius:8px;background:white}.spec-pickers label{min-width:0}.month-pickers{display:grid;grid-template-columns:1.15fr 1fr .8fr;gap:6px}.month-pickers select{min-width:0;padding:8px 4px!important}.inventory-row>summary{cursor:pointer;font-weight:700;padding:9px 0}.inventory-row{margin:12px 0}.inventory-row>small{display:block}#propertySaveBar{position:sticky;bottom:0;background:white;padding:8px 0}#propertySaveBar button{width:100%}@media(max-width:550px){main{padding:0 12px}.card{padding:15px}.inventory-row input,.inventory-row select{font-size:16px}}</style><header>太田塾㊙️ マッチング不動産</header><main><h1>業者登録・編集</h1><p id="account" class="help"></p><nav id="registrationNav" aria-label="登録画面" hidden><button id="companyTab" type="button">会社情報</button><button id="propertyTab" type="button">物件登録</button></nav>
 <section id="login" class="card" hidden aria-labelledby="loginTitle">
 <h2 id="loginTitle">メールで本人確認</h2>
 <p>太田塾の登録メールに確認リンクを送ります。メールのリンクを開くと、自社情報の入力・編集に進めます。</p>
@@ -87,9 +87,38 @@ function addInventory(r={}){
  field('prefecture','都道府県',{choices:prefectures});
  field('city','市区町村・所在地',{placeholder:'例：飯塚市○○',max:50});
  field('price','販売価格（万円）',{placeholder:'例：5000',unit:'万円',decimal:true});
- const [,spec]=field('structure','スペック',{placeholder:'例：木造・2階建・総戸数6戸・駐車場6台'});
  const oldExtras=[r.floors?r.floors+'階建':'',r.units?'総戸数'+r.units+'戸':'',r.parking!==undefined&&r.parking!==''?'駐車場'+r.parking+'台':''].filter(Boolean);
- let originalSpec=[r.structure,...oldExtras].filter(Boolean).join('・');spec.value=originalSpec;
+ const originalSpec=[r.structure,...oldExtras].filter(Boolean).join('・');
+ const specBox=document.createElement('fieldset'),specLegend=document.createElement('legend');specLegend.textContent='スペック';specBox.append(specLegend);
+ const specPickers=document.createElement('div');specPickers.className='spec-pickers';specBox.append(specPickers);
+ const structures=['木造','鉄骨造','軽量鉄骨造','重量鉄骨造','RC造','SRC造','その他'];
+ function picker(title,values,hint){const label=document.createElement('label'),el=document.createElement('select');el.setAttribute('aria-label',title);setChoices(el,values,hint);label.append(title,el);specPickers.append(label);return el;}
+ const struct=picker('構造',structures,'構造を選択');
+ const nums=(from,to,suffix)=>Array.from({length:to-from+1},(_,i)=>[String(i+from),(i+from)+suffix]);
+ const floors=picker('階数',nums(1,60,'階建'),'未選択（任意）');
+ const units=picker('総戸数',nums(1,500,'戸'),'未選択（任意）');
+ const parking=picker('駐車台数',nums(0,500,'台'),'未選択（任意）');
+ const otherLabel=document.createElement('label'),other=document.createElement('input');other.type='text';other.maxLength=65;other.placeholder='例：木造・鉄骨造';otherLabel.append('その他の構造',other);specBox.append(otherLabel);
+ const tokens=String(r.structure||'').split('・');
+ const legacyStruct=tokens[0]||'';
+ struct.value=structures.includes(legacyStruct)&&legacyStruct!=='その他'?legacyStruct:legacyStruct?'その他':'';
+ if(struct.value==='その他')other.value=legacyStruct;
+ function prefill(select,value,suffix){if(value===undefined||value==='')return;const text=String(value);if(![...select.options].some(o=>o.value===text))select.add(new Option(text+suffix,text));select.value=text;}
+ prefill(floors,r.floors??tokens.map(t=>t.match(/^(\d+)階建て?$/)?.[1]).find(Boolean),'階建');
+ prefill(units,r.units??tokens.map(t=>t.match(/^総戸数(\d+)戸$/)?.[1]).find(Boolean),'戸');
+ prefill(parking,r.parking??tokens.map(t=>t.match(/^駐車場(\d+)台$/)?.[1]).find(Boolean),'台');
+ const spec=document.createElement('input');spec.type='hidden';spec.value=originalSpec;specBox.append(spec);
+ const specPreview=document.createElement('small');specPreview.setAttribute('aria-live','polite');specBox.append(specPreview);row.append(specBox);
+ let specEdited=false;
+ function refreshSpec(){
+  const manual=struct.value==='その他';otherLabel.hidden=!manual;other.disabled=!manual;
+  const kind=manual?other.value.trim():struct.value;
+  if(specEdited||!prior)spec.value=[kind,floors.value?floors.value+'階建':'',units.value?'総戸数'+units.value+'戸':'',parking.value!==''?'駐車場'+parking.value+'台':''].filter(Boolean).join('・');
+  specPreview.textContent=spec.value?'掲載表示：'+spec.value:'例：木造・2階建・総戸数6戸・駐車場6台';
+ }
+ for(const el of [struct,floors,units,parking,other])el.addEventListener('input',()=>{specEdited=true;sync();});
+ for(const el of [struct,floors,units,parking,other])el.addEventListener('change',()=>{specEdited=true;sync();});
+ refreshSpec();
  const monthBox=document.createElement('fieldset'), legend=document.createElement('legend');legend.textContent='築年月';monthBox.append(legend);
  const monthControls=document.createElement('div');monthControls.className='month-pickers';monthBox.append(monthControls);
  const era=document.createElement('select'),year=document.createElement('select'),month=document.createElement('select');
@@ -134,7 +163,7 @@ function addInventory(r={}){
  function draft(){
   const out={type:type.value,count:prior?.count||1};
   for(const k of ['prefecture','city','price','layout','overview'])out[k]=k==='price'?strip(inputs[k].value):inputs[k].value.trim();
-  if(prior&&spec.value.trim()===originalSpec){out.structure=prior.structure||'';for(const k of ['floors','units','parking'])if(prior[k]!==undefined)out[k]=prior[k];}
+  if(prior&&!specEdited){out.structure=prior.structure||'';for(const k of ['floors','units','parking'])if(prior[k]!==undefined)out[k]=prior[k];}
   else out.structure=spec.value.trim();
   const m=getMonth(), age=m?ageFromMonth(m):'';
   if(type.value==='中古'){if(age!==''){out.builtMonth=m;out.buildingAge=age;}else if(prior?.type==='中古'&&prior.buildingAge!==undefined)out.buildingAge=prior.buildingAge;}
@@ -150,12 +179,14 @@ function addInventory(r={}){
  }
  function comparable(p){return JSON.stringify(['type','prefecture','city','overview','price','structure','builtMonth','completionStatus','completionMonth','constructionMonths','yieldWhole','yieldDecimal'].map(k=>String(p[k]??(k==='yieldDecimal'&&p.yieldWhole!==undefined?'00':''))));}
  function sync(){
-  const next=draft(), used=type.value==='中古', editingMonth=!!(year.value||month.value);
+  refreshSpec();const next=draft(), used=type.value==='中古', editingMonth=!!(year.value||month.value);
   const required=!prior||comparable(prior)!==comparable(next);
   summary.textContent=[type.value,inputs.prefecture.value,inputs.city.value].filter(Boolean).join(' ')||'物件';
   monthBox.hidden=!used;for(const node of [era,year,month])node.disabled=!used;
   for(const k of ['type','prefecture','city'])inputs[k].required=true;
-  for(const k of ['price','structure','rate'])inputs[k].required=required;
+  for(const k of ['price','rate'])inputs[k].required=required;
+  struct.required=required;other.required=(required||specEdited)&&struct.value==='その他';
+  other.setCustomValidity((required||specEdited)&&struct.value==='その他'&&other.value&&!other.value.trim()?'構造を入力してください。':'');
   const newBuild=type.value==='新築';
   const hasDate=['complete','scheduled'].includes(status.value),after=status.value==='after_purchase';
   finishBox.hidden=!newBuild;status.disabled=!newBuild;status.required=newBuild&&required;

@@ -2,11 +2,12 @@ import fs from 'node:fs';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
 class Node {
-  constructor(tag){this.tag=tag;this.children=[];this.style={};this.dataset={};this.value='';this.textContent='';this.validity={valid:true};}
+  constructor(tag){this.tag=tag;this.children=[];this.style={};this.dataset={};this.value='';this.textContent='';this.validity={valid:true};this.handlers={};}
   append(...nodes){for(const node of nodes){if(typeof node==='string'){this.textContent+=node;continue;}node.parent=this;this.children.push(node);}}
   add(node){this.append(node);}
   replaceChildren(...nodes){this.children=[];this.append(...nodes);}
-  addEventListener(){}
+  get options(){return this.children;}
+  addEventListener(name,fn){this.handlers[name]=fn;}
   setAttribute(name,value){this[name]=value;}
   querySelector(selector){return this.querySelectorAll(selector)[0];}
   removeAttribute(){}
@@ -34,12 +35,13 @@ const byType=(n,tag)=>n.children.flatMap(child=>[...(child.tag===tag?[child]:[])
 const input=(row,key)=>row.querySelectorAll('[data-key]').find(e=>e.dataset.key===key);
 const [era]=byLabel(row,'暦'),[year]=byLabel(row,'年'),[month]=byLabel(row,'月');
 const [type,pref]=byType(row,'select');
-const [city,price,spec,rate]=byType(row,'input');
-type.value='中古';pref.value='福岡県';city.value='久留米市';price.value='5000';spec.value='木造・2階建';rate.value='６.８５';year.value='2000';month.value='5';
+const [city,price,other,spec,rate]=byType(row,'input');
+const [structure]=byLabel(row,'構造'),[floors]=byLabel(row,'階数'),[units]=byLabel(row,'総戸数'),[parking]=byLabel(row,'駐車台数');
+type.value='中古';pref.value='福岡県';city.value='久留米市';price.value='5000';structure.value='木造';floors.value='2';units.value='6';parking.value='0';structure.handlers.change();rate.value='６.８５';year.value='2000';month.value='5';
 row.syncInventory();
 assert.equal(year.required,true);
 let draft=row.inventoryDraft();
-assert.equal(draft.builtMonth,'2000-05');assert.equal(draft.count,1);
+assert.equal(draft.structure,'木造・2階建・総戸数6戸・駐車場0台');assert.equal(draft.builtMonth,'2000-05');assert.equal(draft.count,1);
 assert.deepEqual([draft.yieldWhole,draft.yieldDecimal],['6','85']);
 type.value='新築';row.syncInventory();assert.equal(year.disabled,true);assert.equal(row.inventoryDraft().builtMonth,undefined);
 const [status]=byLabel(row,'新築の状況'),[endY]=byLabel(row,'竣工年'),[endM]=byLabel(row,'竣工月');
