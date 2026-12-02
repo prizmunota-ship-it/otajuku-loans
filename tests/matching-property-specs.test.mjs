@@ -42,6 +42,13 @@ let draft=row.inventoryDraft();
 assert.equal(draft.builtMonth,'2000-05');assert.equal(draft.count,1);
 assert.deepEqual([draft.yieldWhole,draft.yieldDecimal],['6','85']);
 type.value='新築';row.syncInventory();assert.equal(year.disabled,true);assert.equal(row.inventoryDraft().builtMonth,undefined);
+const [status]=byLabel(row,'新築の状況'),[endY]=byLabel(row,'竣工年'),[endM]=byLabel(row,'竣工月');
+assert.equal(status.required,true);status.value='after_purchase';row.syncInventory();
+assert.equal(endY.disabled,true);
+assert.equal(row.inventoryDraft().completionStatus,'after_purchase');assert.equal(row.inventoryDraft().completionMonth,undefined);
+status.value='scheduled';status.onchange();endY.value='2029';endM.value='6';row.syncInventory();
+assert.equal(row.inventoryDraft().completionMonth,'2029-06');
+
 assert.equal(vm.runInContext("encodeMonth('heisei','31','5')",ctx),'');
 assert.equal(vm.runInContext("encodeMonth('reiwa','1','5')",ctx),'2019-05');
 assert.equal(vm.runInContext("ageFromMonth('2000-05',new Date('2026-04-30T15:00:00Z'))",ctx),'26');
@@ -60,7 +67,13 @@ const display=getText(render({inventory:[
  {type:'新築',count:1,prefecture:'福岡県',city:'久留米市',structure:'木造',buildingAge:'999',price:'5000',yieldWhole:'6'},
  {type:'中古',count:1,prefecture:'福岡県',city:'福岡市',structure:'RC造',buildingAge:'0'},
  {type:'中古',count:1,prefecture:'福岡県',city:'糸島市'}]}));
-assert.match(display,/スペック：木造/);assert.match(display,/スペック：RC造/);
+assert.match(display,/竣工時期：未登録/);assert.match(display,/スペック：木造/);assert.match(display,/スペック：RC造/);
 assert.match(display,/築年数：0年/);assert.doesNotMatch(display,/築年数：999年/);
 assert.equal((display.match(/築年数/g)||[]).length,1);
 console.log('PASS: new/used field controls and payload, zero used age, legacy carry-forward, conditional public display');
+
+const cp=vm.runInContext('completionText',ctx);
+assert.match(cp({type:'新築',completionStatus:'scheduled',completionMonth:'2029-06'}),/2029年6月竣工予定/);
+assert.match(cp({type:'新築',completionStatus:'complete',completionMonth:'2026-06'}),/2026年6月竣工済み/);
+assert.match(cp({type:'新築',completionStatus:'after_purchase',constructionMonths:'8'}),/購入後に着工.*8か月/);
+assert.match(cp({type:'新築',completionStatus:'after_purchase'}),/時期未定/);
