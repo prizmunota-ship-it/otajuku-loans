@@ -303,9 +303,9 @@ const blank = {
   struct:'', scale:'', kenpei:'', yoseki:'', land_area:'', floor_area:'',
   price_all:'', price_land:'', price_bldg:'', priceMode:'all', buildType:'new',
   rents:[ {name:'',units:'',rent:'',resi:true} ],
-  reg_auto:true, reg_budget_rate:1, reg_fee:150000,
+  reg_auto:true, reg_budget_rate:1, reg_fee:100000,
   kotoze:'', bankfee:'', iten:'', teito:'', shihoshoshi:'', inshi:'',
-  chukai:'', chukai_auto:true, fire1:'', shutoku:'', shutoku_auto:true, freeCosts:[],
+  chukai:'', chukai_auto:true, fire_auto:true, fire_model:'2026-12-03', fire_asof:new Date().toISOString(), fire1:'', shutoku:'', shutoku_auto:true, freeCosts:[],
   loan:'', years:'', rate:'', bankName:'',
   junkai:'', net:'', junkaiSubmit:false, netSubmit:false, atamakin:'', mgmtRate:'', kpiShowSubmit:true, popTrend:'', popAuto:true, popRate:null,
   runs:[]  // その他ランニング(＋で動的追加。各行のsubmitで提出用反映を項目ごとに選択)
@@ -317,7 +317,7 @@ let tab = 'input';
 
 // 保存済みの計画は自動計算を勝手に有効にせず、従来の金額を保持する。
 function restorePlan(data){
-  return Object.assign(JSON.parse(JSON.stringify(blank)), {reg_auto:false}, data);
+  return Object.assign(JSON.parse(JSON.stringify(blank)), {reg_auto:false,fire_auto:false}, data);
 }
 function load(){
   try{ const o=JSON.parse(localStorage.getItem(LS_KEY)); if(o) return restorePlan(o); }catch(e){}
@@ -391,6 +391,38 @@ const num = v => Math.round(v).toLocaleString('ja-JP');
 // 購入額×1%は評価額未取得時のアプリ上の仮置き。法定税率ではない。
 // 抵当権設定税の一般税率0.4%（自己居住用の特例は適用しない）。
 // https://www.nta.go.jp/taxes/shiraberu/taxanswer/inshi/7191.htm
+// Historical annual premiums incl. earthquake, five-year annual-payment quotes (2026).
+// Same structure, nearest age at quote, proportional floor area. Budget estimate, not insurer tariff.
+const FIRE_EXAMPLES=[
+ {group:'RC',age:37,area:546.64,annual:148630},
+ {group:'RC',age:36,area:585.93,annual:154670},
+ {group:'RC',age:23,area:524.16,annual:134800},
+ {group:'H',age:10,area:232.20,annual:114420},
+ {group:'H',age:20,area:167.25,annual:135970}
+];
+const FIRE_MODELS={'2026-12-03':FIRE_EXAMPLES}; // Keep historical versions for saved plans.
+function fireEstimate(s,now=new Date(s.fire_asof||Date.now())){
+ const area=n(s.floor_area), year=n(s.eraYear);
+ const group=s.struct==='鉄筋コンクリート'?'RC':['木造','木造（劣化等級2）','木造（劣化等級3）'].includes(s.struct)?'H':null;
+ if(!group)return {amount:null,message:'見積例不足のため手入力してください。'};
+ const bases={'西暦':0,'令和':2018,'平成':1988,'昭和':1925,'大正':1911};
+ if(!(area>0) || !(year>0) || !(s.eraType in bases))return {amount:null,message:'構造・築年・延床面積を入力。'};
+ const age=now.getFullYear()-(bases[s.eraType]+year)-(n(s.builtMonth)>now.getMonth()+1?1:0);
+ if(age<0 || age>150)return {amount:null,message:'築年を確認してください。'};
+ const examples=FIRE_MODELS[s.fire_model||'2026-12-03'];
+ if(!examples)return {amount:null,message:'保存時の概算基準を確認してください。'};
+ const list=examples.filter(x=>x.group===group).sort((a,b)=>Math.abs(a.age-age)-Math.abs(b.age-age)||Math.abs(a.area-area)-Math.abs(b.area-area));
+ const ref=list[0], ratio=area/ref.area;
+ return {amount:Math.round(ref.annual*ratio/1000)*1000,reference:ref,age,
+ message:Math.abs(ref.age-age)>10 || ratio<0.5 || ratio>2?'近い見積例が少ないため、参考概算です。':''};
+}
+function toggleFire(on){
+ if(on){S.fire_manual=S.fire1;S.fire_model=S.fire_model||'2026-12-03';S.fire_asof=S.fire_asof||new Date().toISOString();}
+ else{const a=fireEstimate(S).amount;S.fire1=(S.fire_manual!==undefined && S.fire_manual!=='')?S.fire_manual:(a===null?S.fire1:String(a));}
+ S.fire_auto=on;save();renderInput();
+}
+function setFire(el){S.fire1=normEl(el);S.fire_auto=false;save();updateInputTotals();const cb=document.getElementById('fire-auto');if(cb)cb.checked=false;}
+
 function registrationEstimate(price,loan,rate,fee){
   const transfer=Math.round(Math.max(0,price)*Math.max(0,rate)/100);
   const mortgage=Math.round(Math.max(0,loan)*0.004);
@@ -410,7 +442,7 @@ function calc(){
   // 取得税（自動: 価格×構造別率）
   c.shutoku = S.shutoku_auto ? Math.round(c.price*(STRUCT_TAX[S.struct]??0.03)) : n(S.shutoku);
   // 火災保険（手持ち=1年 / 提出=5年）
-  c.fire1 = n(S.fire1); c.fire5 = c.fire1*5;
+  c.fireEstimate=fireEstimate(S); c.fire1 = S.fire_auto && c.fireEstimate.amount!==null ? c.fireEstimate.amount : n(S.fire1); c.fire5 = c.fire1*5;
   // 諸経費 各項目
   c.kotoze=n(S.kotoze); c.bankfee=n(S.bankfee); c.iten=n(S.iten); c.teito=n(S.teito);
   c.shihoshoshi=n(S.shihoshoshi); c.inshi=n(S.inshi);
@@ -580,31 +612,34 @@ function renderInput(){
     </div>`;
   });
   h += `<button type="button" class="free-add" onclick="addRent()">＋ 間取りタイプを追加</button>`;
-  h += `<div style="font-size:10px;color:#bbb;margin:2px 2px 6px;">※「合計(月)」に総額を入れると1戸家賃(平均)を自動計算。1戸家賃の手打ちもOK（その場合は合計を自動計算）。<br>※「住居」のチェックを外すと戸数合計に数えません（駐車場・倉庫など）。家賃は合計に含みます。</div>
+  h += `<div style="font-size:10px;color:#bbb;margin:2px 2px 6px;">家賃は1戸単価・月額合計のどちらでも入力可。駐車場などは「住居」を外してください（収入には算入）。</div>
     <div class="line total" style="margin-top:6px;"><span class="lbl">月額家賃合計</span><span class="val" id="t-rent">${yen(c.monthReal)} / 住居${c.unitsResi}戸</span></div></div>`;
 
   // 諸経費
   h += `<div class="card"><div class="card-title"><span class="dot"></span>諸経費<span style="font-weight:400;color:#bbb;font-size:11px;margin-left:6px;">円</span></div>
     <div class="row2">${field('固都税','kotoze',{type:'number'})}${field('銀行事務手数料','bankfee',{type:'number'})}</div>
-    <div class="fgroup"><div class="flabel">登記・司法書士費用 <span class="autonote" id="reg-total">${S.reg_auto?'概算: '+yen(c.registration.total):''}</span></div>
-      <label style="font-size:14px;display:flex;gap:6px;align-items:center;margin:8px 0;"><input type="checkbox" ${S.reg_auto?'checked':''} onchange="toggleRegistration(this.checked)">概算を自動計算</label>
-      ${S.reg_auto?`<div style="font-size:14px;line-height:1.6;" id="reg-breakdown">${registrationBreakdown(c)}</div>
-      <details style="font-size:14px;margin-top:8px;"><summary>概算の設定・計算方法</summary>
-      <p>評価額が不明な段階の予算です。所有権の登記分は購入価格×1％、抵当権設定分は借入額×0.4％、司法書士報酬・実費は税込15万円で仮置きします。1％・15万円は本アプリの初期設定で、法定税率や見積額ではありません。</p>
-      <div class="row2">${field('所有権登記分の仮置き率（％）','reg_budget_rate',{type:'number'})}${field('司法書士報酬・実費（税込・円）','reg_fee',{type:'number'})}</div>
-      <p>実際の税額は固定資産評価額・登記内容等で変わります。建物表題登記など別途費用は下の「その他の諸経費」へ。見積取得後は自動計算を外して総額を入力してください。</p></details>`:
-      field('見積総額（円）','iten',{type:'number'})+(n(S.teito)||n(S.shihoshoshi)?`<div class="row2">${field('保存済みの抵当権設定費用（円）','teito',{type:'number'})}${field('保存済みの司法書士費用（円）','shihoshoshi',{type:'number'})}</div>`:'')}
+    <div class="fgroup"><div class="flabel">登記・司法書士費用</div>
+      <input id="f-registration" aria-label="登記・司法書士費用" class="fval ${S.reg_auto?'auto':''}" inputmode="decimal" value="${S.reg_auto?c.registration.total:esc(c.iten+c.teito+c.shihoshoshi)}" placeholder="円" ${S.reg_auto?'readonly':''} oninput="setRegistration(this)">
+      <label style="font-size:11px;color:#888;display:flex;gap:5px;align-items:center;margin-top:5px;"><input type="checkbox" ${S.reg_auto?'checked':''} onchange="toggleRegistration(this.checked)">概算を自動計算</label>
     </div>
     ${field('印紙代','inshi',{type:'number'})}
-    ${field('火災保険(1年)','fire1',{type:'number'})}
+    <div class="fgroup"><div class="flabel">火災・地震保険（1年）</div>
+      <input id="f-fire" aria-label="火災・地震保険（1年）" class="fval ${S.fire_auto?'auto':''}" inputmode="decimal" value="${S.fire_auto && c.fireEstimate.amount!==null?c.fire1:esc(S.fire1)}" placeholder="円" ${S.fire_auto && c.fireEstimate.amount!==null?'readonly':''} oninput="setFire(this)">
+      <label style="font-size:11px;color:#888;display:flex;gap:5px;align-items:center;margin-top:5px;"><input id="fire-auto" type="checkbox" ${S.fire_auto?'checked':''} onchange="toggleFire(this.checked)">概算を自動計算</label>
+      <div id="fire-status" style="font-size:12px;color:#a65d00;">${S.fire_auto?esc(c.fireEstimate.message):''}</div>
+    </div>
     <div class="fgroup"><div class="flabel">仲介手数料 <span class="autonote" id="chukai-note">${S.chukai_auto?'自動: '+yen(c.chukai):''}</span></div>
       <input id="f-chukai" class="fval ${S.chukai_auto?'auto':''}" inputmode="decimal" value="${S.chukai_auto?'':esc(S.chukai)}" placeholder="${S.chukai_auto?yen(c.chukai)+'(自動)':'円'}" oninput="setNum('chukai',this)">
       <label style="font-size:11px;color:#888;display:flex;gap:5px;align-items:center;margin-top:5px;"><input type="checkbox" ${S.chukai_auto?'checked':''} onchange="toggleAuto('chukai',this.checked)">自動計算</label></div>
-    <div class="fgroup"><div class="flabel">取得税 <span class="autonote" id="shutoku-note">${S.shutoku_auto?'自動: '+yen(c.shutoku):''}</span></div>
-      <input id="f-shutoku" class="fval ${S.shutoku_auto?'auto':''}" inputmode="decimal" value="${S.shutoku_auto?'':esc(S.shutoku)}" placeholder="${S.shutoku_auto?yen(c.shutoku)+'(自動)':'円'}" oninput="setNum('shutoku',this)">
-      <label style="font-size:11px;color:#888;display:flex;gap:5px;align-items:center;margin-top:5px;"><input type="checkbox" ${S.shutoku_auto?'checked':''} onchange="toggleAuto('shutoku',this.checked)">自動計算（構造別）</label>
-      <div style="font-size:10px;color:#c0392b;margin-top:5px;line-height:1.5;">※あくまで<b>目安</b>です。構造別の概算で、軽減措置・評価額・自治体により実額は変わります（新築賃貸は各戸40㎡以上で1,200万/戸控除＝実質0のことも）。正確な額は納税通知書でご確認ください。</div></div>
-    <div style="font-size:11px;color:#888;margin:12px 0 5px;">その他の諸経費（任意・項目名は自由入力／諸経費合計に算入）<br><span style="font-size:10px;color:#bbb;">建物表示登記・保存登記・ガス工事・水道引込・地盤改良費・受変電・リフォーム等、案件に応じて必要な分だけ追加</span></div>
+    <div class="fgroup"><div class="flabel">不動産取得税</div>
+      <input id="f-shutoku" aria-label="不動産取得税" class="fval ${S.shutoku_auto?'auto':''}" inputmode="decimal" value="${S.shutoku_auto?c.shutoku:esc(S.shutoku)}" placeholder="円" ${S.shutoku_auto?'readonly':''} oninput="setNum('shutoku',this)">
+      <label style="font-size:11px;color:#888;display:flex;gap:5px;align-items:center;margin-top:5px;"><input type="checkbox" ${S.shutoku_auto?'checked':''} onchange="toggleAuto('shutoku',this.checked)">概算を自動計算</label>
+    </div>
+    <div id="cost-estimate-note" style="font-size:12px;color:#777;line-height:1.6;margin:8px 0;">${costEstimateNote()}</div>
+    <details style="font-size:12px;color:#777;margin:6px 0;"><summary>登記の概算設定</summary>
+      <div class="row2">${field('所有権登記分の仮置き率（％）','reg_budget_rate',{type:'number'})}${field('司法書士手数料（税込・円）','reg_fee',{type:'number'})}</div>
+    </details>
+    <div style="font-size:11px;color:#888;margin:12px 0 5px;">その他の諸経費（任意・合計に算入）</div>
     ${(S.freeCosts&&S.freeCosts.length)?`<div class="free-head"><div>項目名</div><div>金額(円)</div><div></div></div>`:``}
     ${(S.freeCosts||[]).map((f,i)=>`<div class="free-row">
       <input class="fval" value="${esc(f.name)}" placeholder="（例）建物表示登記・地盤改良費 等" oninput="setFree(${i},'name',this.value)">
@@ -637,9 +672,9 @@ function renderInput(){
       <label class="run-sub" title="金融機関提出用にも反映"><input type="checkbox" ${S.netSubmit?'checked':''} onchange="setF('netSubmit',this.checked)"></label>
       <div></div>
     </div>
-    <div style="font-size:10px;color:#bbb;margin:2px 2px 8px;">※巡回清掃・ネットは「提出資料反映」にチェックすると金融機関提出用の収支にも反映されます（無印は手持ち用のみ）。</div>
+    <div style="font-size:10px;color:#bbb;margin:2px 2px 8px;">「提出資料反映」ON：提出用にも計上／OFF：手持ち用のみ。</div>
     ${field('管理料率','mgmtRate',{type:'number',unit:'%(税込・空欄=自動5%)'})}
-    <div style="font-size:11px;color:#888;margin:10px 0 5px;">その他のランニングコスト（任意）<br><span style="font-size:10px;color:#bbb;">共用電気・浄化槽保守・EV保守・消防点検等。「提出資料反映」にチェックした項目だけ金融機関提出用にも反映（無印は手持ち用のみ）</span></div>
+    <div style="font-size:11px;color:#888;margin:10px 0 5px;">その他のランニングコスト（任意）</div>
     ${(S.runs&&S.runs.length)?`<div class="run4-head"><div>項目名</div><div>月額(円)</div><div>提出資料反映</div><div></div></div>`:``}`;
   (S.runs||[]).forEach((r,i)=>{
     h += `<div class="run4-row">
@@ -650,14 +685,14 @@ function renderInput(){
     </div>`;
   });
   h += `<button type="button" class="free-add" onclick="addRun()">＋ ランニングの項目を追加</button>`;
-  h += `<div class="fgroup" style="margin-top:12px;"><div class="flabel">人口動態（CF率の合格基準）<span class="unit">所在地から自動判定・手動上書き可</span></div>
+  h += `<div class="fgroup" style="margin-top:12px;"><div class="flabel">人口動態（CF率の合格基準）<span class="unit">自動判定・変更可</span></div>
       <select id="sel-pop" class="fval" onchange="setPopManual(this.value)">
         ${['','人口上昇','人口減少4%未満','人口減少4%以上'].map(x=>`<option value="${esc(x)}" ${x===S.popTrend?'selected':''}>${x||'選択'}</option>`).join('')}
       </select>
       <div class="hint" id="pop-status" style="color:#1A7040;"></div></div>
-    <div style="font-size:10px;color:#bbb;margin:-2px 0 6px;">※CF率の合格ライン：人口上昇=2％以上／人口減少4%未満=3％以上／人口減少4%以上=4％以上</div>`;
+    <div style="font-size:10px;color:#bbb;margin:-2px 0 6px;">CF率の目安：人口上昇2％／減少4％未満3％／減少4％以上4％。</div>`;
   h += `<div class="line total" style="margin-top:6px;"><span class="lbl">頭金（購入価格−融資額・自動）</span><span class="val" id="t-atama">${yen(c.atamakin)}</span></div>
-    <div style="font-size:11px;color:#888;margin-top:6px;">※頭金は「購入価格−融資額」で自動計算されます<br>※管理料は月家賃収入から自動計算（手持ち5% / 提出4%・税込）</div></div>`;
+    <div style="font-size:11px;color:#888;margin-top:6px;">管理料＝月家賃×入力料率。</div></div>`;
 
   document.getElementById('view-input').innerHTML = h;
   autoPop();   // 所在地から人口動態を自動判定して反映
@@ -773,7 +808,8 @@ function renderResult(){
   h += trNz('契約書印紙代', c.inshi);
   h += trNz('仲介手数料', c.chukai);
   (c.freeCostList||[]).forEach(f=>{ h += trN(f.name, f.amt); });
-  h += trNz(fireLbl, fireAmt);
+  h += trNz(fireLbl+(S.fire_auto?(c.fireEstimate.amount===null?'（概算未算出・要確認）':'（地震込・概算）'):''), fireAmt);
+  if(S.fire_auto && c.fireEstimate.amount===null && !fireAmt)h += tr2('火災保険','要入力（概算未算出）');
   h += trNz('不動産取得税', c.shutoku);
   h += trN('諸経費合計', shokei, true);
   h += `</table></div>`;
@@ -997,9 +1033,15 @@ function setYoutoStatus(msg,color){ const el=document.getElementById('youto-stat
 // セレクト/ボタン/チェックは確定操作なので作り直してOK
 function setF(k,v){ S[k]=v; save(); renderInput(); }
 function setBuild(v){ S.buildType=v; S.priceMode=(v==='new'?'split':'all'); save(); renderInput(); }
+function costEstimateNote(){
+  return '概算：自動計算をOFFにすると手入力可。<br>登記：価格×'+n(S.reg_budget_rate)+'％＋借入×0.4％＋司法書士'+(n(S.reg_fee)/10000)+'万円（仮設定）。<br>取得税：価格×構造別係数'+((STRUCT_TAX[S.struct]??0.03)*100).toFixed(1)+'％。登記・取得税は評価額・軽減未反映の予算。<br>保険：同構造・近い築年の見積×面積比（地震込）。地域・補償により変動。';
+}
+function setRegistration(el){
+  S.iten=normEl(el); S.teito=''; S.shihoshoshi=''; save(); updateInputTotals();
+}
 function registrationBreakdown(c){
   const r=c.registration;
-  return '所有権登記分 '+yen(r.transfer)+' ／ 抵当権設定分 '+yen(r.mortgage)+' ／ 司法書士報酬・実費 '+yen(r.professional);
+  return '所有権登記分 '+yen(r.transfer)+' ／ 抵当権設定分 '+yen(r.mortgage)+' ／ 司法書士手数料等 '+yen(r.professional);
 }
 function toggleRegistration(on){
   // 初回切替の手入力値は保管。自動→手動では以前の入力値、なければ現在概算を引き継ぐ。
@@ -1011,13 +1053,16 @@ function toggleRegistration(on){
   }
   S.reg_auto=on; save(); renderInput();
 }
-function toggleAuto(which,on){ S[which+'_auto']=on; save(); renderInput(); }
+function toggleAuto(which,on){ if(!on && (S[which]==='' || S[which]==null))S[which]=String(calc()[which]); S[which+'_auto']=on; save(); renderInput(); }
 function updateInputTotals(){
   if(tab!=='input') return;
   const c=calc();
   const set=(id,txt)=>{const el=document.getElementById(id); if(el) el.textContent=txt;};
   set('t-price', yen(c.price));
-  if(S.reg_auto){set('reg-total','概算: '+yen(c.registration.total));set('reg-breakdown',registrationBreakdown(c));}
+  const fi=document.getElementById('f-fire');if(fi){fi.readOnly=!!(S.fire_auto && c.fireEstimate.amount!==null);if(fi.readOnly)fi.value=c.fire1;fi.className='fval'+(S.fire_auto?' auto':'');}
+  set('fire-status',S.fire_auto?c.fireEstimate.message:'');
+  if(S.reg_auto){const ri=document.getElementById('f-registration');if(ri)ri.value=c.registration.total;}
+  const note=document.getElementById('cost-estimate-note');if(note)note.innerHTML=costEstimateNote();
   set('t-rent', yen(c.monthReal)+' / 住居'+c.unitsResi+'戸');
   set('t-shokei', yen(c.shokeiHold));
   set('t-shokei5', yen(c.shokeiSubmit));
@@ -1025,7 +1070,7 @@ function updateInputTotals(){
   set('t-atama', yen(c.atamakin));
   // 自動計算ONの仲介手数料・取得税は、価格変更に合わせて常に最新表示にする
   if(S.chukai_auto){ set('chukai-note','自動: '+yen(c.chukai)); const ci=document.getElementById('f-chukai'); if(ci) ci.placeholder=yen(c.chukai)+'(自動)'; }
-  if(S.shutoku_auto){ set('shutoku-note','自動: '+yen(c.shutoku)); const si=document.getElementById('f-shutoku'); if(si) si.placeholder=yen(c.shutoku)+'(自動)'; }
+  if(S.shutoku_auto){const si=document.getElementById('f-shutoku');if(si)si.value=c.shutoku;}
   set('h-built', builtText());
   set('h-land_area', n(S.land_area)? tsubo(S.land_area)+'坪':'');
   set('h-floor_area', n(S.floor_area)? tsubo(S.floor_area)+'坪':'');
