@@ -303,6 +303,7 @@ const blank = {
   struct:'', scale:'', kenpei:'', yoseki:'', land_area:'', floor_area:'',
   price_all:'', price_land:'', price_bldg:'', priceMode:'all', buildType:'new',
   rents:[ {name:'',units:'',rent:'',resi:true} ],
+  reg_auto:true, reg_budget_rate:1, reg_fee:150000,
   kotoze:'', bankfee:'', iten:'', teito:'', shihoshoshi:'', inshi:'',
   chukai:'', chukai_auto:true, fire1:'', shutoku:'', shutoku_auto:true, freeCosts:[],
   loan:'', years:'', rate:'', bankName:'',
@@ -314,8 +315,12 @@ let view = 'standhold'; // 手持ち用 / 提出用
 let rentMode = 'real';   // 実家賃 / 引き直し
 let tab = 'input';
 
+// 保存済みの計画は自動計算を勝手に有効にせず、従来の金額を保持する。
+function restorePlan(data){
+  return Object.assign(JSON.parse(JSON.stringify(blank)), {reg_auto:false}, data);
+}
 function load(){
-  try{ const o=JSON.parse(localStorage.getItem(LS_KEY)); if(o) return Object.assign(JSON.parse(JSON.stringify(blank)),o); }catch(e){}
+  try{ const o=JSON.parse(localStorage.getItem(LS_KEY)); if(o) return restorePlan(o); }catch(e){}
   return JSON.parse(JSON.stringify(blank));  // 初回は空欄（例は各入力欄の背景プレースホルダーで表示）
 }
 function save(){ localStorage.setItem(LS_KEY, JSON.stringify(S)); }
@@ -345,7 +350,7 @@ function histLoadEntry(i){
   window.jigyoCloudDetach?.();
   const e=histList()[i]; if(!e)return;
   if(!confirm('「'+e.t+'」を読み込みます。\nいま入力中の内容は置き換わります。よろしいですか？'))return;
-  S=Object.assign(JSON.parse(JSON.stringify(blank)), e.d);
+  S=restorePlan(e.d);
   save(); closeHistModal(); showTab('input'); renderInput(); renderFab();
   toast('「'+e.t+'」を読み込みました');
 }
@@ -382,6 +387,16 @@ const yen = v => v ? '¥'+Math.round(v).toLocaleString('ja-JP') : '¥0';
 const pct = (v,d=1) => isFinite(v)? v.toFixed(d)+'%' : '—';
 const num = v => Math.round(v).toLocaleString('ja-JP');
 
+/* ============ 登記費用の予算概算 ============ */
+// 購入額×1%は評価額未取得時のアプリ上の仮置き。法定税率ではない。
+// 抵当権設定税の一般税率0.4%（自己居住用の特例は適用しない）。
+// https://www.nta.go.jp/taxes/shiraberu/taxanswer/inshi/7191.htm
+function registrationEstimate(price,loan,rate,fee){
+  const transfer=Math.round(Math.max(0,price)*Math.max(0,rate)/100);
+  const mortgage=Math.round(Math.max(0,loan)*0.004);
+  const professional=price>0 || loan>0 ? Math.round(Math.max(0,fee)) : 0;
+  return {transfer,mortgage,professional,total:transfer+mortgage+professional};
+}
 /* ============ 計算 ============ */
 function calc(){
   const c = {};
@@ -399,6 +414,8 @@ function calc(){
   // 諸経費 各項目
   c.kotoze=n(S.kotoze); c.bankfee=n(S.bankfee); c.iten=n(S.iten); c.teito=n(S.teito);
   c.shihoshoshi=n(S.shihoshoshi); c.inshi=n(S.inshi);
+  c.registration=registrationEstimate(c.price,man(S.loan),n(S.reg_budget_rate),n(S.reg_fee));
+  if(S.reg_auto){ c.iten=c.registration.transfer; c.teito=c.registration.mortgage; c.shihoshoshi=c.registration.professional; }
   // 自由入力の諸経費（金額のある行だけ集計・計画書に表示、諸経費合計に算入）
   c.freeCostList=[]; c.freeCost=0;
   (S.freeCosts||[]).forEach(f=>{ const a=n(f.amt), nm=String(f.name||'').trim(); if(a>0){ c.freeCostList.push({name:nm||'その他諸経費', amt:a}); c.freeCost+=a; } });
@@ -569,7 +586,16 @@ function renderInput(){
   // 諸経費
   h += `<div class="card"><div class="card-title"><span class="dot"></span>諸経費<span style="font-weight:400;color:#bbb;font-size:11px;margin-left:6px;">円</span></div>
     <div class="row2">${field('固都税','kotoze',{type:'number'})}${field('銀行事務手数料','bankfee',{type:'number'})}</div>
-    <div class="row2">${field('登記司法書士費用等','iten',{type:'number'})}${field('印紙代','inshi',{type:'number'})}</div>
+    <div class="fgroup"><div class="flabel">登記・司法書士費用 <span class="autonote" id="reg-total">${S.reg_auto?'概算: '+yen(c.registration.total):''}</span></div>
+      <label style="font-size:14px;display:flex;gap:6px;align-items:center;margin:8px 0;"><input type="checkbox" ${S.reg_auto?'checked':''} onchange="toggleRegistration(this.checked)">概算を自動計算</label>
+      ${S.reg_auto?`<div style="font-size:14px;line-height:1.6;" id="reg-breakdown">${registrationBreakdown(c)}</div>
+      <details style="font-size:14px;margin-top:8px;"><summary>概算の設定・計算方法</summary>
+      <p>評価額が不明な段階の予算です。所有権の登記分は購入価格×1％、抵当権設定分は借入額×0.4％、司法書士報酬・実費は税込15万円で仮置きします。1％・15万円は本アプリの初期設定で、法定税率や見積額ではありません。</p>
+      <div class="row2">${field('所有権登記分の仮置き率（％）','reg_budget_rate',{type:'number'})}${field('司法書士報酬・実費（税込・円）','reg_fee',{type:'number'})}</div>
+      <p>実際の税額は固定資産評価額・登記内容等で変わります。建物表題登記など別途費用は下の「その他の諸経費」へ。見積取得後は自動計算を外して総額を入力してください。</p></details>`:
+      field('見積総額（円）','iten',{type:'number'})+(n(S.teito)||n(S.shihoshoshi)?`<div class="row2">${field('保存済みの抵当権設定費用（円）','teito',{type:'number'})}${field('保存済みの司法書士費用（円）','shihoshoshi',{type:'number'})}</div>`:'')}
+    </div>
+    ${field('印紙代','inshi',{type:'number'})}
     ${field('火災保険(1年)','fire1',{type:'number'})}
     <div class="fgroup"><div class="flabel">仲介手数料 <span class="autonote" id="chukai-note">${S.chukai_auto?'自動: '+yen(c.chukai):''}</span></div>
       <input id="f-chukai" class="fval ${S.chukai_auto?'auto':''}" inputmode="decimal" value="${S.chukai_auto?'':esc(S.chukai)}" placeholder="${S.chukai_auto?yen(c.chukai)+'(自動)':'円'}" oninput="setNum('chukai',this)">
@@ -743,7 +769,7 @@ function renderResult(){
   h += `<div class="sec"><div class="sec-h">【諸経費】</div><table class="t">`;
   h += trNz('固都税', c.kotoze);
   h += trNz('銀行事務手数料', c.bankfee);
-  h += trNz('登記司法書士費用等', c.iten + c.teito + c.shihoshoshi);
+  h += trNz(S.reg_auto?'登記司法書士費用等（概算）':'登記司法書士費用等', c.iten + c.teito + c.shihoshoshi);
   h += trNz('契約書印紙代', c.inshi);
   h += trNz('仲介手数料', c.chukai);
   (c.freeCostList||[]).forEach(f=>{ h += trN(f.name, f.amt); });
@@ -971,12 +997,27 @@ function setYoutoStatus(msg,color){ const el=document.getElementById('youto-stat
 // セレクト/ボタン/チェックは確定操作なので作り直してOK
 function setF(k,v){ S[k]=v; save(); renderInput(); }
 function setBuild(v){ S.buildType=v; S.priceMode=(v==='new'?'split':'all'); save(); renderInput(); }
+function registrationBreakdown(c){
+  const r=c.registration;
+  return '所有権登記分 '+yen(r.transfer)+' ／ 抵当権設定分 '+yen(r.mortgage)+' ／ 司法書士報酬・実費 '+yen(r.professional);
+}
+function toggleRegistration(on){
+  // 初回切替の手入力値は保管。自動→手動では以前の入力値、なければ現在概算を引き継ぐ。
+  if(on){S.reg_manual={iten:S.iten,teito:S.teito,shihoshoshi:S.shihoshoshi};}
+  else{
+    const prior=S.reg_manual;
+    if(prior && Object.values(prior).some(v=>v!=='' && v!=null)){Object.assign(S,prior);}
+    else{S.iten=String(calc().registration.total);S.teito='';S.shihoshoshi='';}
+  }
+  S.reg_auto=on; save(); renderInput();
+}
 function toggleAuto(which,on){ S[which+'_auto']=on; save(); renderInput(); }
 function updateInputTotals(){
   if(tab!=='input') return;
   const c=calc();
   const set=(id,txt)=>{const el=document.getElementById(id); if(el) el.textContent=txt;};
   set('t-price', yen(c.price));
+  if(S.reg_auto){set('reg-total','概算: '+yen(c.registration.total));set('reg-breakdown',registrationBreakdown(c));}
   set('t-rent', yen(c.monthReal)+' / 住居'+c.unitsResi+'戸');
   set('t-shokei', yen(c.shokeiHold));
   set('t-shokei5', yen(c.shokeiSubmit));
@@ -1049,7 +1090,7 @@ function onImportFile(ev){
   rd.onload=function(){
     try{
       const o=JSON.parse(rd.result);
-      S=Object.assign(JSON.parse(JSON.stringify(blank)), o);
+      S=restorePlan(o);
       save(); showTab('input'); renderInput(); renderFab();
       toast('データを読み込みました');
     }catch(e){ toast('読込失敗：JSONを確認してください'); }
@@ -1165,7 +1206,7 @@ window.addEventListener('orientationchange', function(){ setTimeout(function(){ 
 window.jigyoBridge={
  read:()=>JSON.parse(JSON.stringify(S)),
  history:()=>histList(),
- write:data=>{S=Object.assign(JSON.parse(JSON.stringify(blank)),data);save();showTab('input');renderInput();renderFab();}
+ write:data=>{S=restorePlan(data);save();showTab('input');renderInput();renderFab();}
 };
 </script>
 <script src="/jigyo-sync.js"></script>
