@@ -76,7 +76,7 @@ function addInventory(r={}){
  const summary=document.createElement('summary');row.append(summary);
  const inputs={};
  function field(key,title,opts={}){
-  const label=document.createElement('label'), el=document.createElement(opts.choices?'select':key==='overview'?'textarea':'input');
+  const label=document.createElement('label'), el=document.createElement(opts.choices?'select':['overview','layoutNote'].includes(key)?'textarea':'input');
   if(opts.choices){setChoices(el,opts.choices,opts.placeholder||'選択してください');el.style.cssText='font:inherit;width:100%;padding:12px;border:1px solid #a99460;border-radius:8px;background:white';if(r[key]&&!opts.choices.includes(r[key]))el.add(new Option(r[key],r[key]));}
   else{el.type='text';el.placeholder=opts.placeholder||'';el.maxLength=opts.max||100;if(opts.decimal)el.inputMode='decimal';}
   label.append(title);
@@ -152,7 +152,8 @@ function addInventory(r={}){
  status.onchange=()=>{finishYear.value='';finishMonth.value='';finishYears();finishYear.value='';sync();};
  const [,rate]=field('rate','表面利回り（％）',{placeholder:'例：6.85',unit:'％',decimal:true,max:7});
  if(r.yieldWhole!==undefined&&r.yieldWhole!=='')rate.value=r.yieldWhole+'.'+(r.yieldDecimal||'00');
- field('layout','間取り（任意）',{choices:['1R','1K','1DK','1LDK','2K','2DK','2LDK','3K','3DK','3LDK','4LDK','5LDK以上','複数の間取り'],placeholder:'選択しない'});
+ const [,layout]=field('layout','間取り',{choices:['1R','1K','1DK','1LDK','2K','2DK','2LDK','3K','3DK','3LDK','4LDK','5LDK以上','複数の間取り'],placeholder:'選択しない'});
+ const [layoutNoteLabel,layoutNote]=field('layoutNote','間取りの内訳（自由入力）',{placeholder:'例：1LDKが6戸、2LDKが4戸'});
  field('overview','補足（任意・100文字以内）');
  const photo=exteriorField(r);row.append(photo);
  const legacy=r.count>1?document.createElement('small'):null;
@@ -165,6 +166,7 @@ function addInventory(r={}){
   for(const k of ['prefecture','city','price','layout','overview'])out[k]=k==='price'?strip(inputs[k].value):inputs[k].value.trim();
   if(prior&&!specEdited){out.structure=prior.structure||'';for(const k of ['floors','units','parking'])if(prior[k]!==undefined)out[k]=prior[k];}
   else out.structure=spec.value.trim();
+  if(layout.value==='複数の間取り'&&layoutNote.value.trim())out.layoutNote=layoutNote.value.trim();
   const m=getMonth(), age=m?ageFromMonth(m):'';
   if(type.value==='中古'){if(age!==''){out.builtMonth=m;out.buildingAge=age;}else if(prior?.type==='中古'&&prior.buildingAge!==undefined)out.buildingAge=prior.buildingAge;}
   if(type.value==='新築'&&status.value){
@@ -187,6 +189,7 @@ function addInventory(r={}){
   for(const k of ['price','rate'])inputs[k].required=required;
   struct.required=required;other.required=(required||specEdited)&&struct.value==='その他';
   other.setCustomValidity((required||specEdited)&&struct.value==='その他'&&other.value&&!other.value.trim()?'構造を入力してください。':'');
+  layoutNoteLabel.hidden=layout.value!=='複数の間取り';layoutNote.disabled=layoutNoteLabel.hidden;
   const newBuild=type.value==='新築';
   const hasDate=['complete','scheduled'].includes(status.value),after=status.value==='after_purchase';
   finishBox.hidden=!newBuild;status.disabled=!newBuild;status.required=newBuild&&required;

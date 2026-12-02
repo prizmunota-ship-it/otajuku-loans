@@ -79,3 +79,12 @@ assert.match(cp({type:'新築',completionStatus:'scheduled',completionMonth:'202
 assert.match(cp({type:'新築',completionStatus:'complete',completionMonth:'2026-06'}),/2026年6月竣工済み/);
 assert.match(cp({type:'新築',completionStatus:'after_purchase',constructionMonths:'8'}),/購入後に着工.*8か月/);
 assert.match(cp({type:'新築',completionStatus:'after_purchase'}),/時期未定/);
+
+assert.doesNotMatch(scripts('partner-register.html').join(''),/間取り（任意）/);
+const planSelect=byType(row,'select').find(el=>el.children.some(o=>o.value==='複数の間取り'));
+const note=byType(row,'textarea').find(el=>el.placeholder==='例：1LDKが6戸、2LDKが4戸');
+assert.ok(planSelect&&note);
+planSelect.value='複数の間取り';note.value='1LDKが6戸、2LDKが4戸';row.syncInventory();
+assert.equal(note.disabled,false);assert.equal(row.inventoryDraft().layoutNote,note.value);
+assert.match(getText(render({inventory:[{type:'中古',count:1,prefecture:'福岡県',city:'福岡市',layout:planSelect.value,layoutNote:note.value}]})),/間取り：1LDKが6戸、2LDKが4戸/);
+planSelect.value='1LDK';row.syncInventory();assert.equal(note.disabled,true);assert.equal(row.inventoryDraft().layoutNote,undefined);
