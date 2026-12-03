@@ -34,7 +34,7 @@ function inventoryBlock(d){
  }return box;
 }
 function card(d,editable=false){const c=document.createElement('article');c.className='card';const head=document.createElement('div');head.className='company';if(d.logo){const img=document.createElement('img');img.src=d.logo;img.alt=d.company+' ロゴ';head.append(img)}if(editable){const h=document.createElement('h3');h.textContent=d.company;head.append(h)}if(d.logo||editable)c.append(head);c.append(inventoryBlock(d));const dl=document.createElement('dl');for(const [k,label] of Object.entries({person:'担当',strength:'特徴',areas:'対応エリア',services:'相談内容',phone:'担当者の電話番号',contact:({email:'お問い合わせ（メール）',line:'お問い合わせ（LINE）',phone:'お問い合わせ（電話）'}[d.contactMethod]||'問い合わせ先'),contactHours:'受付時間'})){if(k==='contactHours'&&!d[k])continue;const value=k==='services'?(d.services||[]).filter(v=>v==='売買'||v==='管理'):d[k];if(k==='services'&&!value.length)continue;const dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=label+'：';dd.textContent=Array.isArray(value)?value.join(' ／ '):value||'未登録';dl.append(dt,dd)}c.append(dl);if(d.website){const a=document.createElement('a');a.href=d.website;a.target='_blank';a.rel='noopener noreferrer';a.textContent='会社ホームページ';c.append(a)}if(editable){const status=document.createElement('p');status.className='status';status.textContent=d.status==='approved'?'承認済み・メンバー向け掲載中':'承認待ち・未掲載（本人と太田のみ確認可）';const edit=document.createElement('a');edit.className='button';edit.href='/register';edit.textContent='登録内容を編集';c.append(status,edit)}return c}
-const NEW_LISTING_MS=5*24*60*60*1000;
+const NEW_LISTING_MS=2*24*60*60*1000;
 function newListingBadge(addedAt){
  const added=Date.parse(addedAt);
  const now=Date.now();
