@@ -1118,7 +1118,20 @@
             "引き続き歓談"
           ]
         ],
-        "venuePending": true
+        "venuePending": true,
+        "venueUrl": "https://www.ishikura-shuzou.co.jp/hall/",
+        "venueLinkLabel": "博多百年蔵・会場の詳細を見る ↗",
+        "mapUrl": "https://www.google.com/maps/search/?api=1&query=博多百年蔵+福岡市博多区堅粕1丁目30-1",
+        "venueMapLink": true,
+        "venuePhotos": [
+          {
+            "src": "/images/events/sakabayashi.jpg",
+            "alt": "博多百年蔵 酒林の間",
+            "width": 1200,
+            "height": 800,
+            "wide": true
+          }
+        ]
       }
     ]
   },
