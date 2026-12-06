@@ -1122,11 +1122,24 @@
         "venueMapLink": true,
         "venuePhotos": [
           {
+            "src": "/assets/events/wts-exterior.jpeg",
+            "alt": "ホテル外観",
+            "width": 2000,
+            "height": 1125
+          },
+          {
+            "src": "/assets/events/wts-water-terrace.jpeg",
+            "alt": "ホテルのウォーターテラス",
+            "width": 480,
+            "height": 382
+          },
+          {
             "src": "/assets/events/wts-south-side.png",
             "alt": "WITH THE STYLE FUKUOKA・SOUTH SIDE",
             "wide": true,
             "width": 960,
-            "height": 540
+            "height": 540,
+            "caption": "今回の会場：SOUTH SIDE"
           }
         ]
       }
