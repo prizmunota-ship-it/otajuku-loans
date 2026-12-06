@@ -1322,7 +1322,7 @@ body.editing .editbtn.on{box-shadow:0 2px 10px rgba(14,124,107,.4);}
    const unsecuredMonthly=(S.loans||[]).reduce((sum,loan)=>sum+(+loan.monthly||0),0);
    const nyuU=S.props.reduce((a,p)=>a+(+p.units||0),0),nyuN=S.props.reduce((a,p)=>a+(+p.nyukyo||0),0);
    const occ=nyuU?(nyuN/nyuU*100).toFixed(1):null;
-   const vacV=S.props.reduce((a,p)=>a+(p.vac?(+p.vac.vacant||0):0),0),vacA=S.props.reduce((a,p)=>a+(p.vac?(+p.vac.applied||0):0),0);
+   const vacV=S.props.reduce((a,p)=>a+(p.vac?(+p.vac.vacant||0):Math.max(0,(+p.units||0)-(+p.nyukyo||0))),0),vacA=S.props.reduce((a,p)=>a+(p.vac?(+p.vac.applied||0):0),0);
    return '<div class="asum"><div class="asum-h">🏢 資産サマリー<small>'+esc(S.asof)+'</small></div><div class="asum-g">'
     +R('購入額（保有）',aoku(T.kounyuAll))+R('当初借入',aoku(T.loan))+R('物件の残債',aoku(T.zentaiZan))
     +'<div class="asum-c"><span class="asl">無担保借入</span><span class="asv num"><small>残額 </small>'+(unsecuredZan/1e8).toFixed(2)+'<small>億</small></span><span class="asv num"><small>毎月返済 </small>¥'+yen(unsecuredMonthly)+'</span></div>'
@@ -1331,7 +1331,7 @@ body.editing .editbtn.on{box-shadow:0 2px 10px rgba(14,124,107,.4);}
     +(occ!=null?R('入居/稼働率',yen(nyuN)+'<small>/'+yen(nyuU)+'戸</small> '+occ+'<small>%</small>'):'')
     +'</div>'
     +(S.summaryNote?'<div class="asum-note">'+esc(S.summaryNote)+'</div>':'')
-    +(S.vacAsof?'<div class="asum-note">🔗 入居戸数・稼働率は<b>空室一覧（'+esc(S.vacAsof)+'時点）</b>と連動：空室 '+vacV+'戸'+(vacA?'・申込中 '+vacA+'戸（入居に含む）':'')+'。空室一覧を更新すると自動で変わります。</div>':'')
+    +(S.vacAsof?'<div class="asum-note">🔗 入居戸数・稼働率は<b>空室一覧（'+esc(S.vacAsof)+'時点）</b>'+(S.summaryNote?'と連動（購入予定は登録値）：空室 ':'と連動：空室 ')+vacV+'戸'+(vacA?'・申込中 '+vacA+'戸（入居に含む）':'')+'。空室一覧を更新すると自動で変わります。</div>':'')
     +'</div>';}
   function assetMonthlyHtml(){if(!ASSETS||!ASSETS.monthlyTotals)return '';const tot=ASSETS.monthlyTotals['総収支合計']||[];let cm=ASSETS.completeMonths||0;if(!cm)cm=12;const done=tot.slice(0,cm);const sum=done.reduce((a,b)=>a+b,0);const inp=ASSETS.mSource==='input';
    const lab=(cm<12)?('1〜'+cm+'月 累計'):'年間 累計';
