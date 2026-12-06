@@ -160,3 +160,14 @@ test('recording-only remains available after live seminar deadline',async()=>{
  assert.equal((await send({...base,answers:{seminar:'no',recording:'yes',party:'no'}})).ok,true);
  assert.equal((await send({...base,answers:{seminar:'yes',recording:'no',party:'no'}})).status,409);
 });
+
+test('year-end party closed: preserve replies and reject save and clear', async()=>{
+ const {send,kv}=setup({date:'2026-12-06T00:00:00Z'});
+ const eventId='2026-12-10-event';
+ const id=createHash('sha256').update('member@example.test').digest('hex');
+ await kv.put('event-rsvp:v1:'+eventId+':'+id,JSON.stringify({id,name:'既存参加者',answers:{main:'yes'},comment:'',updatedAt:'2026-12-01T00:00:00Z'}));
+ const before=await send({eventId}); assert.equal(before.closed,true); assert.equal(before.replies.length,1);
+ assert.equal((await send({eventId,action:'save',name:'既存参加者',answers:{main:'no'}})).status,409);
+ assert.equal((await send({eventId,action:'clear'})).status,409);
+ const after=await send({eventId}); assert.deepEqual(after.replies,before.replies);
+});
