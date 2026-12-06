@@ -1086,13 +1086,13 @@
         "startDate": "2027-01-09",
         "endDate": "2027-01-09",
         "endAt": "2027-01-09T18:00:00+09:00",
-        "time": "18:00開始（終了時刻は確認中）",
-        "location": "天神・博多周辺 ※普段は行かないような特別な場所を検討中✨️",
-        "venue": "天神・博多周辺 ※普段は行かないような特別な場所を検討中✨️",
-        "fee": "お一人9,000円前後を予定（飲み放題付き）",
+        "time": "18:00〜20:00",
+        "location": "WITH THE STYLE FUKUOKA・SOUTH SIDE（予約手続き中）",
+        "venue": "WITH THE STYLE FUKUOKA・SOUTH SIDE（予約手続き中）",
+        "fee": "お一人9,000円（コース料理・2時間飲み放題付き）",
         "note": "新年の抱負と自慢話で、１年のモードを上げましょう！",
         "description": [
-          "新しい１年のスタートに、おいしい料理とお酒を楽しみながら、皆でにぎやかに語り合いましょう😊",
+          "水辺と緑に囲まれたホテルの貸切空間で、コース料理とお酒を楽しみながら、皆で新しい１年のモードを上げましょう😊",
           "最初の30分は、乾杯・食事・歓談🍻 その後、１人合わせて３分程度で、次の順番にお話しいただきます！",
           "①自己紹介：名前・所在地・普段どんなことをして生計を立てているか・趣味",
           "②今年の抱負：今年やりたいこと、実現したいこと🔥",
@@ -1114,11 +1114,24 @@
             "自己紹介→今年の抱負→自慢話（１人合わせて３分程度）"
           ],
           [
-            "全員のお話の後",
-            "引き続き歓談"
+            "全員のお話の後〜20:00",
+            "引き続き歓談・20:00終了"
           ]
         ],
-        "venuePending": true
+        "venuePending": true,
+        "venueUrl": "https://www.withthestyle.com/",
+        "venueLinkLabel": "会場の公式サイト ↗",
+        "mapUrl": "https://www.google.com/maps/search/?api=1&query=WITH+THE+STYLE+FUKUOKA+福岡市博多区博多駅南1-9-18",
+        "venueMapLink": true,
+        "venuePhotos": [
+          {
+            "src": "/assets/events/wts-south-side.png",
+            "alt": "WITH THE STYLE FUKUOKA・SOUTH SIDE",
+            "wide": true,
+            "width": 960,
+            "height": 540
+          }
+        ]
       }
     ]
   },
