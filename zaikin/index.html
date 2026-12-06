@@ -1304,22 +1304,34 @@ body.editing .editbtn.on{box-shadow:0 2px 10px rgba(14,124,107,.4);}
    for(let i=0;i<12;i++){const v=vals[i]||0;const future=cm&&(i+1)>cm;const px=v?Math.max(2,Math.min(H,Math.round(Math.abs(v)/mx*H))):0;const op=future?0.28:0.9;const man=v?((v>0?'+':'−')+Math.abs(Math.round(v/10000)).toLocaleString()):'0';
     h+='<div class="acol"><div class="amv '+(v<0?'neg':'pos')+'" style="opacity:'+op+'">'+man+'</div><div class="acbox"><div class="aup" style="height:'+(v>=0?px:0)+'px;opacity:'+op+'"></div><div class="abase"></div><div class="adn" style="height:'+(v<0?px:0)+'px;opacity:'+op+'"></div></div><div class="amo" style="opacity:'+op+'">'+(i+1)+'月</div></div>';}
    return h+'</div>';}
-  function assetSummaryHtml(){
-   if(!ASSETS){return '<div class="asum"><div class="asum-load">🏢 資産データを読み込み中…</div></div>';}
-   const T=ASSETS.total;const R=(l,v)=>'<div class="asum-c"><span class="asl">'+l+'</span><span class="asv num">'+v+'</span></div>';
-   const unsecuredZan=(ASSETS.loans||[]).reduce((sum,loan)=>sum+(+loan.zan||0),0);
-   const unsecuredMonthly=(ASSETS.loans||[]).reduce((sum,loan)=>sum+(+loan.monthly||0),0);
-   const nyuU=ASSETS.props.reduce((a,p)=>a+(+p.units||0),0),nyuN=ASSETS.props.reduce((a,p)=>a+(+p.nyukyo||0),0);
+  function homeSummaryAssets(assets,config,plans){
+    if(!assets||!config||!config.enabled)return assets;
+    const excluded=new Set(config.excludePropertyIds||[]),paid=new Set(config.excludeLoanIds||[]);
+    const props=assets.props.filter(p=>!excluded.has(p.id));
+    const ids=new Set(props.map(p=>p.id));
+    for(const id of config.includePlanIds||[]){const p=(plans||[]).find(x=>x.id===id);if(p&&!ids.has(id)){props.push({...p});ids.add(id);}}
+    const loans=(assets.loans||[]).filter(l=>!paid.has(l.id));
+    return {...assets,props,loans,total:computeTotal(props,assets.jihanki,null,loans),
+      asof:config.label||'売買後見込み',summaryNote:'売買後見込み。その他借入の年間返済は登録月額×12で計算。過去の収支は保持。'};
+  }
+  function assetSummaryHtml(postSale=false){
+   const S=postSale?homeSummaryAssets(ASSETS,state.homeAssetSummary,state.propertyListPlans):ASSETS;
+   if(!S){return '<div class="asum"><div class="asum-load">🏢 資産データを読み込み中…</div></div>';}
+   const T=S.total;const R=(l,v)=>'<div class="asum-c"><span class="asl">'+l+'</span><span class="asv num">'+v+'</span></div>';
+   const unsecuredZan=(S.loans||[]).reduce((sum,loan)=>sum+(+loan.zan||0),0);
+   const unsecuredMonthly=(S.loans||[]).reduce((sum,loan)=>sum+(+loan.monthly||0),0);
+   const nyuU=S.props.reduce((a,p)=>a+(+p.units||0),0),nyuN=S.props.reduce((a,p)=>a+(+p.nyukyo||0),0);
    const occ=nyuU?(nyuN/nyuU*100).toFixed(1):null;
-   const vacV=ASSETS.props.reduce((a,p)=>a+(p.vac?(+p.vac.vacant||0):0),0),vacA=ASSETS.props.reduce((a,p)=>a+(p.vac?(+p.vac.applied||0):0),0);
-   return '<div class="asum"><div class="asum-h">🏢 資産サマリー<small>'+esc(ASSETS.asof)+'</small></div><div class="asum-g">'
+   const vacV=S.props.reduce((a,p)=>a+(p.vac?(+p.vac.vacant||0):0),0),vacA=S.props.reduce((a,p)=>a+(p.vac?(+p.vac.applied||0):0),0);
+   return '<div class="asum"><div class="asum-h">🏢 資産サマリー<small>'+esc(S.asof)+'</small></div><div class="asum-g">'
     +R('購入額（保有）',aoku(T.kounyuAll))+R('当初借入',aoku(T.loan))+R('物件の残債',aoku(T.zentaiZan))
     +'<div class="asum-c"><span class="asl">無担保借入</span><span class="asv num"><small>残額 </small>'+(unsecuredZan/1e8).toFixed(2)+'<small>億</small></span><span class="asv num"><small>毎月返済 </small>¥'+yen(unsecuredMonthly)+'</span></div>'
     +R('満室家賃(年)',aoku(T.rentY))+R('満室家賃(月)','¥'+yen(T.rentM))+R('棟数/戸数',T.tou+'<small>棟</small> '+yen(T.units)+'<small>戸</small>')
     +R('残債利回り',T.rimawari+'<small>%</small>')+R('返済比率(収益)',T.ratio2+'<small>%</small>')+R('返済比率(無担保含)',T.ratio1+'<small>%</small>')
     +(occ!=null?R('入居/稼働率',yen(nyuN)+'<small>/'+yen(nyuU)+'戸</small> '+occ+'<small>%</small>'):'')
     +'</div>'
-    +(ASSETS.vacAsof?'<div class="asum-note">🔗 入居戸数・稼働率は<b>空室一覧（'+esc(ASSETS.vacAsof)+'時点）</b>と連動：空室 '+vacV+'戸'+(vacA?'・申込中 '+vacA+'戸（入居に含む）':'')+'。空室一覧を更新すると自動で変わります。</div>':'')
+    +(S.summaryNote?'<div class="asum-note">'+esc(S.summaryNote)+'</div>':'')
+    +(S.vacAsof?'<div class="asum-note">🔗 入居戸数・稼働率は<b>空室一覧（'+esc(S.vacAsof)+'時点）</b>と連動：空室 '+vacV+'戸'+(vacA?'・申込中 '+vacA+'戸（入居に含む）':'')+'。空室一覧を更新すると自動で変わります。</div>':'')
     +'</div>';}
   function assetMonthlyHtml(){if(!ASSETS||!ASSETS.monthlyTotals)return '';const tot=ASSETS.monthlyTotals['総収支合計']||[];let cm=ASSETS.completeMonths||0;if(!cm)cm=12;const done=tot.slice(0,cm);const sum=done.reduce((a,b)=>a+b,0);const inp=ASSETS.mSource==='input';
    const lab=(cm<12)?('1〜'+cm+'月 累計'):'年間 累計';
@@ -1471,7 +1483,7 @@ body.editing .editbtn.on{box-shadow:0 2px 10px rgba(14,124,107,.4);}
       if(demoMode){h+='<div class="asum"><div class="asum-load">👀 入力例では資産データ（実際の物件情報）は表示されません</div></div>';}
       else if(isNewUser){h+=welcomeHtml();}
       else{
-        h+=assetSummaryHtml();
+        h+=assetSummaryHtml(true);
         h+='<div class="mbook-h"><span class="mbook-t">全体の月次収支</span><button class="mbook-tog" id="mbookBtn">'+(mbookOpen?'▲ 物件ごとの明細を閉じる':'📋 物件ごとの明細を見る')+'</button></div>'+assetMonthlyHtml();
         if(mbookOpen)h+=monthlyBookHtml();
       }
