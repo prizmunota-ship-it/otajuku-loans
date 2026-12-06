@@ -1224,19 +1224,7 @@ function hasAnyInfo(d){
 
 function howaDocuments(name){
   if(name!=="豊和銀行") return "";
-  return '<details class="bank-docs"><summary>必要書類</summary><div class="bank-docs-content">'+
-    '<p>2026年12月の法人取引事例（本店が福岡県糸島市の場合）。支店・案件により異なります。</p>'+
-    '<h3>口座開設時</h3><ul>'+
-    '<li><strong><a href="https://houmukyoku.moj.go.jp/fukuoka/table/shikyokutou/all/nisijin.html">法務局（例：西新出張所）</a></strong>：法人の印鑑証明書・履歴事項全部証明書（謄本）を各1通。いずれも発行後3か月以内。印鑑証明書の取得には法人の印鑑カードが必要。</li>'+
-    '<li><strong>手元で準備</strong>：代表者の運転免許証の写し、法人の定款の写し（持参時に押印）、社判・実印・銀行印。</li></ul>'+
-    '<h3>融資契約時</h3><ul>'+
-    '<li><strong><a href="https://www.pref.fukuoka.lg.jp/contents/kokuzei-shozaichi.html">本店を管轄する税務署（糸島市は西福岡税務署）</a></strong>：法人の国税納税証明書「その3の3」1通。</li>'+
-    '<li><strong><a href="https://www.pref.fukuoka.lg.jp/contents/nishifukuokakenzei-annai.html">県税事務所（例：西福岡県税事務所）</a></strong>：県税の滞納がない証明、金額記載なしで1通。</li>'+
-    '<li><strong><a href="https://www.city.itoshima.lg.jp/s009/010/010/080/020/zei-syoumei.html">本店所在地の市役所（例：糸島市役所）</a></strong>：市税の滞納がない証明、金額記載なしで1通。市税・県税・国税の証明は本店登記の所在地分のみ。</li>'+
-    '<li><strong>法務局</strong>：口座開設時の法人の印鑑証明書・謄本を契約時にも使用。司法書士提出用の追加書類は、種類と部数を担当者に確認。</li>'+
-    '<li><strong>印紙の取扱窓口</strong>：今回の収入印紙は4,000円・6万円を各1枚。必要額は案件ごとに確認。</li>'+
-    '<li><strong>手元で準備</strong>：社判・実印・銀行印、加入後の火災保険証券の写し、決済当日の資金の流れが分かる資料。</li></ul>'+
-    '</div></details>';
+  return "<details class=\"bank-docs\"><summary>必要書類</summary><div class=\"bank-docs-content\">\n<p>口座開設・融資契約の準備用リストです。法人向けの提出事例を整理しています。個人申込みの場合や、支店・案件による違いは担当者に確認してください。</p>\n<h3>口座開設時</h3><ul>\n<li><strong>法務局</strong>：法人の印鑑証明書・履歴事項全部証明書（謄本）。法人の印鑑証明書を窓口で取得する際は印鑑カードを準備。</li>\n<li><strong>手元で準備</strong>：代表者の本人確認書類、定款の写し、社判・法人実印・銀行印。本人確認書類の種類や定款への押印要否は担当者に確認。</li></ul>\n<h3>融資契約時</h3><ul>\n<li><strong>管轄の税務署</strong>：国税の納税証明書。法人の提出例は「その3の3」。申込名義に応じた種類を確認。</li>\n<li><strong>管轄の都道府県税事務所・市区町村窓口</strong>：地方税の滞納がないことを証明する書類。証明書名・対象税目・取得先は自治体と銀行に確認。</li>\n<li><strong>法務局</strong>：印鑑証明書・登記事項証明書など。口座開設時の書類を流用できるか、司法書士提出分が別途必要かを確認。</li>\n<li><strong>収入印紙</strong>：契約書の種類・契約金額・紙／電子契約の別に応じて、必要額と枚数を担当者に確認して準備。</li>\n<li><strong>手元で準備</strong>：契約に使用する印鑑、火災保険証券の写し等、決済当日の資金の流れが分かる資料。提出時期と指定書式は担当者に確認。</li></ul>\n<p>証明書の有効期限・必要部数・対象となる所在地は、取得前に銀行へ確認してください。審査段階の書類は別途、担当者の案内に従って準備してください。</p>\n</div></details>";
 }
 
 function renderCard(d,idx){
