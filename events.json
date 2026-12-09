@@ -1390,6 +1390,91 @@
         ],
         "attendance": false,
         "zoom": "https://us06web.zoom.us/j/83003669381?pwd=dCNwwLUXT6A1me1V7L79Vodj11IYF2.1"
+      },
+      {
+        "id": "2027-02-11-real-empower",
+        "date": "18(木)",
+        "type": "リアル",
+        "title": "エンパワータイム＠天神",
+        "startDate": "2027-02-18",
+        "endDate": "2027-02-18",
+        "endAt": "2027-02-18T18:00:00+09:00",
+        "audience": "太田塾メンバー",
+        "time": "16:00〜18:00",
+        "location": "天神ワンビルB1 iiTo TENJIN",
+        "venue": "ONE FUKUOKA BLDG.（ワンビル）B1「iiTo TENJIN」\n福岡市中央区天神1-11-1\n※一番奥の共用席エリアにいます（下の写真をご覧ください）",
+        "note": "※2/11（祝日）から振替",
+        "descriptionTitle": "イベント案内",
+        "description": [
+          "相談・質問・活動報告を持ち寄り、仲間と次の一歩につなげる時間です。",
+          "天神ワンビルB1「iiTo TENJIN」奥の共用席エリアで開催します。"
+        ],
+        "attendance": false,
+        "mapUrl": "https://www.google.com/maps/search/?api=1&query=33.590576,130.400360",
+        "access": [
+          [
+            "会場",
+            "ONE FUKUOKA BLDG.（ワンビル）B1「iiTo TENJIN」／福岡市中央区天神1-11-1"
+          ],
+          [
+            "集合場所",
+            "iiTo TENJIN に入って、奥へ進んだ先の共用席エリアです（下の写真をご覧ください）。"
+          ],
+          [
+            "最寄り",
+            "地下鉄「天神」駅 直結／西鉄「福岡（天神）」駅 徒歩3分／西鉄天神高速バスターミナル 徒歩3分"
+          ],
+          [
+            "博多駅から",
+            "地下鉄空港線で「天神」駅まで6分"
+          ],
+          [
+            "福岡空港から",
+            "地下鉄空港線で「天神」駅まで11分"
+          ],
+          [
+            "B1への行き方",
+            "1階から下りのエスカレーター、または地下鉄天神駅からそのまま地下でつながっています。"
+          ]
+        ],
+        "venuePhotos": [
+          {
+            "src": "/assets/venue/onebldg-b1-map.png",
+            "alt": "ワンビルB1のフロアマップ",
+            "caption": "B1フロアマップ。赤丸のあたりが集合場所です。"
+          },
+          {
+            "src": "/assets/venue/onebldg-b1-entrance.jpg",
+            "alt": "iiTo TENJIN の入口付近",
+            "caption": "地下1階に下りて、この案内板のあたりが入口です。"
+          },
+          {
+            "src": "/assets/venue/onebldg-b1-seats.jpg",
+            "alt": "入った奥の席エリア",
+            "caption": "入って奥に進んだ、この席のあたりにいます。"
+          }
+        ],
+        "venueUrl": "https://onefukuoka-building.jp/",
+        "venueLinkLabel": "会場の公式サイト ↗"
+      },
+      {
+        "date": "24(水)",
+        "type": "オンライン",
+        "title": "エンパワータイム(21時〜22時)",
+        "location": "",
+        "id": "2027-02-23-online-empower",
+        "startDate": "2027-02-24",
+        "endDate": "2027-02-24",
+        "endAt": "2027-02-24T22:00:00+09:00",
+        "audience": "太田塾メンバー",
+        "time": "21:00〜22:00",
+        "venue": "オンライン（Zoom）",
+        "description": [
+          "相談・質問・活動報告を持ち寄り、仲間と次の一歩につなげる時間です。"
+        ],
+        "zoom": "https://us06web.zoom.us/j/83003669381?pwd=dCNwwLUXT6A1me1V7L79Vodj11IYF2.1",
+        "attendance": false,
+        "note": "※2/23（祝日）から振替"
       }
     ]
   },
@@ -1673,6 +1758,46 @@
     "month": "5月",
     "year": 2027,
     "events": [
+      {
+        "id": "2027-05-04-online-study",
+        "date": "11(火)",
+        "type": "オンライン",
+        "title": "オンライン勉強会",
+        "startDate": "2027-05-11",
+        "endDate": "2027-05-11",
+        "endAt": "2027-05-11T00:00:00+09:00",
+        "audience": "太田塾メンバー",
+        "time": "9:00〜10:00（1時間）",
+        "venue": "オンライン（Zoom）",
+        "location": "Zoom",
+        "zoom": "https://us06web.zoom.us/j/83003669381?pwd=dCNwwLUXT6A1me1V7L79Vodj11IYF2.1",
+        "attendance": true,
+        "sessions": [
+          {
+            "id": "main",
+            "label": "勉強会への参加",
+            "time": "9:00〜10:00"
+          }
+        ],
+        "descriptionTitle": "イベント案内",
+        "description": [
+          "毎月第１火曜日の朝９時から、太田塾のオンライン勉強会を開催します。",
+          "テーマは決まり次第ご案内します。"
+        ],
+        "agenda": [
+          [
+            "9:00",
+            "オンライン勉強会開始"
+          ],
+          [
+            "10:00",
+            "終了"
+          ]
+        ],
+        "notice": "前日までに参加者が０名の場合は開催しません。参加希望の方は、必ず前日までに「○ 参加」を選んで出欠をご回答ください。",
+        "note": "※5/4（祝日）から振替",
+        "standardDetails": true
+      },
       {
         "id": "2027-05-13-real-empower",
         "date": "13(木)",
@@ -2612,6 +2737,25 @@
         ],
         "attendance": false,
         "zoom": "https://us06web.zoom.us/j/83003669381?pwd=dCNwwLUXT6A1me1V7L79Vodj11IYF2.1"
+      },
+      {
+        "date": "24(水)",
+        "type": "オンライン",
+        "title": "エンパワータイム(21時〜22時)",
+        "location": "",
+        "id": "2027-11-23-online-empower",
+        "startDate": "2027-11-24",
+        "endDate": "2027-11-24",
+        "endAt": "2027-11-24T22:00:00+09:00",
+        "audience": "太田塾メンバー",
+        "time": "21:00〜22:00",
+        "venue": "オンライン（Zoom）",
+        "description": [
+          "相談・質問・活動報告を持ち寄り、仲間と次の一歩につなげる時間です。"
+        ],
+        "zoom": "https://us06web.zoom.us/j/83003669381?pwd=dCNwwLUXT6A1me1V7L79Vodj11IYF2.1",
+        "attendance": false,
+        "note": "※11/23（祝日）から振替"
       }
     ]
   },
