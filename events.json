@@ -1219,6 +1219,111 @@
         },
         "closedMessage": "募集を一時停止しています",
         "participationMessage": "日程変更を検討しているため、募集を一時停止しています。決まり次第ご案内します。"
+      },
+      {
+        "id": "2027-01-14-real-empower",
+        "date": "14(木)",
+        "type": "リアル",
+        "title": "エンパワータイム＠天神",
+        "startDate": "2027-01-14",
+        "endDate": "2027-01-14",
+        "endAt": "2027-01-14T18:00:00+09:00",
+        "audience": "太田塾メンバー",
+        "time": "16:00〜18:00",
+        "location": "天神ワンビルB1 iiTo TENJIN",
+        "venue": "ONE FUKUOKA BLDG.（ワンビル）B1「iiTo TENJIN」\n福岡市中央区天神1-11-1\n※一番奥の共用席エリアにいます（下の写真をご覧ください）",
+        "note": "毎月第2木曜日／天神開催",
+        "descriptionTitle": "イベント案内",
+        "description": [
+          "相談・質問・活動報告を持ち寄り、仲間と次の一歩につなげる時間です。",
+          "天神ワンビルB1「iiTo TENJIN」奥の共用席エリアで開催します。"
+        ],
+        "attendance": false,
+        "mapUrl": "https://www.google.com/maps/search/?api=1&query=33.590576,130.400360",
+        "access": [
+          [
+            "会場",
+            "ONE FUKUOKA BLDG.（ワンビル）B1「iiTo TENJIN」／福岡市中央区天神1-11-1"
+          ],
+          [
+            "集合場所",
+            "iiTo TENJIN に入って、奥へ進んだ先の共用席エリアです（下の写真をご覧ください）。"
+          ],
+          [
+            "最寄り",
+            "地下鉄「天神」駅 直結／西鉄「福岡（天神）」駅 徒歩3分／西鉄天神高速バスターミナル 徒歩3分"
+          ],
+          [
+            "博多駅から",
+            "地下鉄空港線で「天神」駅まで6分"
+          ],
+          [
+            "福岡空港から",
+            "地下鉄空港線で「天神」駅まで11分"
+          ],
+          [
+            "B1への行き方",
+            "1階から下りのエスカレーター、または地下鉄天神駅からそのまま地下でつながっています。"
+          ]
+        ],
+        "venuePhotos": [
+          {
+            "src": "/assets/venue/onebldg-b1-map.png",
+            "alt": "ワンビルB1のフロアマップ",
+            "caption": "B1フロアマップ。赤丸のあたりが集合場所です。"
+          },
+          {
+            "src": "/assets/venue/onebldg-b1-entrance.jpg",
+            "alt": "iiTo TENJIN の入口付近",
+            "caption": "地下1階に下りて、この案内板のあたりが入口です。"
+          },
+          {
+            "src": "/assets/venue/onebldg-b1-seats.jpg",
+            "alt": "入った奥の席エリア",
+            "caption": "入って奥に進んだ、この席のあたりにいます。"
+          }
+        ],
+        "venueUrl": "https://onefukuoka-building.jp/",
+        "venueLinkLabel": "会場の公式サイト ↗"
+      },
+      {
+        "date": "19(火)",
+        "type": "オンライン",
+        "title": "ONEチーム限定・エンパワータイム",
+        "location": "Zoom",
+        "id": "2027-01-19-one-team-empower",
+        "startDate": "2027-01-19",
+        "endDate": "2027-01-19",
+        "endAt": "2027-01-19T22:00:00+09:00",
+        "audience": "ONEチーム限定",
+        "time": "21:00〜22:00",
+        "venue": "オンライン（Zoom）",
+        "note": "毎月第3火曜日／ONEチーム限定",
+        "descriptionTitle": "イベント案内",
+        "description": [
+          "ONEチームのメンバー限定で、毎月第3火曜日に開催します。相談・質問・活動報告を持ち寄り、次の一歩につなげる時間です。"
+        ],
+        "attendance": false,
+        "zoom": "https://us06web.zoom.us/j/83003669381?pwd=dCNwwLUXT6A1me1V7L79Vodj11IYF2.1"
+      },
+      {
+        "date": "26(火)",
+        "type": "オンライン",
+        "title": "エンパワータイム(21時〜22時)",
+        "location": "",
+        "id": "2027-01-26-online-empower",
+        "startDate": "2027-01-26",
+        "endDate": "2027-01-26",
+        "endAt": "2027-01-26T22:00:00+09:00",
+        "audience": "太田塾メンバー",
+        "time": "21:00〜22:00",
+        "venue": "オンライン（Zoom）",
+        "description": [
+          "相談・質問・活動報告を持ち寄り、仲間と次の一歩につなげる時間です。"
+        ],
+        "zoom": "https://us06web.zoom.us/j/83003669381?pwd=dCNwwLUXT6A1me1V7L79Vodj11IYF2.1",
+        "attendance": false,
+        "note": "毎月第4火曜日"
       }
     ]
   },
@@ -1265,6 +1370,111 @@
         "notice": "前日までに参加者が０名の場合は開催しません。参加希望の方は、必ず前日までに「○ 参加」を選んで出欠をご回答ください。",
         "note": "毎月第１火曜日9:00〜10:00／前日までに参加者０名の場合は開催しません",
         "standardDetails": true
+      },
+      {
+        "id": "2027-02-11-real-empower",
+        "date": "11(木)",
+        "type": "リアル",
+        "title": "エンパワータイム＠天神",
+        "startDate": "2027-02-11",
+        "endDate": "2027-02-11",
+        "endAt": "2027-02-11T18:00:00+09:00",
+        "audience": "太田塾メンバー",
+        "time": "16:00〜18:00",
+        "location": "天神ワンビルB1 iiTo TENJIN",
+        "venue": "ONE FUKUOKA BLDG.（ワンビル）B1「iiTo TENJIN」\n福岡市中央区天神1-11-1\n※一番奥の共用席エリアにいます（下の写真をご覧ください）",
+        "note": "毎月第2木曜日／天神開催",
+        "descriptionTitle": "イベント案内",
+        "description": [
+          "相談・質問・活動報告を持ち寄り、仲間と次の一歩につなげる時間です。",
+          "天神ワンビルB1「iiTo TENJIN」奥の共用席エリアで開催します。"
+        ],
+        "attendance": false,
+        "mapUrl": "https://www.google.com/maps/search/?api=1&query=33.590576,130.400360",
+        "access": [
+          [
+            "会場",
+            "ONE FUKUOKA BLDG.（ワンビル）B1「iiTo TENJIN」／福岡市中央区天神1-11-1"
+          ],
+          [
+            "集合場所",
+            "iiTo TENJIN に入って、奥へ進んだ先の共用席エリアです（下の写真をご覧ください）。"
+          ],
+          [
+            "最寄り",
+            "地下鉄「天神」駅 直結／西鉄「福岡（天神）」駅 徒歩3分／西鉄天神高速バスターミナル 徒歩3分"
+          ],
+          [
+            "博多駅から",
+            "地下鉄空港線で「天神」駅まで6分"
+          ],
+          [
+            "福岡空港から",
+            "地下鉄空港線で「天神」駅まで11分"
+          ],
+          [
+            "B1への行き方",
+            "1階から下りのエスカレーター、または地下鉄天神駅からそのまま地下でつながっています。"
+          ]
+        ],
+        "venuePhotos": [
+          {
+            "src": "/assets/venue/onebldg-b1-map.png",
+            "alt": "ワンビルB1のフロアマップ",
+            "caption": "B1フロアマップ。赤丸のあたりが集合場所です。"
+          },
+          {
+            "src": "/assets/venue/onebldg-b1-entrance.jpg",
+            "alt": "iiTo TENJIN の入口付近",
+            "caption": "地下1階に下りて、この案内板のあたりが入口です。"
+          },
+          {
+            "src": "/assets/venue/onebldg-b1-seats.jpg",
+            "alt": "入った奥の席エリア",
+            "caption": "入って奥に進んだ、この席のあたりにいます。"
+          }
+        ],
+        "venueUrl": "https://onefukuoka-building.jp/",
+        "venueLinkLabel": "会場の公式サイト ↗"
+      },
+      {
+        "date": "16(火)",
+        "type": "オンライン",
+        "title": "ONEチーム限定・エンパワータイム",
+        "location": "Zoom",
+        "id": "2027-02-16-one-team-empower",
+        "startDate": "2027-02-16",
+        "endDate": "2027-02-16",
+        "endAt": "2027-02-16T22:00:00+09:00",
+        "audience": "ONEチーム限定",
+        "time": "21:00〜22:00",
+        "venue": "オンライン（Zoom）",
+        "note": "毎月第3火曜日／ONEチーム限定",
+        "descriptionTitle": "イベント案内",
+        "description": [
+          "ONEチームのメンバー限定で、毎月第3火曜日に開催します。相談・質問・活動報告を持ち寄り、次の一歩につなげる時間です。"
+        ],
+        "attendance": false,
+        "zoom": "https://us06web.zoom.us/j/83003669381?pwd=dCNwwLUXT6A1me1V7L79Vodj11IYF2.1"
+      },
+      {
+        "date": "23(火)",
+        "type": "オンライン",
+        "title": "エンパワータイム(21時〜22時)",
+        "location": "",
+        "id": "2027-02-23-online-empower",
+        "startDate": "2027-02-23",
+        "endDate": "2027-02-23",
+        "endAt": "2027-02-23T22:00:00+09:00",
+        "audience": "太田塾メンバー",
+        "time": "21:00〜22:00",
+        "venue": "オンライン（Zoom）",
+        "description": [
+          "相談・質問・活動報告を持ち寄り、仲間と次の一歩につなげる時間です。"
+        ],
+        "zoom": "https://us06web.zoom.us/j/83003669381?pwd=dCNwwLUXT6A1me1V7L79Vodj11IYF2.1",
+        "attendance": false,
+        "note": "毎月第4火曜日"
       }
     ]
   },
@@ -1311,6 +1521,85 @@
         "notice": "前日までに参加者が０名の場合は開催しません。参加希望の方は、必ず前日までに「○ 参加」を選んで出欠をご回答ください。",
         "note": "毎月第１火曜日9:00〜10:00／前日までに参加者０名の場合は開催しません",
         "standardDetails": true
+      },
+      {
+        "id": "2027-03-11-real-empower",
+        "date": "11(木)",
+        "type": "リアル",
+        "title": "エンパワータイム＠東京",
+        "startDate": "2027-03-11",
+        "endDate": "2027-03-11",
+        "endAt": "2027-03-11T18:00:00+09:00",
+        "audience": "太田塾メンバー",
+        "time": "16:00〜18:00",
+        "location": "東京（会場確認中）",
+        "venue": "東京（会場は決まり次第ご案内します）",
+        "venuePending": true,
+        "note": "毎月第2木曜日／東京開催",
+        "descriptionTitle": "イベント案内",
+        "description": [
+          "相談・質問・活動報告を持ち寄り、仲間と次の一歩につなげる時間です。",
+          "開催地・会場は決まり次第ご案内します。"
+        ],
+        "attendance": true,
+        "sessions": [
+          {
+            "id": "main",
+            "label": "エンパワータイムへの参加",
+            "time": "16:00〜18:00"
+          }
+        ],
+        "standardDetails": true,
+        "agenda": [
+          [
+            "16:00",
+            "エンパワータイム開始"
+          ],
+          [
+            "18:00",
+            "終了"
+          ]
+        ],
+        "notice": "参加希望の方は出欠をご回答ください。会場は決まり次第ご案内します。"
+      },
+      {
+        "date": "16(火)",
+        "type": "オンライン",
+        "title": "ONEチーム限定・エンパワータイム",
+        "location": "Zoom",
+        "id": "2027-03-16-one-team-empower",
+        "startDate": "2027-03-16",
+        "endDate": "2027-03-16",
+        "endAt": "2027-03-16T22:00:00+09:00",
+        "audience": "ONEチーム限定",
+        "time": "21:00〜22:00",
+        "venue": "オンライン（Zoom）",
+        "note": "毎月第3火曜日／ONEチーム限定",
+        "descriptionTitle": "イベント案内",
+        "description": [
+          "ONEチームのメンバー限定で、毎月第3火曜日に開催します。相談・質問・活動報告を持ち寄り、次の一歩につなげる時間です。"
+        ],
+        "attendance": false,
+        "zoom": "https://us06web.zoom.us/j/83003669381?pwd=dCNwwLUXT6A1me1V7L79Vodj11IYF2.1"
+      },
+      {
+        "date": "23(火)",
+        "type": "オンライン",
+        "title": "エンパワータイム(21時〜22時)",
+        "location": "",
+        "id": "2027-03-23-online-empower",
+        "startDate": "2027-03-23",
+        "endDate": "2027-03-23",
+        "endAt": "2027-03-23T22:00:00+09:00",
+        "audience": "太田塾メンバー",
+        "time": "21:00〜22:00",
+        "venue": "オンライン（Zoom）",
+        "description": [
+          "相談・質問・活動報告を持ち寄り、仲間と次の一歩につなげる時間です。"
+        ],
+        "zoom": "https://us06web.zoom.us/j/83003669381?pwd=dCNwwLUXT6A1me1V7L79Vodj11IYF2.1",
+        "attendance": false,
+        "note": "毎月第4火曜日"
       }
     ]
   },
@@ -1357,6 +1646,111 @@
         "notice": "前日までに参加者が０名の場合は開催しません。参加希望の方は、必ず前日までに「○ 参加」を選んで出欠をご回答ください。",
         "note": "毎月第１火曜日9:00〜10:00／前日までに参加者０名の場合は開催しません",
         "standardDetails": true
+      },
+      {
+        "id": "2027-04-08-real-empower",
+        "date": "8(木)",
+        "type": "リアル",
+        "title": "エンパワータイム＠天神",
+        "startDate": "2027-04-08",
+        "endDate": "2027-04-08",
+        "endAt": "2027-04-08T18:00:00+09:00",
+        "audience": "太田塾メンバー",
+        "time": "16:00〜18:00",
+        "location": "天神ワンビルB1 iiTo TENJIN",
+        "venue": "ONE FUKUOKA BLDG.（ワンビル）B1「iiTo TENJIN」\n福岡市中央区天神1-11-1\n※一番奥の共用席エリアにいます（下の写真をご覧ください）",
+        "note": "毎月第2木曜日／天神開催",
+        "descriptionTitle": "イベント案内",
+        "description": [
+          "相談・質問・活動報告を持ち寄り、仲間と次の一歩につなげる時間です。",
+          "天神ワンビルB1「iiTo TENJIN」奥の共用席エリアで開催します。"
+        ],
+        "attendance": false,
+        "mapUrl": "https://www.google.com/maps/search/?api=1&query=33.590576,130.400360",
+        "access": [
+          [
+            "会場",
+            "ONE FUKUOKA BLDG.（ワンビル）B1「iiTo TENJIN」／福岡市中央区天神1-11-1"
+          ],
+          [
+            "集合場所",
+            "iiTo TENJIN に入って、奥へ進んだ先の共用席エリアです（下の写真をご覧ください）。"
+          ],
+          [
+            "最寄り",
+            "地下鉄「天神」駅 直結／西鉄「福岡（天神）」駅 徒歩3分／西鉄天神高速バスターミナル 徒歩3分"
+          ],
+          [
+            "博多駅から",
+            "地下鉄空港線で「天神」駅まで6分"
+          ],
+          [
+            "福岡空港から",
+            "地下鉄空港線で「天神」駅まで11分"
+          ],
+          [
+            "B1への行き方",
+            "1階から下りのエスカレーター、または地下鉄天神駅からそのまま地下でつながっています。"
+          ]
+        ],
+        "venuePhotos": [
+          {
+            "src": "/assets/venue/onebldg-b1-map.png",
+            "alt": "ワンビルB1のフロアマップ",
+            "caption": "B1フロアマップ。赤丸のあたりが集合場所です。"
+          },
+          {
+            "src": "/assets/venue/onebldg-b1-entrance.jpg",
+            "alt": "iiTo TENJIN の入口付近",
+            "caption": "地下1階に下りて、この案内板のあたりが入口です。"
+          },
+          {
+            "src": "/assets/venue/onebldg-b1-seats.jpg",
+            "alt": "入った奥の席エリア",
+            "caption": "入って奥に進んだ、この席のあたりにいます。"
+          }
+        ],
+        "venueUrl": "https://onefukuoka-building.jp/",
+        "venueLinkLabel": "会場の公式サイト ↗"
+      },
+      {
+        "date": "20(火)",
+        "type": "オンライン",
+        "title": "ONEチーム限定・エンパワータイム",
+        "location": "Zoom",
+        "id": "2027-04-20-one-team-empower",
+        "startDate": "2027-04-20",
+        "endDate": "2027-04-20",
+        "endAt": "2027-04-20T22:00:00+09:00",
+        "audience": "ONEチーム限定",
+        "time": "21:00〜22:00",
+        "venue": "オンライン（Zoom）",
+        "note": "毎月第3火曜日／ONEチーム限定",
+        "descriptionTitle": "イベント案内",
+        "description": [
+          "ONEチームのメンバー限定で、毎月第3火曜日に開催します。相談・質問・活動報告を持ち寄り、次の一歩につなげる時間です。"
+        ],
+        "attendance": false,
+        "zoom": "https://us06web.zoom.us/j/83003669381?pwd=dCNwwLUXT6A1me1V7L79Vodj11IYF2.1"
+      },
+      {
+        "date": "27(火)",
+        "type": "オンライン",
+        "title": "エンパワータイム(21時〜22時)",
+        "location": "",
+        "id": "2027-04-27-online-empower",
+        "startDate": "2027-04-27",
+        "endDate": "2027-04-27",
+        "endAt": "2027-04-27T22:00:00+09:00",
+        "audience": "太田塾メンバー",
+        "time": "21:00〜22:00",
+        "venue": "オンライン（Zoom）",
+        "description": [
+          "相談・質問・活動報告を持ち寄り、仲間と次の一歩につなげる時間です。"
+        ],
+        "zoom": "https://us06web.zoom.us/j/83003669381?pwd=dCNwwLUXT6A1me1V7L79Vodj11IYF2.1",
+        "attendance": false,
+        "note": "毎月第4火曜日"
       }
     ]
   },
@@ -1403,6 +1797,111 @@
         "notice": "前日までに参加者が０名の場合は開催しません。参加希望の方は、必ず前日までに「○ 参加」を選んで出欠をご回答ください。",
         "note": "毎月第１火曜日9:00〜10:00／前日までに参加者０名の場合は開催しません",
         "standardDetails": true
+      },
+      {
+        "id": "2027-05-13-real-empower",
+        "date": "13(木)",
+        "type": "リアル",
+        "title": "エンパワータイム＠天神",
+        "startDate": "2027-05-13",
+        "endDate": "2027-05-13",
+        "endAt": "2027-05-13T18:00:00+09:00",
+        "audience": "太田塾メンバー",
+        "time": "16:00〜18:00",
+        "location": "天神ワンビルB1 iiTo TENJIN",
+        "venue": "ONE FUKUOKA BLDG.（ワンビル）B1「iiTo TENJIN」\n福岡市中央区天神1-11-1\n※一番奥の共用席エリアにいます（下の写真をご覧ください）",
+        "note": "毎月第2木曜日／天神開催",
+        "descriptionTitle": "イベント案内",
+        "description": [
+          "相談・質問・活動報告を持ち寄り、仲間と次の一歩につなげる時間です。",
+          "天神ワンビルB1「iiTo TENJIN」奥の共用席エリアで開催します。"
+        ],
+        "attendance": false,
+        "mapUrl": "https://www.google.com/maps/search/?api=1&query=33.590576,130.400360",
+        "access": [
+          [
+            "会場",
+            "ONE FUKUOKA BLDG.（ワンビル）B1「iiTo TENJIN」／福岡市中央区天神1-11-1"
+          ],
+          [
+            "集合場所",
+            "iiTo TENJIN に入って、奥へ進んだ先の共用席エリアです（下の写真をご覧ください）。"
+          ],
+          [
+            "最寄り",
+            "地下鉄「天神」駅 直結／西鉄「福岡（天神）」駅 徒歩3分／西鉄天神高速バスターミナル 徒歩3分"
+          ],
+          [
+            "博多駅から",
+            "地下鉄空港線で「天神」駅まで6分"
+          ],
+          [
+            "福岡空港から",
+            "地下鉄空港線で「天神」駅まで11分"
+          ],
+          [
+            "B1への行き方",
+            "1階から下りのエスカレーター、または地下鉄天神駅からそのまま地下でつながっています。"
+          ]
+        ],
+        "venuePhotos": [
+          {
+            "src": "/assets/venue/onebldg-b1-map.png",
+            "alt": "ワンビルB1のフロアマップ",
+            "caption": "B1フロアマップ。赤丸のあたりが集合場所です。"
+          },
+          {
+            "src": "/assets/venue/onebldg-b1-entrance.jpg",
+            "alt": "iiTo TENJIN の入口付近",
+            "caption": "地下1階に下りて、この案内板のあたりが入口です。"
+          },
+          {
+            "src": "/assets/venue/onebldg-b1-seats.jpg",
+            "alt": "入った奥の席エリア",
+            "caption": "入って奥に進んだ、この席のあたりにいます。"
+          }
+        ],
+        "venueUrl": "https://onefukuoka-building.jp/",
+        "venueLinkLabel": "会場の公式サイト ↗"
+      },
+      {
+        "date": "18(火)",
+        "type": "オンライン",
+        "title": "ONEチーム限定・エンパワータイム",
+        "location": "Zoom",
+        "id": "2027-05-18-one-team-empower",
+        "startDate": "2027-05-18",
+        "endDate": "2027-05-18",
+        "endAt": "2027-05-18T22:00:00+09:00",
+        "audience": "ONEチーム限定",
+        "time": "21:00〜22:00",
+        "venue": "オンライン（Zoom）",
+        "note": "毎月第3火曜日／ONEチーム限定",
+        "descriptionTitle": "イベント案内",
+        "description": [
+          "ONEチームのメンバー限定で、毎月第3火曜日に開催します。相談・質問・活動報告を持ち寄り、次の一歩につなげる時間です。"
+        ],
+        "attendance": false,
+        "zoom": "https://us06web.zoom.us/j/83003669381?pwd=dCNwwLUXT6A1me1V7L79Vodj11IYF2.1"
+      },
+      {
+        "date": "25(火)",
+        "type": "オンライン",
+        "title": "エンパワータイム(21時〜22時)",
+        "location": "",
+        "id": "2027-05-25-online-empower",
+        "startDate": "2027-05-25",
+        "endDate": "2027-05-25",
+        "endAt": "2027-05-25T22:00:00+09:00",
+        "audience": "太田塾メンバー",
+        "time": "21:00〜22:00",
+        "venue": "オンライン（Zoom）",
+        "description": [
+          "相談・質問・活動報告を持ち寄り、仲間と次の一歩につなげる時間です。"
+        ],
+        "zoom": "https://us06web.zoom.us/j/83003669381?pwd=dCNwwLUXT6A1me1V7L79Vodj11IYF2.1",
+        "attendance": false,
+        "note": "毎月第4火曜日"
       }
     ]
   },
@@ -1449,6 +1948,85 @@
         "notice": "前日までに参加者が０名の場合は開催しません。参加希望の方は、必ず前日までに「○ 参加」を選んで出欠をご回答ください。",
         "note": "毎月第１火曜日9:00〜10:00／前日までに参加者０名の場合は開催しません",
         "standardDetails": true
+      },
+      {
+        "id": "2027-06-10-real-empower",
+        "date": "10(木)",
+        "type": "リアル",
+        "title": "エンパワータイム＠東京",
+        "startDate": "2027-06-10",
+        "endDate": "2027-06-10",
+        "endAt": "2027-06-10T18:00:00+09:00",
+        "audience": "太田塾メンバー",
+        "time": "16:00〜18:00",
+        "location": "東京（会場確認中）",
+        "venue": "東京（会場は決まり次第ご案内します）",
+        "venuePending": true,
+        "note": "毎月第2木曜日／東京開催",
+        "descriptionTitle": "イベント案内",
+        "description": [
+          "相談・質問・活動報告を持ち寄り、仲間と次の一歩につなげる時間です。",
+          "開催地・会場は決まり次第ご案内します。"
+        ],
+        "attendance": true,
+        "sessions": [
+          {
+            "id": "main",
+            "label": "エンパワータイムへの参加",
+            "time": "16:00〜18:00"
+          }
+        ],
+        "standardDetails": true,
+        "agenda": [
+          [
+            "16:00",
+            "エンパワータイム開始"
+          ],
+          [
+            "18:00",
+            "終了"
+          ]
+        ],
+        "notice": "参加希望の方は出欠をご回答ください。会場は決まり次第ご案内します。"
+      },
+      {
+        "date": "15(火)",
+        "type": "オンライン",
+        "title": "ONEチーム限定・エンパワータイム",
+        "location": "Zoom",
+        "id": "2027-06-15-one-team-empower",
+        "startDate": "2027-06-15",
+        "endDate": "2027-06-15",
+        "endAt": "2027-06-15T22:00:00+09:00",
+        "audience": "ONEチーム限定",
+        "time": "21:00〜22:00",
+        "venue": "オンライン（Zoom）",
+        "note": "毎月第3火曜日／ONEチーム限定",
+        "descriptionTitle": "イベント案内",
+        "description": [
+          "ONEチームのメンバー限定で、毎月第3火曜日に開催します。相談・質問・活動報告を持ち寄り、次の一歩につなげる時間です。"
+        ],
+        "attendance": false,
+        "zoom": "https://us06web.zoom.us/j/83003669381?pwd=dCNwwLUXT6A1me1V7L79Vodj11IYF2.1"
+      },
+      {
+        "date": "22(火)",
+        "type": "オンライン",
+        "title": "エンパワータイム(21時〜22時)",
+        "location": "",
+        "id": "2027-06-22-online-empower",
+        "startDate": "2027-06-22",
+        "endDate": "2027-06-22",
+        "endAt": "2027-06-22T22:00:00+09:00",
+        "audience": "太田塾メンバー",
+        "time": "21:00〜22:00",
+        "venue": "オンライン（Zoom）",
+        "description": [
+          "相談・質問・活動報告を持ち寄り、仲間と次の一歩につなげる時間です。"
+        ],
+        "zoom": "https://us06web.zoom.us/j/83003669381?pwd=dCNwwLUXT6A1me1V7L79Vodj11IYF2.1",
+        "attendance": false,
+        "note": "毎月第4火曜日"
       }
     ]
   },
@@ -1495,6 +2073,111 @@
         "notice": "前日までに参加者が０名の場合は開催しません。参加希望の方は、必ず前日までに「○ 参加」を選んで出欠をご回答ください。",
         "note": "毎月第１火曜日9:00〜10:00／前日までに参加者０名の場合は開催しません",
         "standardDetails": true
+      },
+      {
+        "id": "2027-07-08-real-empower",
+        "date": "8(木)",
+        "type": "リアル",
+        "title": "エンパワータイム＠天神",
+        "startDate": "2027-07-08",
+        "endDate": "2027-07-08",
+        "endAt": "2027-07-08T18:00:00+09:00",
+        "audience": "太田塾メンバー",
+        "time": "16:00〜18:00",
+        "location": "天神ワンビルB1 iiTo TENJIN",
+        "venue": "ONE FUKUOKA BLDG.（ワンビル）B1「iiTo TENJIN」\n福岡市中央区天神1-11-1\n※一番奥の共用席エリアにいます（下の写真をご覧ください）",
+        "note": "毎月第2木曜日／天神開催",
+        "descriptionTitle": "イベント案内",
+        "description": [
+          "相談・質問・活動報告を持ち寄り、仲間と次の一歩につなげる時間です。",
+          "天神ワンビルB1「iiTo TENJIN」奥の共用席エリアで開催します。"
+        ],
+        "attendance": false,
+        "mapUrl": "https://www.google.com/maps/search/?api=1&query=33.590576,130.400360",
+        "access": [
+          [
+            "会場",
+            "ONE FUKUOKA BLDG.（ワンビル）B1「iiTo TENJIN」／福岡市中央区天神1-11-1"
+          ],
+          [
+            "集合場所",
+            "iiTo TENJIN に入って、奥へ進んだ先の共用席エリアです（下の写真をご覧ください）。"
+          ],
+          [
+            "最寄り",
+            "地下鉄「天神」駅 直結／西鉄「福岡（天神）」駅 徒歩3分／西鉄天神高速バスターミナル 徒歩3分"
+          ],
+          [
+            "博多駅から",
+            "地下鉄空港線で「天神」駅まで6分"
+          ],
+          [
+            "福岡空港から",
+            "地下鉄空港線で「天神」駅まで11分"
+          ],
+          [
+            "B1への行き方",
+            "1階から下りのエスカレーター、または地下鉄天神駅からそのまま地下でつながっています。"
+          ]
+        ],
+        "venuePhotos": [
+          {
+            "src": "/assets/venue/onebldg-b1-map.png",
+            "alt": "ワンビルB1のフロアマップ",
+            "caption": "B1フロアマップ。赤丸のあたりが集合場所です。"
+          },
+          {
+            "src": "/assets/venue/onebldg-b1-entrance.jpg",
+            "alt": "iiTo TENJIN の入口付近",
+            "caption": "地下1階に下りて、この案内板のあたりが入口です。"
+          },
+          {
+            "src": "/assets/venue/onebldg-b1-seats.jpg",
+            "alt": "入った奥の席エリア",
+            "caption": "入って奥に進んだ、この席のあたりにいます。"
+          }
+        ],
+        "venueUrl": "https://onefukuoka-building.jp/",
+        "venueLinkLabel": "会場の公式サイト ↗"
+      },
+      {
+        "date": "20(火)",
+        "type": "オンライン",
+        "title": "ONEチーム限定・エンパワータイム",
+        "location": "Zoom",
+        "id": "2027-07-20-one-team-empower",
+        "startDate": "2027-07-20",
+        "endDate": "2027-07-20",
+        "endAt": "2027-07-20T22:00:00+09:00",
+        "audience": "ONEチーム限定",
+        "time": "21:00〜22:00",
+        "venue": "オンライン（Zoom）",
+        "note": "毎月第3火曜日／ONEチーム限定",
+        "descriptionTitle": "イベント案内",
+        "description": [
+          "ONEチームのメンバー限定で、毎月第3火曜日に開催します。相談・質問・活動報告を持ち寄り、次の一歩につなげる時間です。"
+        ],
+        "attendance": false,
+        "zoom": "https://us06web.zoom.us/j/83003669381?pwd=dCNwwLUXT6A1me1V7L79Vodj11IYF2.1"
+      },
+      {
+        "date": "27(火)",
+        "type": "オンライン",
+        "title": "エンパワータイム(21時〜22時)",
+        "location": "",
+        "id": "2027-07-27-online-empower",
+        "startDate": "2027-07-27",
+        "endDate": "2027-07-27",
+        "endAt": "2027-07-27T22:00:00+09:00",
+        "audience": "太田塾メンバー",
+        "time": "21:00〜22:00",
+        "venue": "オンライン（Zoom）",
+        "description": [
+          "相談・質問・活動報告を持ち寄り、仲間と次の一歩につなげる時間です。"
+        ],
+        "zoom": "https://us06web.zoom.us/j/83003669381?pwd=dCNwwLUXT6A1me1V7L79Vodj11IYF2.1",
+        "attendance": false,
+        "note": "毎月第4火曜日"
       }
     ]
   },
@@ -1541,6 +2224,111 @@
         "notice": "前日までに参加者が０名の場合は開催しません。参加希望の方は、必ず前日までに「○ 参加」を選んで出欠をご回答ください。",
         "note": "毎月第１火曜日9:00〜10:00／前日までに参加者０名の場合は開催しません",
         "standardDetails": true
+      },
+      {
+        "id": "2027-08-12-real-empower",
+        "date": "12(木)",
+        "type": "リアル",
+        "title": "エンパワータイム＠天神",
+        "startDate": "2027-08-12",
+        "endDate": "2027-08-12",
+        "endAt": "2027-08-12T18:00:00+09:00",
+        "audience": "太田塾メンバー",
+        "time": "16:00〜18:00",
+        "location": "天神ワンビルB1 iiTo TENJIN",
+        "venue": "ONE FUKUOKA BLDG.（ワンビル）B1「iiTo TENJIN」\n福岡市中央区天神1-11-1\n※一番奥の共用席エリアにいます（下の写真をご覧ください）",
+        "note": "毎月第2木曜日／天神開催",
+        "descriptionTitle": "イベント案内",
+        "description": [
+          "相談・質問・活動報告を持ち寄り、仲間と次の一歩につなげる時間です。",
+          "天神ワンビルB1「iiTo TENJIN」奥の共用席エリアで開催します。"
+        ],
+        "attendance": false,
+        "mapUrl": "https://www.google.com/maps/search/?api=1&query=33.590576,130.400360",
+        "access": [
+          [
+            "会場",
+            "ONE FUKUOKA BLDG.（ワンビル）B1「iiTo TENJIN」／福岡市中央区天神1-11-1"
+          ],
+          [
+            "集合場所",
+            "iiTo TENJIN に入って、奥へ進んだ先の共用席エリアです（下の写真をご覧ください）。"
+          ],
+          [
+            "最寄り",
+            "地下鉄「天神」駅 直結／西鉄「福岡（天神）」駅 徒歩3分／西鉄天神高速バスターミナル 徒歩3分"
+          ],
+          [
+            "博多駅から",
+            "地下鉄空港線で「天神」駅まで6分"
+          ],
+          [
+            "福岡空港から",
+            "地下鉄空港線で「天神」駅まで11分"
+          ],
+          [
+            "B1への行き方",
+            "1階から下りのエスカレーター、または地下鉄天神駅からそのまま地下でつながっています。"
+          ]
+        ],
+        "venuePhotos": [
+          {
+            "src": "/assets/venue/onebldg-b1-map.png",
+            "alt": "ワンビルB1のフロアマップ",
+            "caption": "B1フロアマップ。赤丸のあたりが集合場所です。"
+          },
+          {
+            "src": "/assets/venue/onebldg-b1-entrance.jpg",
+            "alt": "iiTo TENJIN の入口付近",
+            "caption": "地下1階に下りて、この案内板のあたりが入口です。"
+          },
+          {
+            "src": "/assets/venue/onebldg-b1-seats.jpg",
+            "alt": "入った奥の席エリア",
+            "caption": "入って奥に進んだ、この席のあたりにいます。"
+          }
+        ],
+        "venueUrl": "https://onefukuoka-building.jp/",
+        "venueLinkLabel": "会場の公式サイト ↗"
+      },
+      {
+        "date": "17(火)",
+        "type": "オンライン",
+        "title": "ONEチーム限定・エンパワータイム",
+        "location": "Zoom",
+        "id": "2027-08-17-one-team-empower",
+        "startDate": "2027-08-17",
+        "endDate": "2027-08-17",
+        "endAt": "2027-08-17T22:00:00+09:00",
+        "audience": "ONEチーム限定",
+        "time": "21:00〜22:00",
+        "venue": "オンライン（Zoom）",
+        "note": "毎月第3火曜日／ONEチーム限定",
+        "descriptionTitle": "イベント案内",
+        "description": [
+          "ONEチームのメンバー限定で、毎月第3火曜日に開催します。相談・質問・活動報告を持ち寄り、次の一歩につなげる時間です。"
+        ],
+        "attendance": false,
+        "zoom": "https://us06web.zoom.us/j/83003669381?pwd=dCNwwLUXT6A1me1V7L79Vodj11IYF2.1"
+      },
+      {
+        "date": "24(火)",
+        "type": "オンライン",
+        "title": "エンパワータイム(21時〜22時)",
+        "location": "",
+        "id": "2027-08-24-online-empower",
+        "startDate": "2027-08-24",
+        "endDate": "2027-08-24",
+        "endAt": "2027-08-24T22:00:00+09:00",
+        "audience": "太田塾メンバー",
+        "time": "21:00〜22:00",
+        "venue": "オンライン（Zoom）",
+        "description": [
+          "相談・質問・活動報告を持ち寄り、仲間と次の一歩につなげる時間です。"
+        ],
+        "zoom": "https://us06web.zoom.us/j/83003669381?pwd=dCNwwLUXT6A1me1V7L79Vodj11IYF2.1",
+        "attendance": false,
+        "note": "毎月第4火曜日"
       }
     ]
   },
@@ -1587,6 +2375,85 @@
         "notice": "前日までに参加者が０名の場合は開催しません。参加希望の方は、必ず前日までに「○ 参加」を選んで出欠をご回答ください。",
         "note": "毎月第１火曜日9:00〜10:00／前日までに参加者０名の場合は開催しません",
         "standardDetails": true
+      },
+      {
+        "id": "2027-09-09-real-empower",
+        "date": "9(木)",
+        "type": "リアル",
+        "title": "エンパワータイム＠東京",
+        "startDate": "2027-09-09",
+        "endDate": "2027-09-09",
+        "endAt": "2027-09-09T18:00:00+09:00",
+        "audience": "太田塾メンバー",
+        "time": "16:00〜18:00",
+        "location": "東京（会場確認中）",
+        "venue": "東京（会場は決まり次第ご案内します）",
+        "venuePending": true,
+        "note": "毎月第2木曜日／東京開催",
+        "descriptionTitle": "イベント案内",
+        "description": [
+          "相談・質問・活動報告を持ち寄り、仲間と次の一歩につなげる時間です。",
+          "開催地・会場は決まり次第ご案内します。"
+        ],
+        "attendance": true,
+        "sessions": [
+          {
+            "id": "main",
+            "label": "エンパワータイムへの参加",
+            "time": "16:00〜18:00"
+          }
+        ],
+        "standardDetails": true,
+        "agenda": [
+          [
+            "16:00",
+            "エンパワータイム開始"
+          ],
+          [
+            "18:00",
+            "終了"
+          ]
+        ],
+        "notice": "参加希望の方は出欠をご回答ください。会場は決まり次第ご案内します。"
+      },
+      {
+        "date": "21(火)",
+        "type": "オンライン",
+        "title": "ONEチーム限定・エンパワータイム",
+        "location": "Zoom",
+        "id": "2027-09-21-one-team-empower",
+        "startDate": "2027-09-21",
+        "endDate": "2027-09-21",
+        "endAt": "2027-09-21T22:00:00+09:00",
+        "audience": "ONEチーム限定",
+        "time": "21:00〜22:00",
+        "venue": "オンライン（Zoom）",
+        "note": "毎月第3火曜日／ONEチーム限定",
+        "descriptionTitle": "イベント案内",
+        "description": [
+          "ONEチームのメンバー限定で、毎月第3火曜日に開催します。相談・質問・活動報告を持ち寄り、次の一歩につなげる時間です。"
+        ],
+        "attendance": false,
+        "zoom": "https://us06web.zoom.us/j/83003669381?pwd=dCNwwLUXT6A1me1V7L79Vodj11IYF2.1"
+      },
+      {
+        "date": "28(火)",
+        "type": "オンライン",
+        "title": "エンパワータイム(21時〜22時)",
+        "location": "",
+        "id": "2027-09-28-online-empower",
+        "startDate": "2027-09-28",
+        "endDate": "2027-09-28",
+        "endAt": "2027-09-28T22:00:00+09:00",
+        "audience": "太田塾メンバー",
+        "time": "21:00〜22:00",
+        "venue": "オンライン（Zoom）",
+        "description": [
+          "相談・質問・活動報告を持ち寄り、仲間と次の一歩につなげる時間です。"
+        ],
+        "zoom": "https://us06web.zoom.us/j/83003669381?pwd=dCNwwLUXT6A1me1V7L79Vodj11IYF2.1",
+        "attendance": false,
+        "note": "毎月第4火曜日"
       }
     ]
   },
@@ -1633,6 +2500,111 @@
         "notice": "前日までに参加者が０名の場合は開催しません。参加希望の方は、必ず前日までに「○ 参加」を選んで出欠をご回答ください。",
         "note": "毎月第１火曜日9:00〜10:00／前日までに参加者０名の場合は開催しません",
         "standardDetails": true
+      },
+      {
+        "id": "2027-10-14-real-empower",
+        "date": "14(木)",
+        "type": "リアル",
+        "title": "エンパワータイム＠天神",
+        "startDate": "2027-10-14",
+        "endDate": "2027-10-14",
+        "endAt": "2027-10-14T18:00:00+09:00",
+        "audience": "太田塾メンバー",
+        "time": "16:00〜18:00",
+        "location": "天神ワンビルB1 iiTo TENJIN",
+        "venue": "ONE FUKUOKA BLDG.（ワンビル）B1「iiTo TENJIN」\n福岡市中央区天神1-11-1\n※一番奥の共用席エリアにいます（下の写真をご覧ください）",
+        "note": "毎月第2木曜日／天神開催",
+        "descriptionTitle": "イベント案内",
+        "description": [
+          "相談・質問・活動報告を持ち寄り、仲間と次の一歩につなげる時間です。",
+          "天神ワンビルB1「iiTo TENJIN」奥の共用席エリアで開催します。"
+        ],
+        "attendance": false,
+        "mapUrl": "https://www.google.com/maps/search/?api=1&query=33.590576,130.400360",
+        "access": [
+          [
+            "会場",
+            "ONE FUKUOKA BLDG.（ワンビル）B1「iiTo TENJIN」／福岡市中央区天神1-11-1"
+          ],
+          [
+            "集合場所",
+            "iiTo TENJIN に入って、奥へ進んだ先の共用席エリアです（下の写真をご覧ください）。"
+          ],
+          [
+            "最寄り",
+            "地下鉄「天神」駅 直結／西鉄「福岡（天神）」駅 徒歩3分／西鉄天神高速バスターミナル 徒歩3分"
+          ],
+          [
+            "博多駅から",
+            "地下鉄空港線で「天神」駅まで6分"
+          ],
+          [
+            "福岡空港から",
+            "地下鉄空港線で「天神」駅まで11分"
+          ],
+          [
+            "B1への行き方",
+            "1階から下りのエスカレーター、または地下鉄天神駅からそのまま地下でつながっています。"
+          ]
+        ],
+        "venuePhotos": [
+          {
+            "src": "/assets/venue/onebldg-b1-map.png",
+            "alt": "ワンビルB1のフロアマップ",
+            "caption": "B1フロアマップ。赤丸のあたりが集合場所です。"
+          },
+          {
+            "src": "/assets/venue/onebldg-b1-entrance.jpg",
+            "alt": "iiTo TENJIN の入口付近",
+            "caption": "地下1階に下りて、この案内板のあたりが入口です。"
+          },
+          {
+            "src": "/assets/venue/onebldg-b1-seats.jpg",
+            "alt": "入った奥の席エリア",
+            "caption": "入って奥に進んだ、この席のあたりにいます。"
+          }
+        ],
+        "venueUrl": "https://onefukuoka-building.jp/",
+        "venueLinkLabel": "会場の公式サイト ↗"
+      },
+      {
+        "date": "19(火)",
+        "type": "オンライン",
+        "title": "ONEチーム限定・エンパワータイム",
+        "location": "Zoom",
+        "id": "2027-10-19-one-team-empower",
+        "startDate": "2027-10-19",
+        "endDate": "2027-10-19",
+        "endAt": "2027-10-19T22:00:00+09:00",
+        "audience": "ONEチーム限定",
+        "time": "21:00〜22:00",
+        "venue": "オンライン（Zoom）",
+        "note": "毎月第3火曜日／ONEチーム限定",
+        "descriptionTitle": "イベント案内",
+        "description": [
+          "ONEチームのメンバー限定で、毎月第3火曜日に開催します。相談・質問・活動報告を持ち寄り、次の一歩につなげる時間です。"
+        ],
+        "attendance": false,
+        "zoom": "https://us06web.zoom.us/j/83003669381?pwd=dCNwwLUXT6A1me1V7L79Vodj11IYF2.1"
+      },
+      {
+        "date": "26(火)",
+        "type": "オンライン",
+        "title": "エンパワータイム(21時〜22時)",
+        "location": "",
+        "id": "2027-10-26-online-empower",
+        "startDate": "2027-10-26",
+        "endDate": "2027-10-26",
+        "endAt": "2027-10-26T22:00:00+09:00",
+        "audience": "太田塾メンバー",
+        "time": "21:00〜22:00",
+        "venue": "オンライン（Zoom）",
+        "description": [
+          "相談・質問・活動報告を持ち寄り、仲間と次の一歩につなげる時間です。"
+        ],
+        "zoom": "https://us06web.zoom.us/j/83003669381?pwd=dCNwwLUXT6A1me1V7L79Vodj11IYF2.1",
+        "attendance": false,
+        "note": "毎月第4火曜日"
       }
     ]
   },
@@ -1679,6 +2651,111 @@
         "notice": "前日までに参加者が０名の場合は開催しません。参加希望の方は、必ず前日までに「○ 参加」を選んで出欠をご回答ください。",
         "note": "毎月第１火曜日9:00〜10:00／前日までに参加者０名の場合は開催しません",
         "standardDetails": true
+      },
+      {
+        "id": "2027-11-11-real-empower",
+        "date": "11(木)",
+        "type": "リアル",
+        "title": "エンパワータイム＠天神",
+        "startDate": "2027-11-11",
+        "endDate": "2027-11-11",
+        "endAt": "2027-11-11T18:00:00+09:00",
+        "audience": "太田塾メンバー",
+        "time": "16:00〜18:00",
+        "location": "天神ワンビルB1 iiTo TENJIN",
+        "venue": "ONE FUKUOKA BLDG.（ワンビル）B1「iiTo TENJIN」\n福岡市中央区天神1-11-1\n※一番奥の共用席エリアにいます（下の写真をご覧ください）",
+        "note": "毎月第2木曜日／天神開催",
+        "descriptionTitle": "イベント案内",
+        "description": [
+          "相談・質問・活動報告を持ち寄り、仲間と次の一歩につなげる時間です。",
+          "天神ワンビルB1「iiTo TENJIN」奥の共用席エリアで開催します。"
+        ],
+        "attendance": false,
+        "mapUrl": "https://www.google.com/maps/search/?api=1&query=33.590576,130.400360",
+        "access": [
+          [
+            "会場",
+            "ONE FUKUOKA BLDG.（ワンビル）B1「iiTo TENJIN」／福岡市中央区天神1-11-1"
+          ],
+          [
+            "集合場所",
+            "iiTo TENJIN に入って、奥へ進んだ先の共用席エリアです（下の写真をご覧ください）。"
+          ],
+          [
+            "最寄り",
+            "地下鉄「天神」駅 直結／西鉄「福岡（天神）」駅 徒歩3分／西鉄天神高速バスターミナル 徒歩3分"
+          ],
+          [
+            "博多駅から",
+            "地下鉄空港線で「天神」駅まで6分"
+          ],
+          [
+            "福岡空港から",
+            "地下鉄空港線で「天神」駅まで11分"
+          ],
+          [
+            "B1への行き方",
+            "1階から下りのエスカレーター、または地下鉄天神駅からそのまま地下でつながっています。"
+          ]
+        ],
+        "venuePhotos": [
+          {
+            "src": "/assets/venue/onebldg-b1-map.png",
+            "alt": "ワンビルB1のフロアマップ",
+            "caption": "B1フロアマップ。赤丸のあたりが集合場所です。"
+          },
+          {
+            "src": "/assets/venue/onebldg-b1-entrance.jpg",
+            "alt": "iiTo TENJIN の入口付近",
+            "caption": "地下1階に下りて、この案内板のあたりが入口です。"
+          },
+          {
+            "src": "/assets/venue/onebldg-b1-seats.jpg",
+            "alt": "入った奥の席エリア",
+            "caption": "入って奥に進んだ、この席のあたりにいます。"
+          }
+        ],
+        "venueUrl": "https://onefukuoka-building.jp/",
+        "venueLinkLabel": "会場の公式サイト ↗"
+      },
+      {
+        "date": "16(火)",
+        "type": "オンライン",
+        "title": "ONEチーム限定・エンパワータイム",
+        "location": "Zoom",
+        "id": "2027-11-16-one-team-empower",
+        "startDate": "2027-11-16",
+        "endDate": "2027-11-16",
+        "endAt": "2027-11-16T22:00:00+09:00",
+        "audience": "ONEチーム限定",
+        "time": "21:00〜22:00",
+        "venue": "オンライン（Zoom）",
+        "note": "毎月第3火曜日／ONEチーム限定",
+        "descriptionTitle": "イベント案内",
+        "description": [
+          "ONEチームのメンバー限定で、毎月第3火曜日に開催します。相談・質問・活動報告を持ち寄り、次の一歩につなげる時間です。"
+        ],
+        "attendance": false,
+        "zoom": "https://us06web.zoom.us/j/83003669381?pwd=dCNwwLUXT6A1me1V7L79Vodj11IYF2.1"
+      },
+      {
+        "date": "23(火)",
+        "type": "オンライン",
+        "title": "エンパワータイム(21時〜22時)",
+        "location": "",
+        "id": "2027-11-23-online-empower",
+        "startDate": "2027-11-23",
+        "endDate": "2027-11-23",
+        "endAt": "2027-11-23T22:00:00+09:00",
+        "audience": "太田塾メンバー",
+        "time": "21:00〜22:00",
+        "venue": "オンライン（Zoom）",
+        "description": [
+          "相談・質問・活動報告を持ち寄り、仲間と次の一歩につなげる時間です。"
+        ],
+        "zoom": "https://us06web.zoom.us/j/83003669381?pwd=dCNwwLUXT6A1me1V7L79Vodj11IYF2.1",
+        "attendance": false,
+        "note": "毎月第4火曜日"
       }
     ]
   },
@@ -1725,6 +2802,111 @@
         "notice": "前日までに参加者が０名の場合は開催しません。参加希望の方は、必ず前日までに「○ 参加」を選んで出欠をご回答ください。",
         "note": "毎月第１火曜日9:00〜10:00／前日までに参加者０名の場合は開催しません",
         "standardDetails": true
+      },
+      {
+        "id": "2027-12-09-real-empower",
+        "date": "9(木)",
+        "type": "リアル",
+        "title": "エンパワータイム＠天神",
+        "startDate": "2027-12-09",
+        "endDate": "2027-12-09",
+        "endAt": "2027-12-09T18:00:00+09:00",
+        "audience": "太田塾メンバー",
+        "time": "16:00〜18:00",
+        "location": "天神ワンビルB1 iiTo TENJIN",
+        "venue": "ONE FUKUOKA BLDG.（ワンビル）B1「iiTo TENJIN」\n福岡市中央区天神1-11-1\n※一番奥の共用席エリアにいます（下の写真をご覧ください）",
+        "note": "毎月第2木曜日／天神開催",
+        "descriptionTitle": "イベント案内",
+        "description": [
+          "相談・質問・活動報告を持ち寄り、仲間と次の一歩につなげる時間です。",
+          "天神ワンビルB1「iiTo TENJIN」奥の共用席エリアで開催します。"
+        ],
+        "attendance": false,
+        "mapUrl": "https://www.google.com/maps/search/?api=1&query=33.590576,130.400360",
+        "access": [
+          [
+            "会場",
+            "ONE FUKUOKA BLDG.（ワンビル）B1「iiTo TENJIN」／福岡市中央区天神1-11-1"
+          ],
+          [
+            "集合場所",
+            "iiTo TENJIN に入って、奥へ進んだ先の共用席エリアです（下の写真をご覧ください）。"
+          ],
+          [
+            "最寄り",
+            "地下鉄「天神」駅 直結／西鉄「福岡（天神）」駅 徒歩3分／西鉄天神高速バスターミナル 徒歩3分"
+          ],
+          [
+            "博多駅から",
+            "地下鉄空港線で「天神」駅まで6分"
+          ],
+          [
+            "福岡空港から",
+            "地下鉄空港線で「天神」駅まで11分"
+          ],
+          [
+            "B1への行き方",
+            "1階から下りのエスカレーター、または地下鉄天神駅からそのまま地下でつながっています。"
+          ]
+        ],
+        "venuePhotos": [
+          {
+            "src": "/assets/venue/onebldg-b1-map.png",
+            "alt": "ワンビルB1のフロアマップ",
+            "caption": "B1フロアマップ。赤丸のあたりが集合場所です。"
+          },
+          {
+            "src": "/assets/venue/onebldg-b1-entrance.jpg",
+            "alt": "iiTo TENJIN の入口付近",
+            "caption": "地下1階に下りて、この案内板のあたりが入口です。"
+          },
+          {
+            "src": "/assets/venue/onebldg-b1-seats.jpg",
+            "alt": "入った奥の席エリア",
+            "caption": "入って奥に進んだ、この席のあたりにいます。"
+          }
+        ],
+        "venueUrl": "https://onefukuoka-building.jp/",
+        "venueLinkLabel": "会場の公式サイト ↗"
+      },
+      {
+        "date": "21(火)",
+        "type": "オンライン",
+        "title": "ONEチーム限定・エンパワータイム",
+        "location": "Zoom",
+        "id": "2027-12-21-one-team-empower",
+        "startDate": "2027-12-21",
+        "endDate": "2027-12-21",
+        "endAt": "2027-12-21T22:00:00+09:00",
+        "audience": "ONEチーム限定",
+        "time": "21:00〜22:00",
+        "venue": "オンライン（Zoom）",
+        "note": "毎月第3火曜日／ONEチーム限定",
+        "descriptionTitle": "イベント案内",
+        "description": [
+          "ONEチームのメンバー限定で、毎月第3火曜日に開催します。相談・質問・活動報告を持ち寄り、次の一歩につなげる時間です。"
+        ],
+        "attendance": false,
+        "zoom": "https://us06web.zoom.us/j/83003669381?pwd=dCNwwLUXT6A1me1V7L79Vodj11IYF2.1"
+      },
+      {
+        "date": "28(火)",
+        "type": "オンライン",
+        "title": "エンパワータイム(21時〜22時)",
+        "location": "",
+        "id": "2027-12-28-online-empower",
+        "startDate": "2027-12-28",
+        "endDate": "2027-12-28",
+        "endAt": "2027-12-28T22:00:00+09:00",
+        "audience": "太田塾メンバー",
+        "time": "21:00〜22:00",
+        "venue": "オンライン（Zoom）",
+        "description": [
+          "相談・質問・活動報告を持ち寄り、仲間と次の一歩につなげる時間です。"
+        ],
+        "zoom": "https://us06web.zoom.us/j/83003669381?pwd=dCNwwLUXT6A1me1V7L79Vodj11IYF2.1",
+        "attendance": false,
+        "note": "毎月第4火曜日"
       }
     ]
   }
