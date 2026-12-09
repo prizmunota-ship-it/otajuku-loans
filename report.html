@@ -53,6 +53,13 @@ body{font-family:"Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;color:#1f293
 .mp-source{margin-top:12px;}.masterplan-paper .note{color:#64748b;}
 @media screen and (max-width:500px){.mp-stats b{font-size:18px;}.mp-diagram{padding:10px 4px;}.mp-diagram b{font-size:11px;}.masterplan-paper{padding:14px;}}
 
+
+.mp-source-print{display:flex;align-items:center;gap:12px;border-top:1px solid #dce5ec;margin-top:8px;padding-top:8px;break-inside:avoid;}
+.mp-qr{width:112px;height:112px;flex:0 0 112px;}.mp-qr svg{width:100%;height:100%;}
+.mp-source-print>div:last-child{min-width:0;width:calc(100% - 124px);overflow-wrap:anywhere;word-break:break-all;}.mp-source-print b{display:block;font-size:11px;}
+.masterplan-paper .mp-source-print a{display:block;font-size:10px;overflow-wrap:anywhere;color:#334155;}
+@media print{.masterplan-paper{transform:none!important;zoom:var(--print-scale,1);}.masterplan-paper .mp-source{display:none;}.mp-source-print{display:flex!important;}.mp-qr{width:112px;height:112px;flex-basis:112px;}}
+
 /* ===== REBC風 1項目=1ペーパー ===== */
 .paper{background:#fff;border:1px solid #d7dde3;border-radius:6px;padding:18px 22px 10px;margin-bottom:16px;box-shadow:0 1px 3px rgba(0,0,0,.06);page-break-inside:avoid;}
 .paper h2{font-size:17px;font-weight:800;color:#1f2937;border-bottom:2px solid #4b7fb5;padding-bottom:5px;margin-bottom:8px;}
@@ -167,7 +174,7 @@ table.lst tr.own td{background:#dcfce7;font-weight:800;}
 }
 </style></head><body>
 <div class="wrap">
-<div class="appbar"><div class="lg">🌻 太田塾</div><div class="tg">物件補足レポート</div><div class="tg" style="margin-left:auto;font-weight:800;color:#0f766e">v15.24</div></div>
+<div class="appbar"><div class="lg">🌻 太田塾</div><div class="tg">物件補足レポート</div><div class="tg" style="margin-left:auto;font-weight:800;color:#0f766e">v15.25</div></div>
 
 <div id="inappwarn" style="display:none;background:#fef2f2;border:1.5px solid #fca5a5;border-radius:10px;padding:10px 13px;margin-bottom:12px;font-size:12.5px;line-height:1.8;color:#991b1b;font-weight:700">
   ⚠️ いまLINEなどの<b>アプリ内ブラウザ</b>で開いています。このままだと<b>印刷・PDF保存ができません</b >。<br>
@@ -285,7 +292,7 @@ table.lst tr.own td{background:#dcfce7;font-weight:800;}
 <script src="/report-comparison.js?v=15.14"></script>
 <script src="/report-network.js?v=1"></script>
 <script src="/report-municipalities.js?v=1"></script>
-<script src="/report-masterplan.js?v=3"></script>
+<script src="/report-masterplan.js?v=4"></script>
 <script>
 /* ============ 共通 ============ */
 const STRUCT={wood:{name:"木造",rebuild:150000,useful:22},lgs:{name:"軽量鉄骨造",rebuild:150000,useful:27},steel:{name:"鉄骨造",rebuild:180000,useful:34},rc:{name:"RC",rebuild:200000,useful:47},src:{name:"SRC",rebuild:200000,useful:47}};

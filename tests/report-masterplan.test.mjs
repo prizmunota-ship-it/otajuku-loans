@@ -63,3 +63,10 @@ test('negative information distinguishes official concerns, resident opinions an
  a.match('福岡県久留米市').concerns.push({area:'捏造エリア',kind:'予測',text:'推測',url:'javascript:alert(1)'});
  assert.ok(!a.render('福岡県久留米市').includes('捏造エリア'));
 });
+test('source URL and offline QR survive print; page update is not plan revision',()=>{
+ const a=api(); const p=a.match('福岡県北九州市');const out=a.render('福岡県北九州市');
+ assert.match(out,/計画改定：2018年3月/);assert.match(out,/掲載ページ更新：2025年4月14日/);
+ assert.match(out,/mp-source-print/);assert.match(out,/原資料URLのQRコード/);assert.ok(out.includes('>'+p.url+'</a>'));
+ for(const addr of ['福岡県福岡市','福岡県久留米市','大分県大分市'])assert.match(a.render(addr),/viewBox=/);
+ const unknown=a.render('東京都港区');assert.ok(!unknown.includes('原資料URLのQRコード'));
+});
