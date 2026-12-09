@@ -1083,17 +1083,16 @@
         "location": "太田の事務所／オンライン",
         "venue": "太田の事務所（糸島市有田中央２−１４−６４ プライマリー糸島中央２０３号室）／オンライン",
         "venueKind": "office",
-        "mapUrl": "https://share.google/EjjZlCoRuqfkuhqjr",
+        "mapUrl": "https://www.google.com/maps/dir/?api=1&origin=%E7%AD%91%E5%89%8D%E5%89%8D%E5%8E%9F%E9%A7%85&destination=%E7%A6%8F%E5%B2%A1%E7%9C%8C%E7%B3%B8%E5%B3%B6%E5%B8%82%E6%9C%89%E7%94%B0%E4%B8%AD%E5%A4%AE2-14-64+%E3%83%97%E3%83%A9%E3%82%A4%E3%83%9E%E3%83%AA%E3%83%BC%E7%B3%B8%E5%B3%B6%E4%B8%AD%E5%A4%AE&travelmode=walking",
         "venueMapLink": true,
-        "venueUrl": "https://otajuku-loans.pages.dev/session",
-        "venueLinkLabel": "事務所のアクセス案内 ↗",
+        "venueUrl": "https://www.google.com/maps/dir/?api=1&origin=%E7%AD%91%E5%89%8D%E5%89%8D%E5%8E%9F%E9%A7%85&destination=%E7%A6%8F%E5%B2%A1%E7%9C%8C%E7%B3%B8%E5%B3%B6%E5%B8%82%E6%9C%89%E7%94%B0%E4%B8%AD%E5%A4%AE2-14-64+%E3%83%97%E3%83%A9%E3%82%A4%E3%83%9E%E3%83%AA%E3%83%BC%E7%B3%B8%E5%B3%B6%E4%B8%AD%E5%A4%AE&travelmode=walking",
+        "venueLinkLabel": "筑前前原駅から事務所までの徒歩ルート・所要時間 ↗",
         "fee": "オンライン：PayPay投げ銭（金額自由）／リアル参加費：3,000円",
         "capacity": "リアル参加：先着5名",
         "descriptionTitle": "イベント案内",
         "description": [
           "管理会社の立場から見える、不動産投資の「表では語られない話」。王丸さんにスライドを交えながらお話しいただきます！",
           "基本はオンラインでの開催。リアルで参加したい方は、太田の事務所へお越しください😊",
-          "オンライン参加の方は、王丸さんへの感謝やお気持ちをPayPayの投げ銭でお届けください😊 金額の決まりはありません。リアル参加の方は、参加費3,000円です。",
           "事務所では18時から飲食をスタート。19時からのオンラインセミナーが終わった20時以降は、リアルの王丸さんと「一番裏の話」を楽しみましょう㊙️",
           "敷地内駐車場あり。行きのみ、太田が駅までお迎えに行けます。お迎えをご希望の方は、出欠のひとこと欄でお知らせください。"
         ],
@@ -1131,7 +1130,8 @@
           "alt": "王丸さんのマンガ風イラスト入り・2027年1月7日「不動産投資の裏側」紹介画像",
           "width": 1536,
           "height": 1024
-        }
+        },
+        "feeNotice": "オンライン：金額の決まりはありません。王丸さんへの感謝やお気持ちをPayPayの投げ銭でお届けください。リアル：参加費3,000円は王丸さんへお渡しします。飲食は太田がすべて無料で準備します。領収書は発行しません。"
       },
       {
         "type": "リアル",
