@@ -58,7 +58,7 @@ body{font-family:"Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;color:#1f293
 .mp-qr{width:112px;height:112px;flex:0 0 112px;}.mp-qr svg{width:100%;height:100%;}
 .mp-source-print>div:last-child{min-width:0;width:calc(100% - 124px);overflow-wrap:anywhere;word-break:break-all;}.mp-source-print b{display:block;font-size:11px;}
 .masterplan-paper .mp-source-print a{display:block;font-size:10px;overflow-wrap:anywhere;color:#334155;}
-@media print{.masterplan-paper{transform:none!important;zoom:var(--print-scale,1);}.masterplan-paper .mp-source{display:none;}.mp-source-print{display:flex!important;}.mp-qr{width:112px;height:112px;flex-basis:112px;}}
+@media print{.printsheet:has(.masterplan-paper){contain:none;overflow:visible;}.masterplan-paper{transform:none!important;zoom:var(--print-scale,1);}.masterplan-paper .mp-source{display:none;}.mp-source-print{display:flex!important;}.mp-qr{width:112px;height:112px;flex-basis:112px;}}
 
 /* ===== REBC風 1項目=1ペーパー ===== */
 .paper{background:#fff;border:1px solid #d7dde3;border-radius:6px;padding:18px 22px 10px;margin-bottom:16px;box-shadow:0 1px 3px rgba(0,0,0,.06);page-break-inside:avoid;}
