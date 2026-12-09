@@ -149,7 +149,7 @@ table.lst tr.own td{background:#dcfce7;font-weight:800;}
 }
 </style></head><body>
 <div class="wrap">
-<div class="appbar"><div class="lg">🌻 太田塾</div><div class="tg">物件補足レポート</div><div class="tg" style="margin-left:auto;font-weight:800;color:#0f766e">v15.21</div></div>
+<div class="appbar"><div class="lg">🌻 太田塾</div><div class="tg">物件補足レポート</div><div class="tg" style="margin-left:auto;font-weight:800;color:#0f766e">v15.22</div></div>
 
 <div id="inappwarn" style="display:none;background:#fef2f2;border:1.5px solid #fca5a5;border-radius:10px;padding:10px 13px;margin-bottom:12px;font-size:12.5px;line-height:1.8;color:#991b1b;font-weight:700">
   ⚠️ いまLINEなどの<b>アプリ内ブラウザ</b>で開いています。このままだと<b>印刷・PDF保存ができません</b >。<br>
@@ -266,7 +266,8 @@ table.lst tr.own td{background:#dcfce7;font-weight:800;}
 
 <script src="/report-comparison.js?v=15.14"></script>
 <script src="/report-network.js?v=1"></script>
-<script src="/report-masterplan.js?v=1"></script>
+<script src="/report-municipalities.js?v=1"></script>
+<script src="/report-masterplan.js?v=2"></script>
 <script>
 /* ============ 共通 ============ */
 const STRUCT={wood:{name:"木造",rebuild:150000,useful:22},lgs:{name:"軽量鉄骨造",rebuild:150000,useful:27},steel:{name:"鉄骨造",rebuild:180000,useful:34},rc:{name:"RC",rebuild:200000,useful:47},src:{name:"SRC",rebuild:200000,useful:47}};
@@ -2583,7 +2584,7 @@ function syncMasterPlanSection(){
   const toc=report.querySelector('.toc ol');
   if(toc)toc.querySelectorAll('[data-masterplan]').forEach(e=>e.remove());
   if(document.getElementById('opt_masterplan').checked){
-    const content=window.ReportMasterPlan?window.ReportMasterPlan.render(window._lastTitle):'<div class="paper masterplan-paper"><h2>都市計画マスタープラン</h2><p>資料を読み込めませんでした。再読み込みしてください。</p></div>';
+    const content=window.ReportMasterPlan?window.ReportMasterPlan.render(report.dataset.masterplanAddress||window._lastTitle):'<div class="paper masterplan-paper"><h2>都市計画マスタープラン</h2><p>資料を読み込めませんでした。再読み込みしてください。</p></div>';
     report.insertAdjacentHTML('beforeend',content);
     if(toc){const li=document.createElement('li');li.dataset.masterplan='1';li.innerHTML='<b>'+String(toc.children.length+1).padStart(2,'0')+'</b>都市計画マスタープラン';toc.appendChild(li);}
   }
@@ -3100,6 +3101,7 @@ async function buildReportContent(g){
 
   document.getElementById('report').innerHTML=h;
   window._lastTitle=g.title;
+  document.getElementById('report').dataset.masterplanAddress=g.title;
   if(typeof syncMasterPlanSection==='function')syncMasterPlanSection();
   document.getElementById('report').style.display='block';
   document.getElementById('toolbar').style.display='block';

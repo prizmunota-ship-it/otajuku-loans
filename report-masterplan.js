@@ -19,17 +19,48 @@
   ];
   const checkedAt='2026-12-09';
   const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  function municipality(address){
+    const a=String(address||'').replace(/[\s　]/g,'');
+    const rows=root.ReportMunicipalities||[];
+    const pref=[...new Set(rows.map(r=>r[0]))].find(p=>a.includes(p));
+    if(!pref)return null;
+    let tail=a.slice(a.indexOf(pref)+pref.length);
+    const candidates=rows.filter(r=>r[0]===pref).sort((a,b)=>b[1].length-a[1].length);
+    let r=candidates.find(r=>tail.startsWith(r[1]));
+    // County names are absent from GSI's municipality labels. Match before removing
+    // a county, so cities such as 郡山市 and towns such as 上市町 remain intact.
+    if(!r&&tail.includes('郡')){tail=tail.slice(tail.indexOf('郡')+1);r=candidates.find(r=>tail.startsWith(r[1]));}
+    return r?{pref:r[0],name:r[1],city:r[2],host:r[3]}:null;
+  }
+  function searchUrl(m){
+    const query=(m.host?'site:'+m.host+' ':'')+m.pref+' '+m.city+' ("都市計画マスタープラン" OR "都市計画基本方針" OR "都市計画に関する基本的な方針")';
+    return 'https://www.google.com/search?q='+encodeURIComponent(query);
+  }
   function officialUrl(s){
     try{const u=new URL(s);return u.protocol==='https:'&&!u.username&&!u.password&&/\.(lg\.jp|(?:fukuoka|oita)\.jp)$/.test(u.hostname)&&u.hostname.startsWith('www.city.')?u.href:'';}catch(_){return '';}
   }
   function match(address){
+    const m=municipality(address);
+    if(m)return plans.find(p=>p.pref===m.pref&&p.city===m.city)||null;
+    if(root.ReportMunicipalities)return null;
     const a=String(address||'').replace(/[\s　]/g,'');
     // Require prefecture + municipality, not a building name containing a city name.
     return plans.find(p=>a.includes(p.pref+p.city))||null;
   }
   function render(address){
     const p=match(address);
-    if(!p)return '<div class="paper masterplan-paper"><h2>都市計画マスタープラン</h2><p>この自治体の公式資料・要点は未登録です。</p></div>';
+    const m=municipality(address);
+    if(!p){
+      if(!m)return '<div class="paper masterplan-paper"><h2>都市計画マスタープラン</h2><p>自治体を特定できませんでした。都道府県・市区町村を含む所在地をご確認ください。</p></div>';
+      return `<div class="paper masterplan-paper"><h2>都市計画マスタープラン</h2>
+        <div class="lead">${esc(m.pref+' '+m.city)}</div>
+        <div class="bandttl">構想・方針</div><p>下のボタンから自治体の原資料をご確認ください。</p>
+        <div class="bandttl">実施決定済みの事業</div><p>本物件周辺の実施決定は未確認です。</p>
+        <p class="note">構想・方針は、個別事業の実施決定ではありません。</p>
+        <a class="gbtn" href="${esc(searchUrl(m))}" target="_blank" rel="noopener noreferrer">${esc(m.city)}のマスタープランを探す ↗</a>
+        <div class="note">Google検索${m.host?'（自治体公式サイト内）':''}。原資料の直リンク・要約は未確認です。</div>
+      </div>`;
+    }
     const projects=p.projects.filter(x=>x.status==='implementation-approved'&&x.decisionDate&&officialUrl(x.url));
     return `<div class="paper masterplan-paper"><h2>都市計画マスタープラン</h2>
       <div class="lead">${esc(p.city)}｜${esc(p.edition)}｜市全体の方針</div>
@@ -41,5 +72,5 @@
       <div class="note">出典：${esc(p.city)} 都市計画マスタープラン｜資料確認 ${checkedAt}</div>
     </div>`;
   }
-  root.ReportMasterPlan={match,render};
+  root.ReportMasterPlan={municipality,searchUrl,match,render};
 })(typeof window==='undefined'?globalThis:window);
