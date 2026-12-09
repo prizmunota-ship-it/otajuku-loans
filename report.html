@@ -33,6 +33,8 @@ body{font-family:"Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;color:#1f293
 .toolbar{display:none;margin-bottom:12px;}
 .btn.sec{background:#334155;color:#fff;border:none;border-radius:8px;padding:11px 22px;font-size:14px;font-weight:800;cursor:pointer;}
 #report{display:none;}
+.masterplan-points{padding-left:1.4em;margin:8px 0 18px;line-height:1.9;}
+.masterplan-paper p{margin:8px 0;}
 /* ===== REBC風 1項目=1ペーパー ===== */
 .paper{background:#fff;border:1px solid #d7dde3;border-radius:6px;padding:18px 22px 10px;margin-bottom:16px;box-shadow:0 1px 3px rgba(0,0,0,.06);page-break-inside:avoid;}
 .paper h2{font-size:17px;font-weight:800;color:#1f2937;border-bottom:2px solid #4b7fb5;padding-bottom:5px;margin-bottom:8px;}
@@ -147,7 +149,7 @@ table.lst tr.own td{background:#dcfce7;font-weight:800;}
 }
 </style></head><body>
 <div class="wrap">
-<div class="appbar"><div class="lg">🌻 太田塾</div><div class="tg">物件補足レポート</div><div class="tg" style="margin-left:auto;font-weight:800;color:#0f766e">v15.20</div></div>
+<div class="appbar"><div class="lg">🌻 太田塾</div><div class="tg">物件補足レポート</div><div class="tg" style="margin-left:auto;font-weight:800;color:#0f766e">v15.21</div></div>
 
 <div id="inappwarn" style="display:none;background:#fef2f2;border:1.5px solid #fca5a5;border-radius:10px;padding:10px 13px;margin-bottom:12px;font-size:12.5px;line-height:1.8;color:#991b1b;font-weight:700">
   ⚠️ いまLINEなどの<b>アプリ内ブラウザ</b>で開いています。このままだと<b>印刷・PDF保存ができません</b >。<br>
@@ -180,6 +182,7 @@ table.lst tr.own td{background:#dcfce7;font-weight:800;}
     <label><input type="checkbox" id="opt_dosha" checked>土砂災害警戒区域</label>
     <label><input type="checkbox" id="opt_quake" checked>地震（揺れやすさ・発生確率）</label>
     <label><input type="checkbox" id="opt_snow">豪雪地帯</label>
+    <label><input type="checkbox" id="opt_masterplan" onchange="syncMasterPlanSection()">都市計画マスタープランを掲載する</label>
   </div>
   <!-- 収益・積算評価の入力は廃止（太田指示 2026-08-14「自動で算定できないなら削除」）。
        構造・築年数などのIDはコードが参照するため非表示のまま残す。 -->
@@ -263,6 +266,7 @@ table.lst tr.own td{background:#dcfce7;font-weight:800;}
 
 <script src="/report-comparison.js?v=15.14"></script>
 <script src="/report-network.js?v=1"></script>
+<script src="/report-masterplan.js?v=1"></script>
 <script>
 /* ============ 共通 ============ */
 const STRUCT={wood:{name:"木造",rebuild:150000,useful:22},lgs:{name:"軽量鉄骨造",rebuild:150000,useful:27},steel:{name:"鉄骨造",rebuild:180000,useful:34},rc:{name:"RC",rebuild:200000,useful:47},src:{name:"SRC",rebuild:200000,useful:47}};
@@ -2236,7 +2240,7 @@ function histSnap(){
   return {q:PENDING.query||val('paddr'),ts:Date.now(),
     lat:PENDING.lat,lon:PENDING.lon,title:PENDING.title,name:PENDING.name,moved:!!PENDING.moved,
     alias:val('palias'),author:val('pauthor'),radius:document.getElementById('pradius').value,
-    opts:['opt_edu','opt_pop','opt_flood','opt_dosha','opt_quake','opt_snow'].reduce((o,id)=>{o[id]=document.getElementById(id).checked;return o;},{}),
+    opts:['opt_edu','opt_pop','opt_flood','opt_dosha','opt_quake','opt_snow','opt_masterplan'].reduce((o,id)=>{o[id]=document.getElementById(id).checked;return o;},{}),
     madori:val('pmadori'),mens:val('pmens'),rentmin:val('prentmin'),appeal:val('pappeal'),
     ageTol:isFinite(window.__ageTol)?window.__ageTol:null,
     /* 類似物件の行は空欄行を除いて生の値のまま（作成者の手修正を残す） */
@@ -2292,6 +2296,7 @@ async function histPick(i){
   document.getElementById('palias').value=e.alias||'';
   document.getElementById('pauthor').value=e.author||'';
   if(e.radius)document.getElementById('pradius').value=e.radius;
+  document.getElementById('opt_masterplan').checked=!!(e.opts&&e.opts.opt_masterplan);
   for(const k in (e.opts||{})){const c=document.getElementById(k);if(c)c.checked=!!e.opts[k];}
   document.getElementById('pmadori').value=e.madori||'';
   document.getElementById('pmens').value=e.mens||'';
@@ -2570,6 +2575,20 @@ async function buildReport(g){
     reportRunning=false;
     document.getElementById('go').disabled=false;
   }
+}
+function syncMasterPlanSection(){
+  const report=document.getElementById('report');
+  if(!report||!report.querySelector('.cover'))return;
+  report.querySelectorAll('.masterplan-paper').forEach(e=>e.remove());
+  const toc=report.querySelector('.toc ol');
+  if(toc)toc.querySelectorAll('[data-masterplan]').forEach(e=>e.remove());
+  if(document.getElementById('opt_masterplan').checked){
+    const content=window.ReportMasterPlan?window.ReportMasterPlan.render(window._lastTitle):'<div class="paper masterplan-paper"><h2>都市計画マスタープラン</h2><p>資料を読み込めませんでした。再読み込みしてください。</p></div>';
+    report.insertAdjacentHTML('beforeend',content);
+    if(toc){const li=document.createElement('li');li.dataset.masterplan='1';li.innerHTML='<b>'+String(toc.children.length+1).padStart(2,'0')+'</b>都市計画マスタープラン';toc.appendChild(li);}
+  }
+  const heading=report.querySelector('.toc .h');
+  if(heading&&toc)heading.textContent='収録内容（全'+toc.children.length+'項目）';
 }
 async function buildReportContent(g){
   document.getElementById('go').disabled=true;
@@ -3080,6 +3099,8 @@ async function buildReportContent(g){
   }
 
   document.getElementById('report').innerHTML=h;
+  window._lastTitle=g.title;
+  if(typeof syncMasterPlanSection==='function')syncMasterPlanSection();
   document.getElementById('report').style.display='block';
   document.getElementById('toolbar').style.display='block';
   placeCmpEdit(); /* 類似物件の編集UIを作成者向けメモ内へ（画面のみ・印刷されない） */
