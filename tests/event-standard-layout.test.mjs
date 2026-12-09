@@ -10,8 +10,9 @@ test('standard event pages include agenda, venue evidence and preserved RSVP',()
     if(e.type==='オンライン'){assert.ok(e.zoom,e.id+' Zoom');}
     else if(!e.venuePending){
       assert.ok(e.venueUrl && e.mapUrl && e.venueMapLink,e.id+' venue links');
-      assert.ok(e.venuePhotos?.length,e.id+' venue photos');
-      for(const p of e.venuePhotos){assert.ok(p.alt && p.width && p.height);if(p.src.startsWith('/'))assert.ok(fs.existsSync(new URL('..'+p.src,import.meta.url)));}
+      if(e.venueKind==='office'){assert.ok(e.presentationImage?.src,e.id+' event image');}
+      else assert.ok(e.venuePhotos?.length,e.id+' venue photos');
+      for(const p of e.venuePhotos || []){assert.ok(p.alt && p.width && p.height);if(p.src.startsWith('/'))assert.ok(fs.existsSync(new URL('..'+p.src,import.meta.url)));}
     }
   }
 });

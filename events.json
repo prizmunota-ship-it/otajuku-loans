@@ -1070,6 +1070,68 @@
         "standardDetails": true
       },
       {
+        "id": "2027-01-07-oumaru",
+        "date": "7(木)",
+        "type": "リアル＆オンライン",
+        "title": "不動産投資の裏側",
+        "headline": "管理会社だから知っている\n業界の表では語られない話",
+        "startDate": "2027-01-07",
+        "endDate": "2027-01-07",
+        "endAt": "2027-01-07T19:00:00+09:00",
+        "audience": "太田塾メンバー",
+        "time": "リアル：18:00〜21:00／オンライン：19:00〜20:00",
+        "location": "太田の事務所／オンライン",
+        "venue": "太田の事務所（糸島市有田中央2-14-64 プライマリー糸島中央203号室）／オンライン",
+        "venueKind": "office",
+        "mapUrl": "https://share.google/EjjZlCoRuqfkuhqjr",
+        "venueMapLink": true,
+        "venueUrl": "https://otajuku-loans.pages.dev/session",
+        "venueLinkLabel": "事務所のアクセス案内 ↗",
+        "fee": "オンライン：PayPayの投げ銭方式／リアル参加：3,000円",
+        "capacity": "リアル参加は5名前後",
+        "descriptionTitle": "イベント案内",
+        "description": [
+          "管理会社の立場から見える、不動産投資の「表では語られない話」。王丸さんにスライドを交えながらお話しいただきます！",
+          "基本はオンラインでの開催。リアルで参加したい方は、太田の事務所へお越しください😊",
+          "事務所では18時から飲食をスタート。19時からセミナーを聞き、20時からはリアル参加者との「裏の裏話」を楽しみましょう㊙️"
+        ],
+        "standardDetails": true,
+        "attendance": true,
+        "sessions": [
+          {
+            "id": "online",
+            "label": "オンライン参加（PayPayの投げ銭）",
+            "time": "19:00〜20:00"
+          },
+          {
+            "id": "onsite",
+            "label": "リアル参加（3,000円・5名前後）",
+            "time": "18:00〜21:00"
+          }
+        ],
+        "agenda": [
+          [
+            "18:00",
+            "飲食開始（リアル参加者）"
+          ],
+          [
+            "19:00〜20:00",
+            "王丸さんオンラインセミナー（スライドを用いたお話・約30分〜1時間）"
+          ],
+          [
+            "20:00〜21:00",
+            "リアル参加者との裏の裏話"
+          ]
+        ],
+        "notice": "参加する方法を「参加」、もう一方を「不参加」にしてご回答ください。オンライン参加URL・PayPayの送金先は追ってご案内します。",
+        "presentationImage": {
+          "src": "/assets/events/oumaru-20270107.png",
+          "alt": "王丸さんのマンガ風イラスト入り・2027年1月7日「不動産投資の裏側」紹介画像",
+          "width": 1536,
+          "height": 1024
+        }
+      },
+      {
         "type": "リアル",
         "audience": "太田塾メンバー・男女問わず",
         "descriptionTitle": "イベント案内",
