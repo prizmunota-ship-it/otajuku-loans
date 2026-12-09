@@ -24,9 +24,9 @@ test('policy is never promoted to a committed project; unknown is not none',()=>
  assert.match(a.render('東京都新宿区'),/自治体公式サイト内/);
  assert.match(a.render('東京都新宿区'),/直リンク・要約は未確認/);
 });
-test('default off, persisted selection, old histories reset off, report hook',()=>{
+test('default on, persisted selection, old histories reset off, report hook',()=>{
  const checkbox=html.match(/<input[^>]*id="opt_masterplan"[^>]*>/)[0];
- assert.ok(!checkbox.includes('checked'));
+ assert.ok(checkbox.includes('checked'));
  assert.match(checkbox,/onchange="syncMasterPlanSection/);
  assert.match(html,/'opt_snow','opt_masterplan'\]\.reduce/);
  assert.match(html,/checked=!!\(e.opts&&e.opts.opt_masterplan\)/);

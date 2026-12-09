@@ -149,7 +149,7 @@ table.lst tr.own td{background:#dcfce7;font-weight:800;}
 }
 </style></head><body>
 <div class="wrap">
-<div class="appbar"><div class="lg">🌻 太田塾</div><div class="tg">物件補足レポート</div><div class="tg" style="margin-left:auto;font-weight:800;color:#0f766e">v15.22</div></div>
+<div class="appbar"><div class="lg">🌻 太田塾</div><div class="tg">物件補足レポート</div><div class="tg" style="margin-left:auto;font-weight:800;color:#0f766e">v15.23</div></div>
 
 <div id="inappwarn" style="display:none;background:#fef2f2;border:1.5px solid #fca5a5;border-radius:10px;padding:10px 13px;margin-bottom:12px;font-size:12.5px;line-height:1.8;color:#991b1b;font-weight:700">
   ⚠️ いまLINEなどの<b>アプリ内ブラウザ</b>で開いています。このままだと<b>印刷・PDF保存ができません</b >。<br>
@@ -168,7 +168,7 @@ table.lst tr.own td{background:#dcfce7;font-weight:800;}
   <div class="qhint">物件名でも住所でもOK。あとは全部自動です。</div>
   <div class="opts">
     <label>調査範囲
-      <select id="pradius"><option value="1000">1,000m</option><option value="1500" selected>1,500m</option><option value="2000">2,000m</option></select>
+      <select id="pradius"><option value="1000">1,000m</option><option value="1500">1,500m</option><option value="2000" selected>2,000m</option></select>
     </label>
     <label style="font-weight:700" title="購入後に改名した物件など、SUUMO・HOME'S・Googleマップに別の名前で載っている場合に入れてください（例：プライマリー鷹の巣＝シャトレ鷹の巣Ⅴ）">別名・旧名
       <input id="palias" placeholder="例：シャトレ鷹の巣Ⅴ" style="padding:6px 8px;border:1px solid #d1d5db;border-radius:7px;font-size:13px;width:150px">
@@ -177,12 +177,12 @@ table.lst tr.own td{background:#dcfce7;font-weight:800;}
       <input id="pauthor" placeholder="例：太田 圭一" style="padding:6px 8px;border:1px solid #d1d5db;border-radius:7px;font-size:13px;width:130px">
     </label>
     <label><input type="checkbox" id="opt_edu" checked>教育施設・公園</label>
-    <label><input type="checkbox" id="opt_pop">年齢別人口統計</label>
+    <label><input type="checkbox" id="opt_pop" checked>年齢別人口統計</label>
     <label><input type="checkbox" id="opt_flood" checked>浸水想定区域</label>
     <label><input type="checkbox" id="opt_dosha" checked>土砂災害警戒区域</label>
     <label><input type="checkbox" id="opt_quake" checked>地震（揺れやすさ・発生確率）</label>
-    <label><input type="checkbox" id="opt_snow">豪雪地帯</label>
-    <label><input type="checkbox" id="opt_masterplan" onchange="syncMasterPlanSection()">都市計画マスタープランを掲載する</label>
+    <label><input type="checkbox" id="opt_masterplan" checked onchange="syncMasterPlanSection()">都市計画マスタープランを掲載する</label>
+    <label><input type="checkbox" id="opt_snow" checked>豪雪地帯</label>
   </div>
   <!-- 収益・積算評価の入力は廃止（太田指示 2026-08-14「自動で算定できないなら削除」）。
        構造・築年数などのIDはコードが参照するため非表示のまま残す。 -->
@@ -690,7 +690,7 @@ async function suumoSearchCmp(city,pref,md,lat,lon,radius){
       for(let i=0;i<towns.length;i+=8){await Promise.all(towns.slice(i,i+8).map(t=>gsiGeocode(t)));}
       pool.forEach(x=>{const g=_gsiGeo[normTown(x.addr)];x._d=g?Math.round(dist(lat,lon,g.lat,g.lon)):null;});
       /* 代表点と実際の建物のずれ分だけ余裕を持たせる。厳密な範囲判定は後段（建物単位の座標）で行う */
-      const near=pool.filter(x=>x._d!=null&&x._d<=(radius||1500)+600);
+      const near=pool.filter(x=>x._d!=null&&x._d<=(radius||2000)+600);
       if(near.length)pool=near;
     }
     // City-wide first pages can omit the subject's neighborhood. Add town-filtered current listings.
@@ -711,7 +711,7 @@ async function suumoSearchCmp(city,pref,md,lat,lon,radius){
           const locations=[...new Set(combined.map(x=>normTown(x.addr)))].filter(t=>t&&_gsiGeo[t]===undefined);
           for(let i=0;i<locations.length;i+=8)await Promise.all(locations.slice(i,i+8).map(t=>gsiGeocode(t)));
           combined.forEach(x=>{const g=_gsiGeo[normTown(x.addr)];x._d=g?Math.round(dist(lat,lon,g.lat,g.lon)):null;});
-          const near=combined.filter(x=>x._d!=null&&x._d<=(radius||1500)+600);
+          const near=combined.filter(x=>x._d!=null&&x._d<=(radius||2000)+600);
           pool=near.length?near:combined;
         }
       }
@@ -1065,7 +1065,7 @@ function buildCompPaper(cmp,own,appeal,stationTxt,age,addr,opts){
   window.CMP_WIDE=[];window.SEIYAKU=[];
   let outCnt=0;window.CMP_EXCLUDED=[];
   if(opts.center){
-    const R=opts.radius||1500;
+    const R=opts.radius||2000;
     const allRows=cmp.slice(); /* 成約事例の母集団（選定前の全行） */
     const ownMidR=hasOwn?(own.min+own.max)/2:0;
     cmp.forEach(c=>{
@@ -1478,7 +1478,7 @@ function buildCompPaper(cmp,own,appeal,stationTxt,age,addr,opts){
     const withGeo=cmp.filter(c=>c.lat!=null&&c.lon!=null);
     if(withGeo.length&&opts.center){
       const m=mapDiv('sm');
-      MAPS.push({id:m.id,center:opts.center,radius:opts.radius||1500,fit:'markers',
+      MAPS.push({id:m.id,center:opts.center,radius:opts.radius||2000,fit:'markers',
         markers:withGeo.map(c=>({lat:c.lat,lon:c.lon,label:c.no,color:'#d97706',name:c.name+'（'+c.total.toLocaleString()+'円）'}))
           .concat((window.SEIYAKU||[]).filter(x=>x.c.lat!=null&&x.c.lon!=null).map(x=>({lat:x.c.lat,lon:x.c.lon,label:x.no,color:'#2563eb',name:x.c.name+'（掲載履歴 '+x.period+'）'})))});
       mapHtml=m.html; /* 📍の説明は削除（太田指示 2026-08-14「地図上でわかる」） */
@@ -1541,7 +1541,7 @@ function buildCompPaper(cmp,own,appeal,stationTxt,age,addr,opts){
           +(window.CMP_POOL_N>0?`取得した建物名判明・重複整理後の募集 ${(window.CMP_FETCHED||0).toLocaleString()}室 → 近隣候補 ${(window.CMP_POOL_ALL||0).toLocaleString()}室 → 条件順に ${window.CMP_POOL_N}室を確認対象（${window.CMP_CHECKED||0}/${window.CMP_BUILDINGS||0}棟の詳細照会が完了） → 条件適合 ${window.CMP_MATCHED||0}室 → A4掲載 ${cmp.length}室。${crossStructure?'同一建物の別条件の部屋も掲載。賃料目安は1棟1例で集計。':'掲載は1棟1例。'}<br>`:'')
           +(window.CMP_REGIONAL&&window.CMP_REGIONAL.length?'町名を絞った追加検索：'+window.CMP_REGIONAL.map(esc).join('・')+'。<br>':'')
           /* ⚠️築年が未取得なら築年の条件は一切効いていない。効いていない条件を効いたように書かない */
-          +(cmp.length<5?`調査対象範囲（半径${(opts.radius||1500).toLocaleString()}m）内の取得済み候補から、掲載できた募集事例は${cmp.length}件です（地域内の全募集件数ではありません）。`
+          +(cmp.length<5?`調査対象範囲（半径${(opts.radius||2000).toLocaleString()}m）内の取得済み候補から、掲載できた募集事例は${cmp.length}件です（地域内の全募集件数ではありません）。`
             :(ownAge!=null&&ageTol()<50?`築年±${ageTol()}年の自動条件で${cmp.length}件です。`
               :(noOwnSpec?`本物件のスペックが未取得のため条件を絞れていません（距離の近い順に${cmp.length}件）。`:`${cmp.length}件です。`)))
           +(relaxN>0?`このうち<b>${relaxN}件</b>は、件数を確保するため<b>築年数・面積・間取りの条件を緩めて</b>掲載しています（${cmp.filter(c=>c._relaxed).map(c=>c.name+'＝'+c._relaxed).join('／')}）。`:'')
@@ -1639,7 +1639,7 @@ const POP_DB = [
   {m:'北九州市若松区',r:-4.9},{m:'北九州市八幡東区',r:-6.0},{m:'北九州市戸畑区',r:-6.0},
   {m:'北九州市門司区',r:-6.9}
 ];
-let RADIUS=1500;
+let RADIUS=2000;
 function classify(els,lat,lon,radius){
   RADIUS=radius||RADIUS;
   const L={station:[],bus:[],mall:[],super:[],conv:[],drug:[],hosp:[],dent:[],post:[],bank:[],police:[],welfare:[],kinder:[],elem:[],jhs:[],hs:[],school:[],park:[]};
@@ -2585,9 +2585,11 @@ function syncMasterPlanSection(){
   if(toc)toc.querySelectorAll('[data-masterplan]').forEach(e=>e.remove());
   if(document.getElementById('opt_masterplan').checked){
     const content=window.ReportMasterPlan?window.ReportMasterPlan.render(report.dataset.masterplanAddress||window._lastTitle):'<div class="paper masterplan-paper"><h2>都市計画マスタープラン</h2><p>資料を読み込めませんでした。再読み込みしてください。</p></div>';
-    report.insertAdjacentHTML('beforeend',content);
-    if(toc){const li=document.createElement('li');li.dataset.masterplan='1';li.innerHTML='<b>'+String(toc.children.length+1).padStart(2,'0')+'</b>都市計画マスタープラン';toc.appendChild(li);}
+    const snow=[...report.children].find(e=>e.querySelector('h2')?.textContent==='豪雪地帯の指定');
+    if(snow)snow.insertAdjacentHTML('beforebegin',content);else report.insertAdjacentHTML('beforeend',content);
+    if(toc){const li=document.createElement('li');li.dataset.masterplan='1';li.innerHTML='<b>'+String(toc.children.length+1).padStart(2,'0')+'</b>都市計画マスタープラン';const snowItem=[...toc.children].find(e=>e.textContent.includes('豪雪地帯の指定'));toc.insertBefore(li,snowItem||null);}
   }
+  if(toc)[...toc.children].forEach((e,i)=>{const b=e.querySelector('b');if(b)b.textContent=String(i+1).padStart(2,'0');});
   const heading=report.querySelector('.toc .h');
   if(heading&&toc)heading.textContent='収録内容（全'+toc.children.length+'項目）';
 }
@@ -2600,7 +2602,7 @@ async function buildReportContent(g){
   nearbySupplemented=false;
   nearbyQueries=new Map();
   nearbyOsmGroups=new Set();
-  const radius=parseInt(val('pradius'))||1500;
+  const radius=parseInt(val('pradius'))||2000;
   const nearbyTask=(async()=>{
     const direct=await overpass(g.lat,g.lon,radius).catch(()=>null);
     if(direct!==null)return {elements:direct,complete:true};
