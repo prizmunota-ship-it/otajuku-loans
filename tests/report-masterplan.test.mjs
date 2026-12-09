@@ -54,3 +54,12 @@ test('all registry prefectures, cities and wards resolve; partial addresses do n
  assert.equal(a.match('福岡県糸島市福岡市マンション'),null);
  assert.ok(!a.render('府中市').includes('google.com'));
 });
+test('negative information distinguishes official concerns, resident opinions and unknown',()=>{
+ const a=api(),out=a.render('福岡県久留米市国分町');
+ assert.match(out,/課題・注意点/);assert.match(out,/行政の課題認識/);assert.match(out,/住民意見・2026年/);
+ for(const name of ['城島','田主丸','三潴','JR久留米駅','西鉄久留米駅'])assert.ok(out.includes(name));
+ assert.match(out,/区域該当は未判定/);assert.match(out,/改定予定/);
+ for(const addr of ['東京都港区','大分県大分市'])assert.match(a.render(addr),/問題がないことを意味しません/);
+ a.match('福岡県久留米市').concerns.push({area:'捏造エリア',kind:'予測',text:'推測',url:'javascript:alert(1)'});
+ assert.ok(!a.render('福岡県久留米市').includes('捏造エリア'));
+});
