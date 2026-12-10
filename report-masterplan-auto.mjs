@@ -21,8 +21,8 @@ export function summarize(pages){
  const choose=(pattern,bonus,count,exclude=/$a/)=>all.map(x=>({...x,score:new Set(x.text.match(pattern)||[]).size*3+(bonus.test(x.text)?9:0)-(x.text.length>130?5:0)-(/siryou|sankou/i.test(x.url)?8:0)})).filter(x=>x.score>0&&!used.has(x.text)&&!exclude.test(x.text)).sort((a,b)=>b.score-a.score).filter((x,i,a)=>a.findIndex(y=>y.text===x.text)===i).slice(0,count).map(x=>{used.add(x.text);return x;});
  return {
   current:choose(/人口減少|高齢化|現状|減少|空き家|課題/g,/20[12]\d年.*(?:減少|増加)|人口は/,2,/目指|めざ|推進します|プランでは|これまで.*進めてき|今後の20/),
-  future:choose(/目指|めざ|将来|目標|推進|誘導|形成/g,/20[3-9]\d|目標年/,2,/アンケート|回答|策定しました|開催|委員|推計しています|国勢調査|SDGs|持続可能な開発目標/),
-  areas:choose(/地区|駅周辺|拠点|都心|地域交流|再開発|整備/g,/(?:駅交流拠点|[\p{Script=Han}]{2,}駅周辺|[\p{Script=Han}]{2,}跡地).*?(?:促進|形成|誘導|進め)/u,3,/これまで|寄与してき|策定しました|現状を|一覧|実施してき/),
+  future:choose(/目指|めざ|将来|目標|推進|誘導|形成/g,/20[3-9]\d|目標年/,2,/アンケート|回答|策定しました|開催|委員|推計しています|国勢調査|基本計画|上位計画|総合計画|広域都市計画|都市計画区域|SDGs|持続可能な開発目標/),
+  areas:choose(/地区|駅周辺|拠点|都心|地域交流|再開発|整備/g,/(?:駅交流拠点|[\p{Script=Han}]{2,}駅周辺|[\p{Script=Han}]{2,}跡地).*?(?:促進|形成|誘導|進め)/u,3,/これまで|寄与してき|策定しました|現状を|一覧|実施してき|本区域|広域都市計画/),
   risks:choose(/災害|浸水|土砂|空き家|衰退|老朽|低下|減少/g,/課題|懸念|リスク|恐れ|おそれ/,1)
  };
 }
@@ -43,7 +43,7 @@ export function render(m,state){
  <section><h3>実施決定済みの事業</h3><p class="note">別途の決定資料は未確認。上記の方針を事業決定とは扱いません。</p></section>
  <a class="gbtn" href="${escape(source.url)}" target="_blank" rel="noopener">実際のマスタープランはこちら ↗</a>
  <div class="mp-source-print">${state.qr||''}<span>${escape(source.url)}</span></div>
- <div class="note">確認 ${escape(source.checkedAt)}｜${pages}頁読取${failures.length||source.omitted?'・一部未取得':''}。原文を短く抜粋しています。${failures.length?'未取得：'+escape(failures.map(x=>x.title).join('／')):''}</div></div>`;
+ <div class="note">確認 ${escape(source.checkedAt)}｜${pages}頁読取${failures.length||source.omitted?'・一部未取得':''}。原文を短く抜粋しています。${failures.length?'未取得：'+escape(failures.length+'資料（画像のみのPDF等）'):''}</div></div>`;
 }
 export async function load(m,onChange=()=>{},{force=false}={}){
  const k=key(m);if(states.has(k)&&!force)return states.get(k);

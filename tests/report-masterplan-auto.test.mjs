@@ -22,3 +22,7 @@ test('sources carry their exact pages and numbers, no invented approved projects
 });
 test('empty/scanned text does not yield generic summary',()=>assert.equal(Object.values(summarize([{text:'',url:'x',page:1}])).flat().length,0));
 test('cross-host document links rejected',()=>assert.deepEqual(links('<a href="https://evil.test/a.pdf">都市計画</a>','https://official.jp/','official.jp'),[]));
+test('do not mistake a higher-level regional plan target for the city plan',()=>{
+ const s=summarize([{url:'x',page:1,text:'目標年次は2035年とし、仙塩広域都市計画区域の整備の方針を定めるものです。市の本計画は2030年を目標年として、公共交通を軸とするまちづくりを進めます。'}]);
+ assert.ok(s.future.some(x=>x.text.includes('2030年')));assert.ok(s.future.every(x=>!x.text.includes('2035年')));
+});
