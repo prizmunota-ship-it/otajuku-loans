@@ -172,9 +172,10 @@ table.lst tr.own td{background:#dcfce7;font-weight:800;}
  .paper{page-break-after:auto;border:none;box-shadow:none;border-radius:0;margin:0 auto;width:690px;max-width:none;padding:8px 0;zoom:1;transform:scale(var(--print-scale,1.0407));transform-origin:top center;}
  .printsheet:last-child{page-break-after:auto;}
 }
+.mp-comparison{display:grid;grid-template-columns:1fr 1fr;gap:14px}.mp-auto h3{margin:10px 0 5px;font-size:15px}.mp-extract{font-size:12px;line-height:1.6;margin:5px 0}.mp-auto .mp-source-print{display:flex;align-items:center;gap:10px;overflow-wrap:anywhere;font-size:9px}.mp-auto .mp-source-print svg{width:65px;height:65px;flex-shrink:0}.mp-auto .lead{font-size:17px}.mp-auto .note{font-size:10px}@media(max-width:600px){.mp-comparison{grid-template-columns:1fr}.mp-extract{font-size:14px}}@media print{.mp-auto{font-size:11px}.mp-auto .mp-comparison{grid-template-columns:1fr 1fr}.mp-auto .mp-extract{font-size:11px;line-height:1.4}.mp-auto h3{margin:7px 0 3px}.mp-auto .mp-diagram{margin:8px 0}}
 </style></head><body>
 <div class="wrap">
-<div class="appbar"><div class="lg">🌻 太田塾</div><div class="tg">物件補足レポート</div><div class="tg" style="margin-left:auto;font-weight:800;color:#0f766e">v15.25</div></div>
+<div class="appbar"><div class="lg">🌻 太田塾</div><div class="tg">物件補足レポート</div><div class="tg" style="margin-left:auto;font-weight:800;color:#0f766e">v15.26</div></div>
 
 <div id="inappwarn" style="display:none;background:#fef2f2;border:1.5px solid #fca5a5;border-radius:10px;padding:10px 13px;margin-bottom:12px;font-size:12.5px;line-height:1.8;color:#991b1b;font-weight:700">
   ⚠️ いまLINEなどの<b>アプリ内ブラウザ</b>で開いています。このままだと<b>印刷・PDF保存ができません</b >。<br>
@@ -292,7 +293,9 @@ table.lst tr.own td{background:#dcfce7;font-weight:800;}
 <script src="/report-comparison.js?v=15.14"></script>
 <script src="/report-network.js?v=1"></script>
 <script src="/report-municipalities.js?v=1"></script>
-<script src="/report-masterplan.js?v=4"></script>
+<script src="/report-masterplan.js?v=5"></script>
+<script src="/vendor/qrcode.js"></script>
+<script type="module" src="/report-masterplan-auto.mjs?v=1"></script>
 <script>
 /* ============ 共通 ============ */
 const STRUCT={wood:{name:"木造",rebuild:150000,useful:22},lgs:{name:"軽量鉄骨造",rebuild:150000,useful:27},steel:{name:"鉄骨造",rebuild:180000,useful:34},rc:{name:"RC",rebuild:200000,useful:47},src:{name:"SRC",rebuild:200000,useful:47}};
@@ -2114,6 +2117,9 @@ const IS_IOS = /iPad|iPhone|iPod/.test(navigator.userAgent)
   || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1 && !/Android/i.test(navigator.userAgent)); /* iPadOSはUAがMacを名乗る */
 const IS_INAPP = /Line\/|FBAN|FBAV|Instagram|Twitter|MicroMessenger/i.test(navigator.userAgent);
 async function doPrint(){
+  const mpAddress=document.getElementById('report').dataset.masterplanAddress||window._lastTitle;
+  const mpMunicipality=window.ReportMasterPlan?.municipality(mpAddress);
+  if(document.getElementById('opt_masterplan').checked&&mpMunicipality&&(!window.ReportMasterPlanAuto||window.ReportMasterPlanAuto.getState(mpMunicipality)?.status==='loading')){alert('マスタープランの読取が完了してから印刷してください。');return;}
   const b=document.getElementById('prbtn');
   if(IS_INAPP){printHelp();return;} /* アプリ内ブラウザは印刷機能そのものが無い */
   if((MAPTOT>0&&MAPRDY>=MAPTOT)||window.__forcePrint){window.print();return;}
@@ -2609,7 +2615,11 @@ function syncMasterPlanSection(){
   const toc=report.querySelector('.toc ol');
   if(toc)toc.querySelectorAll('[data-masterplan]').forEach(e=>e.remove());
   if(document.getElementById('opt_masterplan').checked){
-    const content=window.ReportMasterPlan?window.ReportMasterPlan.render(report.dataset.masterplanAddress||window._lastTitle):'<div class="paper masterplan-paper"><h2>都市計画マスタープラン</h2><p>資料を読み込めませんでした。再読み込みしてください。</p></div>';
+    const address=report.dataset.masterplanAddress||window._lastTitle;
+    const municipality=window.ReportMasterPlan?.municipality(address);
+    const auto=window.ReportMasterPlanAuto;
+    if(auto&&municipality&&!auto.getState(municipality))queueMicrotask(()=>auto.load(municipality,()=>{if(document.getElementById('report').dataset.masterplanAddress===address)syncMasterPlanSection();}));
+    const content=auto&&municipality?auto.render(municipality,auto.getState(municipality)):window.ReportMasterPlan?window.ReportMasterPlan.render(address):'<div class="paper masterplan-paper"><h2>都市計画マスタープラン</h2><p>資料を読み込めませんでした。再読み込みしてください。</p></div>';
     const snow=[...report.children].find(e=>e.querySelector('h2')?.textContent==='豪雪地帯の指定');
     if(snow)snow.insertAdjacentHTML('beforebegin',content);else report.insertAdjacentHTML('beforeend',content);
     if(toc){const li=document.createElement('li');li.dataset.masterplan='1';li.innerHTML='<b>'+String(toc.children.length+1).padStart(2,'0')+'</b>都市計画マスタープラン';const snowItem=[...toc.children].find(e=>e.textContent.includes('豪雪地帯の指定'));toc.insertBefore(li,snowItem||null);}

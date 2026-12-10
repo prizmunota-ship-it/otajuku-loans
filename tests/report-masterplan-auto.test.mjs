@@ -1,0 +1,24 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {safeURL,blocked,priority,links,retrieve} from '../functions/api/masterplan.js';
+import {summarize} from '../report-masterplan-auto.mjs';
+test('only exact official host accepted, redirects revalidated',async()=>{
+ assert.equal(safeURL('https://www.city.sapporo.jp.attacker.test/a','www.city.sapporo.jp'),null);
+ assert.equal(safeURL('http://www.city.sapporo.jp/a','www.city.sapporo.jp'),null);
+ assert.equal(safeURL('https://u:p@www.city.sapporo.jp/a','www.city.sapporo.jp'),null);
+ await assert.rejects(()=>retrieve('https://www.city.sapporo.jp/a','www.city.sapporo.jp',{fetcher:async()=>new Response('',{status:302,headers:{location:'http://127.0.0.1/'}})}),/external_redirect/);
+});
+test('robots disallow, drafts excluded from candidate priority',()=>{
+ assert.ok(blocked('/docs/private.pdf','User-agent: *\nDisallow: /docs/*.pdf$'));
+ assert.equal(blocked('/docs/public.html','User-agent: *\nDisallow: /docs/*.pdf$'),false);
+ assert.ok(priority({title:'都市計画マスタープラン 素案',url:''})<50);
+});
+test('sources carry their exact pages and numbers, no invented approved projects',()=>{
+ const s=summarize([{url:'https://example.org/plan.pdf',page:42,text:'この市では2021年から人口減少が始まり、高齢化と生活利便性の低下が課題となっています。2040年を目標年次として、公共交通を軸とした都市づくりを推進します。札幌駅周辺地区においては、広域交通の拠点となる機能を強化する方針です。'}]);
+ assert.ok(s.current[0].text.includes('2021年'));assert.ok(s.future[0].text.includes('2040年'));
+ assert.ok(s.areas.some(x=>x.text.includes('札幌駅')));
+ for(const x of Object.values(s).flat()){assert.equal(x.page,42);assert.equal(x.url,'https://example.org/plan.pdf');}
+ assert.equal(s.projects,undefined);
+});
+test('empty/scanned text does not yield generic summary',()=>assert.equal(Object.values(summarize([{text:'',url:'x',page:1}])).flat().length,0));
+test('cross-host document links rejected',()=>assert.deepEqual(links('<a href="https://evil.test/a.pdf">都市計画</a>','https://official.jp/','official.jp'),[]));
