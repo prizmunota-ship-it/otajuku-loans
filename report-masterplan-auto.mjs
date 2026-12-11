@@ -1,6 +1,6 @@
 import {synthesize} from './report-masterplan-semantic.mjs';
 import {fetchVerified,fingerprint} from './report-masterplan-verified.mjs';
-import {buildStory} from './report-masterplan-story.mjs?v=15.31';
+import {buildStory} from './report-masterplan-story.mjs?v=15.33';
 import {reviewPlan} from './report-masterplan-review.mjs';
 import {needsOCR,createReader} from './report-masterplan-ocr.mjs';
 // Extractive summaries: every displayed statement retains its official PDF/page.
