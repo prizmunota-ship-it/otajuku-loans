@@ -27,7 +27,7 @@ export function render(m,state){
  return `<div class="paper masterplan-paper mp-auto"><h2>${escape(m.city)}｜これからのまちづくり</h2><div class="lead">${escape(source.title)}</div>
  <div class="mp-scope">${source.planKind==='regional'?'都市計画区域全体の方針（市単独の計画ではありません）。':'市町村全体の方針。'}個別物件への該当は原図で確認。</div>
  ${story.target?`<div class="mp-target">🗓 ${item(story.target)}</div>`:''}
- <div class="mp-story-head"><b>いまの状況</b><b>→　これからの方針</b></div>
+ ${story.rows.length?'<div class="mp-story-head"><b>いまの状況</b><b>→　これからの方針</b></div>':''}
  ${story.rows.map(r=>`<section class="mp-story-row"><h3>${escape(r.topic)}${r.headline?`｜${escape(r.headline)}`:''}</h3><div class="mp-comparison"><div>${item(r.current)}</div><div>${item(r.future)}</div></div></section>`).join('')}
  <section class="mp-areas"><h3>重点エリア</h3>${story.areas.length?story.areas.map(x=>`<p>${item(x)}</p>`).join(''):'<p class="note">具体的な地区名を確認できませんでした。</p>'}</section>
  ${story.risks.length?`<section class="mp-cautions"><h3>課題・注意点</h3>${story.risks.map(x=>`<p>${item(x)}</p>`).join('')}</section>`:''}
@@ -85,7 +85,7 @@ export async function load(m,onChange=()=>{},{force=false,sourceURL=null,localFi
   }
   if(states.get(k)!==state||state.cancelled)return;
   if(readablePages===0)pages.push({text:source.text||'',url:source.url,page:0});
-  const summary=summarize(pages),story=buildStory(pages);if(!story.rows.length)throw new Error('資料の本文を十分に読み取れませんでした。');
+  const summary=summarize(pages),story=buildStory(pages);if(!story.rows.length&&!story.areas.length)throw new Error('資料の本文を十分に読み取れませんでした。');
   let qr='';if(window.qrcode&&source.url){const q=window.qrcode(0,'M');q.addData(source.url);q.make();qr=q.createSvgTag({cellSize:2,margin:4,scalable:true});}
   Object.assign(state,{status:'ready',source,summary,story,pages:readablePages,totalPages,ocrPages,failures,qr,local:!!localFiles});
  }catch(e){if(states.get(k)===state)Object.assign(state,{status:'error',message:({plan_not_found:'自治体公式サイトで計画本文を特定できませんでした。',robots_disallowed:'公式サイトの自動取得制限があります。',official_host_required:'対象自治体の公式サイトのURLを指定してください。','資料の本文を十分に読み取れませんでした。':'本文を十分に読み取れませんでした。別の公式PDFを選択してください。'})[e.message]||'資料の取得・読取が中断されました。時間をおいて再取得してください。'});}
