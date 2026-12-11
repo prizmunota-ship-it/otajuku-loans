@@ -25,7 +25,7 @@ export function validateNotes(raw,pages){
   if(x.kind!=='current'&&/てほしい|でほしい|べきではないか/.test(quote))continue;
   if(x.status==='decided'&&!/事業決定|都市計画決定|認可|採択|着工済/.test(quote))x.status='policy';
   if(x.status==='ongoing'&&!/建設中|施工中|整備中|実施中|事業中|着工済|事業を着実に進め/.test(quote))x.status='policy';
-  out.push({kind:x.kind,topic:String(x.topic||'まちづくり').slice(0,16),display,url:p.url,page:p.page,quote:x.quote,status:['policy','decided','ongoing'].includes(x.status)?x.status:'policy'});
+  out.push({id:x.id,sourceId:x.sourceId,kind:x.kind,topic:String(x.topic||'まちづくり').slice(0,16),display,url:p.url,page:p.page,quote:x.quote,status:['policy','decided','ongoing'].includes(x.status)?x.status:'policy'});
  }
  return out;
 }
@@ -49,5 +49,13 @@ export async function synthesize(source,pages,onProgress=()=>{}){
  for(let i=0;i<chunks.length;i++){onProgress(`原資料を要約中 ${i+1}/${chunks.length}`);const result=await call({action:'read',pages:chunks[i]});notes.push(...validateNotes(result,chunks[i]));}
  if(!notes.length)throw new Error('evidence_insufficient');
  onProgress('全体を照合し、重複のない一枚に整理中');
- const result=await call({action:'compose',notes});return assemble(result,notes);
+ const result=await call({action:'compose',notes});const story=assemble(result,notes);
+ const items=[story.target,...story.rows.flatMap(r=>[r.current,r.future]),...story.areas,...story.risks].filter(Boolean);
+ const refs=chunks.flat().filter(p=>items.some(x=>x.sourceId===p.id));
+ onProgress('要約を原文と再照合中');
+ const audit=await call({action:'audit',items:items.map((x,id)=>({...x,id,display:x.display.replace(/^【[^】]+】/, '')})),pages:refs});
+ const checked=validateNotes(audit,refs);
+ if(checked.length!==items.length||items.some((x,id)=>!checked.some(y=>y.id===id)))throw new Error('evidence_insufficient');
+ items.forEach((x,id)=>{const n=checked.find(y=>y.id===id);Object.assign(x,n);if(story.areas.includes(x))x.display=(x.status==='decided'?'【決定済み】':x.status==='ongoing'?'【推進中】':'【方針】')+x.display;});
+ return story;
 }

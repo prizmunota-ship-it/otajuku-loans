@@ -15,6 +15,9 @@ export async function onRequest({request,env}){
   if(b.action==='read'){
    if(!Array.isArray(b.pages)||!b.pages.length||b.pages.some(p=>typeof p.text!=='string'||p.text.length>6000||new URL(p.url).hostname!==url.hostname)||b.pages.reduce((n,p)=>n+p.text.length,0)>33000)return json({error:'source_size'},400);
    prompt=`以下の全ページを読み、重要事項を最大12件に統合。各displayは35〜90文字程度。単に「まちづくり」「整備」「強化」だけにせず、何をどう変える方針かを必ず書く。現状と対応策の対を優先。地名の羅列だけのページでなく、具体策が説明されたページを根拠に選ぶ。具体的な地区名や数字を優先。内容重複を避ける。原文の連続した一節をquoteに必ず転記（改行可）。displayの全数値はquote内にあるものだけ。形式 {"notes":[{"kind":"current|future|area|risk|target","topic":"人口など","display":"簡潔な日本語","sourceId":"ページid","quote":"原文","status":"policy|decided|ongoing"}]}。currentは実情・課題・明示した将来推計、futureは対応する方針、areaは具体的な地名＋何をするか、riskは地域課題、targetは計画目標年。decidedは明示の事業決定、ongoingは実施中と明示の場合のみ。その他policy。資料:\n`+JSON.stringify(b.pages);
+  }else if(b.action==='audit'){
+   if(!Array.isArray(b.items)||b.items.length>10||!Array.isArray(b.pages)||b.pages.reduce((n,p)=>n+p.text.length,0)>70000||b.pages.some(p=>new URL(p.url).hostname!==url.hostname))return json({error:'source_size'},400);
+   prompt=`次の要約を原資料と一つずつ照合し、意味が少しでも変わっていれば修正。例えば『範囲を変えないことを基本』を『拡大を最小限』に弱めない。現状・推計・方針・決定を混同しない。地名、数字、限定条件、実施段階を保持。専門用語を簡潔で分かりやすい日本語にする。各displayは90字以内。全項目のid,kind,sourceIdを維持し、display,quote,statusを正しく直して返す。quoteはその内容を直接裏付ける原文の連続した一節。根拠がなければdisplayは空欄。形式 {"notes":[{"id":0,"kind":"current","sourceId":"...","display":"...","quote":"...","status":"policy"}]}。要約:`+JSON.stringify(b.items)+`\n原資料:`+JSON.stringify(b.pages);
   }else if(b.action==='compose'){
    if(!Array.isArray(b.notes)||b.notes.length>240)return json({error:'source_size'},400);
    prompt=`以下は原文照合済みのメモ。自治体の全体像が分かるA4一枚に必要なメモ番号だけを選ぶ。重複なし、表示文字合計550字以内。現在の課題とそれに応える方針を対にする。重点地名と具体策を優先。原資料にない関係を作らない。形式 {"target":番号またはnull,"rows":[{"topic":"短いテーマ","current":番号またはnull,"future":番号}],"areas":[番号],"risks":[番号]}。rows最大2、areas最大3、risks最大1。それぞれkind一致必須。\n`+JSON.stringify(b.notes.map((n,id)=>({id,kind:n.kind,topic:n.topic,display:n.display,status:n.status})));
@@ -27,7 +30,7 @@ export async function onRequest({request,env}){
   const response=await env.MASTERPLAN_AI.run(MODEL,{messages:[{role:'system',content:system},{role:'user',content:prompt}],max_completion_tokens:4200,temperature:0.1,response_format:{type:'json_object'},chat_template_kwargs:{enable_thinking:false}});
   const content=response.choices?.[0]?.message?.content||response.response;
   const result=JSON.parse(String(content).replace(/^```(?:json)?\s*|\s*```$/g,''));
-  if(b.action==='read'){const valid=validateNotes(result,b.pages);if(!valid.length&&result.notes?.length)throw new Error('evidence_insufficient');}
+  if(b.action==='read'||b.action==='audit'){const valid=validateNotes(result,b.pages);if(!valid.length&&result.notes?.length)throw new Error('evidence_insufficient');}
   else assemble(result,structuredClone(b.notes));
   await env.ZAIKO_KV?.put(cacheKey,JSON.stringify(result),{expirationTtl:604800});return json(result);
  }catch(e){console.error('masterplan-summary',e.message);return json({error:/limit|quota|neurons|429/i.test(e.message)?'free_limit':'summary_unavailable',code: e.code||'generation_failed', detail:undefined},503);}
