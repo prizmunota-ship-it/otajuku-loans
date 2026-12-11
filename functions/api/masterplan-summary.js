@@ -30,5 +30,5 @@ export async function onRequest({request,env}){
   if(b.action==='read'){const valid=validateNotes(result,b.pages);if(!valid.length&&result.notes?.length)throw new Error('evidence_insufficient');}
   else assemble(result,structuredClone(b.notes));
   await env.ZAIKO_KV?.put(cacheKey,JSON.stringify(result),{expirationTtl:604800});return json(result);
- }catch(e){console.error('masterplan-summary',e.message);return json({error:/limit|quota|neurons|429/i.test(e.message)?'free_limit':'summary_unavailable',code: e.code||'generation_failed'},503);}
+ }catch(e){console.error('masterplan-summary',e.message);return json({error:/limit|quota|neurons|429/i.test(e.message)?'free_limit':'summary_unavailable',code: e.code||'generation_failed', detail:String(e.message).slice(0,300)},503);}
 }
