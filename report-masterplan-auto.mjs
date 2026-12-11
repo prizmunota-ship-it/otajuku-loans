@@ -1,6 +1,6 @@
 import {synthesize} from './report-masterplan-semantic.mjs';
-import {fetchVerified,fingerprint} from './report-masterplan-verified.mjs';
-import {buildStory} from './report-masterplan-story.mjs?v=15.34';
+import {fetchVerified,fetchReviewPack,selectVerified,fingerprint} from './report-masterplan-verified.mjs';
+import {buildStory} from './report-masterplan-story.mjs?v=15.35';
 import {reviewPlan} from './report-masterplan-review.mjs';
 import {needsOCR,createReader} from './report-masterplan-ocr.mjs';
 // Extractive summaries: every displayed statement retains its official PDF/page.
@@ -35,7 +35,7 @@ export function render(m,state){
  <section class="mp-areas"><h3>重点エリア</h3>${story.areas.length?story.areas.map(x=>`<p>${item(x)}</p>`).join(''):'<p class="note">具体的な地区名を確認できませんでした。</p>'}</section>
  ${story.risks.length?`<section class="mp-cautions"><h3>課題・注意点</h3>${story.risks.map(x=>`<p>${item(x)}</p>`).join('')}</section>`:''}
  <div class="mp-status">${escape(story.statusText||'上記は構想・方針。個別事業の実施決定は未確認。')}</div>
- ${link}<div class="note">確認 ${escape(source.checkedAt)}｜${pages}頁読取（画像読取 ${state.ocrPages||0}頁）${failures.length||source.omitted?'・一部未読取':''}${state.local?'｜選択資料の自治体・版を要確認':''}</div>${state.semanticError?'<div class="note">'+(state.semanticError==='free_limit'?'本日の無料要約枠に達したため、原文抜粋を表示しています。':'自動要約を完了できなかったため、原文抜粋を表示しています。')+'</div>':''}${sourceControls()}</div>`;
+ ${link}<div class="note">確認 ${escape(source.checkedAt)}｜${state.matchedDocuments?`公式資料${state.matchedDocuments}冊と照合済み`:`${pages}頁読取（画像読取 ${state.ocrPages||0}頁）`}${failures.length||source.omitted?'・一部未読取':''}${state.local?'｜選択資料の自治体・版を要確認':''}</div>${state.semanticError?'<div class="note">'+(state.semanticError==='free_limit'?'本日の無料要約枠に達したため、原文抜粋を表示しています。':'自動要約を完了できなかったため、原文抜粋を表示しています。')+'</div>':''}${sourceControls()}</div>`;
 }
 export async function load(m,onChange=()=>{},{force=false,sourceURL=null,localFiles=null}={}){
  const k=key(m);if(states.has(k)&&!force)return states.get(k);
@@ -52,6 +52,24 @@ export async function load(m,onChange=()=>{},{force=false,sourceURL=null,localFi
    if(!r.ok)throw new Error(source.error||'資料を取得できませんでした');
   }
   if(states.get(k)!==state||state.cancelled)return;
+  // A reviewed brief can skip repeat OCR only after every official PDF matches.
+  const pack=localFiles?null:await fetchReviewPack(source);
+  if(pack){
+   const hashes={};
+   for(let i=0;i<source.pdfs.length;i++){
+    state.progress=`確認済み要約と公式原資料を照合中 ${i+1}/${source.pdfs.length}`;onChange();
+    const q=new URLSearchParams(params);q.set('document',source.pdfs[i].url);
+    const res=await fetch('/api/masterplan?'+q,{signal:AbortSignal.timeout(60000)});
+    if(!res.ok)break;
+    hashes[source.pdfs[i].url]=await fingerprint(await res.arrayBuffer());
+   }
+   const story=selectVerified(pack,source,hashes);
+   if(story){
+    if(states.get(k)!==state||state.cancelled)return;
+    let qr='';if(window.qrcode&&source.url){const q=window.qrcode(0,'M');q.addData(source.url);q.make();qr=q.createSvgTag({cellSize:2,margin:4,scalable:true});}
+    Object.assign(state,{status:'ready',source,story,verified:true,matchedDocuments:pack.documents.length,pages:0,failures:[],qr});onChange();return state;
+   }
+  }
   const pdfjs=await import('/vendor/pdfjs/build/pdf.mjs');pdfjs.GlobalWorkerOptions.workerSrc='/vendor/pdfjs/build/pdf.worker.mjs';
   const pages=[],failures=[],hashes={};let readablePages=0,ocrPages=0,totalPages=0;
   for(let i=0;i<source.pdfs.length;i++){

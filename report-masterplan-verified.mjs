@@ -9,11 +9,17 @@ export function selectVerified(pack,source,hashes){
  return s;
 }
 export async function fetchVerified(source,hashes){
+ return selectVerified(await fetchReviewPack(source),source,hashes);
+}
+export async function fetchReviewPack(source){
  try{
   const r=await fetch('/data/masterplan-reviewed/index.json',{cache:'no-cache'});if(!r.ok)return null;
   const index=await r.json(),path=index[source.url];if(!/^\/data\/masterplan-reviewed\/[\w-]+\.json$/.test(path||''))return null;
   const p=await fetch(path,{cache:'no-cache'});if(!p.ok)return null;
-  return selectVerified(await p.json(),source,hashes);
+  const pack=await p.json();
+  if(pack.title!==source.title||pack.sourceURL!==source.url)return null;
+  if(source.pdfs&&(source.pdfs.length!==pack.documents?.length||!source.pdfs.every(d=>pack.documents.some(p=>p.url===d.url))))return null;
+  return pack;
  }catch{return null;}
 }
 export async function fingerprint(bytes){return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),x=>x.toString(16).padStart(2,'0')).join('');}
