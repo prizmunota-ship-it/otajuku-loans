@@ -21,14 +21,17 @@ export function validateNotes(raw,pages){
   const numbers=normalize(display).match(/\d+(?:[.,]\d+)*/g)||[];
   if(numbers.some(n=>!quote.includes(n)))continue;
   if(x.kind!=='current'&&/てほしい|でほしい|べきではないか/.test(quote))continue;
+  if(x.status==='decided'&&!/事業決定|都市計画決定|認可|採択|着工済/.test(quote))x.status='policy';
+  if(x.status==='ongoing'&&!/建設中|施工中|整備中|実施中|事業中|着工済|事業を着実に進め/.test(quote))x.status='policy';
   out.push({kind:x.kind,topic:String(x.topic||'まちづくり').slice(0,16),display,url:p.url,page:p.page,quote:x.quote,status:['policy','decided','ongoing'].includes(x.status)?x.status:'policy'});
  }
  return out;
 }
 export function assemble(choice,notes){
- const get=(i,k)=>Number.isInteger(i)&&notes[i]&&(!k||notes[i].kind===k)?notes[i]:null;
- const rows=(choice.rows||[]).slice(0,2).map(r=>({topic:String(r.topic||'まちづくり').slice(0,12),current:get(r.current,'current'),future:get(r.future,'future')})).filter(r=>r.future);
- const unique=(ids,k,n)=>[...new Set(ids||[])].map(i=>get(i,k)).filter(Boolean).slice(0,n);
+ const get=(i,k)=>Number.isInteger(i)&&notes[i]&&(!k||(Array.isArray(k)?k:[k]).includes(notes[i].kind))?{...notes[i]}:null;
+ const rows=(choice.rows||[]).slice(0,2).map(r=>({topic:String(r.topic||'まちづくり').slice(0,12),current:get(r.current,['current','risk']),future:get(r.future,['future','area'])})).filter(r=>r.future);
+ const used=new Set(rows.flatMap(r=>[r.current?.display,r.future?.display]).filter(Boolean));
+ const unique=(ids,k,n)=>[...new Set(ids||[])].map(i=>get(i,k)).filter(x=>x&&!used.has(x.display)).slice(0,n);
  const s={target:get(choice.target,'target'),rows,areas:unique(choice.areas,'area',3),risks:unique(choice.risks,'risk',1),comparisonLabels:['現状・将来の見通し','これからの方針'],statusText:'構想・方針と決定済み事業は区別。実施時期は原資料で確認。'};
  for(const a of s.areas)a.display=(a.status==='decided'?'【決定済み】':a.status==='ongoing'?'【推進中】':'【方針】')+a.display;
  const all=[s.target,...rows.flatMap(r=>[r.current,r.future]),...s.areas,...s.risks].filter(Boolean);
