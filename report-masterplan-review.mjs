@@ -1,7 +1,7 @@
 // First pass: inventory the complete downloaded source before selecting a one-page brief.
 // This is an auditable rule-based review, not a claim of human/LLM comprehension.
 import {sentences} from './report-masterplan-text.mjs';
-const request=/してほしい|して欲しい|していただきたい|してもらいたい|希望します|望みます|という意見|という声/;
+const request=/てほしい|て欲しい|していただきたい|してもらいたい|希望します|望みます|という意見|という声/;
 export function reviewPlan(pages){
  const inventory=pages.map(p=>{
   const lead=p.text.normalize('NFKC').slice(0,500).replace(/\s+/g,'');

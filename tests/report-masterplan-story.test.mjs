@@ -39,7 +39,7 @@ test('resident requests are not facts or adopted municipal policy',()=>{
 });
 test('whole source is inventoried and appendix/opinion never becomes a municipal policy',async()=>{
  const {reviewPlan}=await import('../report-masterplan-review.mjs');
- const pages=[{url:'a',page:1,documentTitle:'本編',text:'2021年以降、市の人口は減少し、生活サービスの維持が課題となっています。住宅と生活機能の集約を推進します。'}, {url:'b',page:2,documentTitle:'資料編 市民意見',text:'北町駅では全てのバス路線の増便と交通施設の拡大を進めます。'}];
+ const pages=[{url:'a',page:1,documentTitle:'本編',text:'2021年以降、市の人口は減少し、生活サービスの維持が課題となっています。住宅と生活機能の集約を推進します。'}, {url:'b',page:2,documentTitle:'資料編 市民意見',text:'北町駅では全てのバス路線の増便と交通施設の大幅な拡大を積極的に進めます。'}];
  const r=reviewPlan(pages);assert.equal(r.pageCount,2);assert.equal(r.documents.length,2);assert.ok(r.evidence.some(x=>!x.eligible&&x.role==='reference'));
  const s=buildStory(pages,r);assert.ok(!JSON.stringify(s).includes('北町駅'));
 });
