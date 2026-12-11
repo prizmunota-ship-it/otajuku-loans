@@ -2,6 +2,30 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {safeURL,blocked,priority,links,retrieve} from '../functions/api/masterplan.js';
 import {summarize} from '../report-masterplan-auto.mjs';
+import {pageCacheKey,storyCacheKey} from '../report-masterplan-cache.mjs';
+test('resume caches separate revised PDFs and summary sources',()=>{
+ assert.notEqual(pageCacheKey('old',1),pageCacheKey('new',1));
+ assert.notEqual(pageCacheKey('old',1),pageCacheKey('old',2));
+ assert.equal(storyCacheKey({url:'x',title:'t'},{b:'2',a:'1'}),storyCacheKey({url:'x',title:'t'},{a:'1',b:'2'}));
+ assert.notEqual(storyCacheKey({url:'x',title:'t'},{a:'1'}),storyCacheKey({url:'x',title:'t'},{a:'2'}));
+});
+test('empty H1 and PDF-only anchors keep adjacent document labels',async()=>{
+ const {discover}=await import('../functions/api/masterplan.js');
+ const m={pref:'試験県',city:'試験市',host:'city.example.jp'};
+ const fetcher=async url=>new Response(url.endsWith('/masterplan')?'<h1></h1><h1>都市マスタープラン</h1><main><p>計画（本編）<a href="/download?id=1">（PDF 2MB）</a></p></main>':url.endsWith('/')?'<a href="/masterplan">都市マスタープラン</a>':'');
+ const p=await discover(m,fetcher);assert.equal(p.title,'都市マスタープラン');assert.match(p.pdfs[0].title,/本編/);assert.match(p.pdfs[0].url,/download/);
+});
+test('transport-only plans and planning committee documents are not city plans',async()=>{
+ const {discover}=await import('../functions/api/masterplan.js');
+ const m={pref:'試験県',city:'試験市',host:'city.example.jp'};
+ const fetcher=async url=>new Response(url.endsWith('/')?'<a href="/transport-masterplan">都市交通マスタープラン</a><a href="/masterplan">都市マスタープランの策定経過</a>':url.endsWith('/masterplan')?'<h1>都市マスタープランの策定経過</h1><a href="/committee.pdf">委員名簿</a>':url.endsWith('transport-masterplan')?'<h1>都市交通マスタープラン</h1><a href="/p.pdf">本編</a>':'');
+ await assert.rejects(()=>discover(m,fetcher),/plan_not_found/);
+});
+test('official permanent domain move cannot redirect to unrelated hosts',async()=>{
+ const {canonicalMunicipality}=await import('../functions/api/masterplan.js');const m={host:'www.city.example.old.jp'};
+ const moved=await canonicalMunicipality(m,async()=>new Response('',{status:301,headers:{location:'https://www.city.example.lg.jp/'}}));assert.equal(moved.host,'www.city.example.lg.jp');
+ const rejected=await canonicalMunicipality(m,async()=>new Response('',{status:301,headers:{location:'https://www.city.attacker.lg.jp/'}}));assert.equal(rejected.host,m.host);
+});
 test('only exact official host accepted, redirects revalidated',async()=>{
  assert.equal(safeURL('https://www.city.sapporo.jp.attacker.test/a','www.city.sapporo.jp'),null);
  assert.equal(safeURL('http://www.city.sapporo.jp/a','www.city.sapporo.jp'),null);

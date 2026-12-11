@@ -5,7 +5,7 @@ export function chunksOf(pages,limit=32000){
  const chunks=[];let chunk=[],size=0;
  for(let i=0;i<pages.length;i++){
   const p=pages[i];if((p.confidence??100)<55||!p.text?.trim())continue;
-  for(let at=0;at<p.text.length;at+=6000){const x={id:`p${i}s${at}`,url:p.url,page:p.page,title:p.documentTitle,text:p.text.slice(at,at+6000)};
+  for(let at=0;at<p.text.length;at+=900){const x={id:`p${i}s${at}`,url:p.url,page:p.page,title:p.documentTitle,text:p.text.slice(at,at+900)};
    if(size+x.text.length>limit&&chunk.length){chunks.push(chunk);chunk=[];size=0;}
    chunk.push(x);size+=x.text.length;
   }
@@ -16,7 +16,11 @@ export function validateNotes(raw,pages){
  const out=[];
  for(const x of (raw?.notes||[]).slice(0,18)){
   const p=pages.find(p=>p.id===x.sourceId),quote=normalize(x.quote),display=String(x.display||'');
-  if(!p||quote.length<12||!normalize(p.text).includes(quote)||!display||display.length>110)continue;
+  if(!p||quote.length<12||quote.length>800||!normalize(p.text).includes(quote)||!display||display.length>110)continue;
+  const places=[...new Set((normalize(display).match(/[\p{Script=Han}\p{Script=Katakana}ヶケ]{2,}(?:駅|地区|地域|校区|跡地)/gu)||[]))];
+  if(places.some(name=>!quote.includes(name)))continue;
+  // Never join a station in one table row to a region in another row.
+  if(places.length>1&&['area','future'].includes(x.kind)&&!String(x.quote).split(/[。●■\n]/).some(line=>places.every(name=>normalize(line).includes(name))))continue;
   if(!['current','future','area','risk','target'].includes(x.kind))continue;
   if(['future','risk'].includes(x.kind)&&/推計|予測|見込/.test(display)&&! /対策|推進|誘導|改善|整備|確保|保全/.test(display))x.kind='current';
   if(x.kind==='current'&&/推進|誘導|目指|めざ|検討|整備を進め|確保する|形成を図/.test(display))x.kind='future';
