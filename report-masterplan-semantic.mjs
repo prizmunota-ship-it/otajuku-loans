@@ -1,0 +1,48 @@
+// Public official documents only; local uploads never leave the device.
+export const MODEL='@cf/google/gemma-4-26b-a4b-it';
+export const normalize=s=>String(s||'').normalize('NFKC').replace(/\s+/g,'');
+export function chunksOf(pages,limit=32000){
+ const chunks=[];let chunk=[],size=0;
+ for(let i=0;i<pages.length;i++){
+  const p=pages[i];if((p.confidence??100)<55||!p.text?.trim())continue;
+  for(let at=0;at<p.text.length;at+=6000){const x={id:`p${i}s${at}`,url:p.url,page:p.page,title:p.documentTitle,text:p.text.slice(at,at+6000)};
+   if(size+x.text.length>limit&&chunk.length){chunks.push(chunk);chunk=[];size=0;}
+   chunk.push(x);size+=x.text.length;
+  }
+ }
+ if(chunk.length)chunks.push(chunk);return chunks;
+}
+export function validateNotes(raw,pages){
+ const out=[];
+ for(const x of (raw?.notes||[]).slice(0,18)){
+  const p=pages.find(p=>p.id===x.sourceId),quote=normalize(x.quote),display=String(x.display||'');
+  if(!p||quote.length<12||!normalize(p.text).includes(quote)||!display||display.length>110)continue;
+  if(!['current','future','area','risk','target'].includes(x.kind))continue;
+  const numbers=normalize(display).match(/\d+(?:[.,]\d+)*/g)||[];
+  if(numbers.some(n=>!quote.includes(n)))continue;
+  if(x.kind!=='current'&&/てほしい|でほしい|べきではないか/.test(quote))continue;
+  out.push({kind:x.kind,topic:String(x.topic||'まちづくり').slice(0,16),display,url:p.url,page:p.page,quote:x.quote,status:['policy','decided','ongoing'].includes(x.status)?x.status:'policy'});
+ }
+ return out;
+}
+export function assemble(choice,notes){
+ const get=(i,k)=>Number.isInteger(i)&&notes[i]&&(!k||notes[i].kind===k)?notes[i]:null;
+ const rows=(choice.rows||[]).slice(0,2).map(r=>({topic:String(r.topic||'まちづくり').slice(0,12),current:get(r.current,'current'),future:get(r.future,'future')})).filter(r=>r.future);
+ const unique=(ids,k,n)=>[...new Set(ids||[])].map(i=>get(i,k)).filter(Boolean).slice(0,n);
+ const s={target:get(choice.target,'target'),rows,areas:unique(choice.areas,'area',3),risks:unique(choice.risks,'risk',1),comparisonLabels:['現状・将来の見通し','これからの方針'],statusText:'構想・方針と決定済み事業は区別。実施時期は原資料で確認。'};
+ for(const a of s.areas)a.display=(a.status==='decided'?'【決定済み】':a.status==='ongoing'?'【推進中】':'【方針】')+a.display;
+ const all=[s.target,...rows.flatMap(r=>[r.current,r.future]),...s.areas,...s.risks].filter(Boolean);
+ if(!s.areas.length&&!rows.length)throw new Error('evidence_insufficient');
+ if(all.reduce((n,x)=>n+x.display.length,0)>650)throw new Error('summary_too_long');
+ if(new Set(all.map(x=>x.display)).size!==all.length)throw new Error('duplicate_summary');
+ return s;
+}
+export async function synthesize(source,pages,onProgress=()=>{}){
+ const chunks=chunksOf(pages);if(!chunks.length||chunks.length>20)throw new Error('source_size');
+ const call=async body=>{const r=await fetch('/api/masterplan-summary',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...body,sourceURL:source.url}),signal:AbortSignal.timeout(180000)});const j=await r.json();if(!r.ok)throw new Error(j.error||'summary_unavailable');return j;};
+ const notes=[];
+ for(let i=0;i<chunks.length;i++){onProgress(`原資料を要約中 ${i+1}/${chunks.length}`);const result=await call({action:'read',pages:chunks[i]});notes.push(...validateNotes(result,chunks[i]));}
+ if(!notes.length)throw new Error('evidence_insufficient');
+ onProgress('全体を照合し、重複のない一枚に整理中');
+ const result=await call({action:'compose',notes});return assemble(result,notes);
+}

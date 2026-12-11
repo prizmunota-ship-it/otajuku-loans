@@ -1,3 +1,4 @@
+import {synthesize} from './report-masterplan-semantic.mjs';
 import {fetchVerified,fingerprint} from './report-masterplan-verified.mjs';
 import {buildStory} from './report-masterplan-story.mjs?v=15.31';
 import {reviewPlan} from './report-masterplan-review.mjs';
@@ -34,7 +35,7 @@ export function render(m,state){
  <section class="mp-areas"><h3>重点エリア</h3>${story.areas.length?story.areas.map(x=>`<p>${item(x)}</p>`).join(''):'<p class="note">具体的な地区名を確認できませんでした。</p>'}</section>
  ${story.risks.length?`<section class="mp-cautions"><h3>課題・注意点</h3>${story.risks.map(x=>`<p>${item(x)}</p>`).join('')}</section>`:''}
  <div class="mp-status">${escape(story.statusText||'上記は構想・方針。個別事業の実施決定は未確認。')}</div>
- ${link}<div class="note">確認 ${escape(source.checkedAt)}｜${pages}頁読取（画像読取 ${state.ocrPages||0}頁）${failures.length||source.omitted?'・一部未読取':''}${state.local?'｜選択資料の自治体・版を要確認':''}</div>${sourceControls()}</div>`;
+ ${link}<div class="note">確認 ${escape(source.checkedAt)}｜${pages}頁読取（画像読取 ${state.ocrPages||0}頁）${failures.length||source.omitted?'・一部未読取':''}${state.local?'｜選択資料の自治体・版を要確認':''}</div>${state.semanticError?'<div class="note">'+(state.semanticError==='free_limit'?'本日の無料要約枠に達したため、原文抜粋を表示しています。':'自動要約を完了できなかったため、原文抜粋を表示しています。')+'</div>':''}${sourceControls()}</div>`;
 }
 export async function load(m,onChange=()=>{},{force=false,sourceURL=null,localFiles=null}={}){
  const k=key(m);if(states.has(k)&&!force)return states.get(k);
@@ -91,9 +92,11 @@ export async function load(m,onChange=()=>{},{force=false,sourceURL=null,localFi
   state.progress='原資料全体の現状・方針・地区・数値を整理中';onChange();
   const review=reviewPlan(pages),summary=summarize(pages);
   const verified=localFiles?null:await fetchVerified(source,hashes);
-  const story=verified||buildStory(pages,review);if(!story.rows.length&&!story.areas.length)throw new Error('資料の本文を十分に読み取れませんでした。');
+  let semantic=null,semanticError=null;
+  if(!verified&&!localFiles){try{semantic=await synthesize(source,pages,progress=>{state.progress=progress;onChange();});}catch(e){semanticError=e.message;}}
+  const story=verified||semantic||buildStory(pages,review);if(!story.rows.length&&!story.areas.length)throw new Error('資料の本文を十分に読み取れませんでした。');
   let qr='';if(window.qrcode&&source.url){const q=window.qrcode(0,'M');q.addData(source.url);q.make();qr=q.createSvgTag({cellSize:2,margin:4,scalable:true});}
-  Object.assign(state,{status:'ready',source,summary,story,review,verified:!!verified,pages:readablePages,totalPages,ocrPages,failures,qr,local:!!localFiles});
+  Object.assign(state,{status:'ready',source,summary,story,review,verified:!!verified,semantic:!!semantic,semanticError,pages:readablePages,totalPages,ocrPages,failures,qr,local:!!localFiles});
  }catch(e){if(states.get(k)===state)Object.assign(state,{status:'error',message:({plan_not_found:'自治体公式サイトで計画本文を特定できませんでした。',robots_disallowed:'公式サイトの自動取得制限があります。',official_host_required:'対象自治体の公式サイトのURLを指定してください。','資料の本文を十分に読み取れませんでした。':'本文を十分に読み取れませんでした。別の公式PDFを選択してください。'})[e.message]||'資料の取得・読取が中断されました。時間をおいて再取得してください。'});}
  finally{if(ocr)await ocr.close();}
  onChange();return state;
