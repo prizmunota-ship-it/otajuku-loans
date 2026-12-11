@@ -1,0 +1,8 @@
+#events .festival-gallery{margin:clamp(24px,4vw,40px) 0 18px}
+#events .festival-previous{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(14px,2vw,24px);margin-top:clamp(16px,3vw,28px)}
+#events .festival-card{min-width:0;margin:0;padding:0;overflow:hidden;border:1px solid #678098;border-radius:8px;background:#092844;color:#fff}
+#events .festival-card img{display:block;width:100%;height:auto}
+#events .festival-card figcaption{padding:11px 14px;display:flex;align-items:baseline;justify-content:space-between;gap:8px 16px;flex-wrap:wrap;color:#f6f8fc;font-size:.9rem}
+#events .festival-card figcaption strong{font-weight:750;color:#fff}
+#events .festival-card figcaption span{color:#d7e2ed}
+@media(max-width:620px){#events .festival-previous{grid-template-columns:minmax(0,1fr)}#events .festival-card figcaption{padding:10px 12px;font-size:.85rem}}
