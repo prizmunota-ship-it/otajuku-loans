@@ -18,6 +18,8 @@ export function validateNotes(raw,pages){
   const p=pages.find(p=>p.id===x.sourceId),quote=normalize(x.quote),display=String(x.display||'');
   if(!p||quote.length<12||!normalize(p.text).includes(quote)||!display||display.length>110)continue;
   if(!['current','future','area','risk','target'].includes(x.kind))continue;
+  if(x.kind==='future'&&/推計|予測|見込/.test(display)&&! /対策|推進|誘導|改善|整備|確保|保全/.test(display))x.kind='current';
+  if(x.kind==='area'&&! /促進|推進|誘導|整備|維持|保全|形成|強化|改善|再編|確保|活用|更新|集約|充実/.test(display))x.kind='current';
   const numbers=normalize(display).match(/\d+(?:[.,]\d+)*/g)||[];
   if(numbers.some(n=>!quote.includes(n)))continue;
   if(x.kind!=='current'&&/てほしい|でほしい|べきではないか/.test(quote))continue;
