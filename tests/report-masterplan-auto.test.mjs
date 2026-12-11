@@ -34,3 +34,11 @@ test('official direct PDF override, nested sitemap discovery and robots retained
  await assert.rejects(()=>discover(m,fetcher,'https://city.example.jp/private/p.pdf'),/robots/);
  const nested=await discover(m,fetcher);assert.equal(nested.url,'https://city.example.jp/masterplan');
 });
+test('municipality name inside URL does not masquerade as toshimas plan',async()=>{
+ assert.equal(priority({title:'',url:'https://www.city.itoshima.lg.jp/s026/itoshimasigoto/202301.html'}),0);
+ assert.ok(priority({title:'',url:'https://www.city.itoshima.lg.jp/s021/toshi-plan.html'})>50);
+ const {discover}=await import('../functions/api/masterplan.js');
+ const m={pref:'試験県',city:'試験市',host:'city.example.jp'};
+ const fetcher=async url=>new Response(url.endsWith('robots.txt')?'':url.endsWith('sitemap.xml')?'<urlset>'+Array.from({length:30},(_,i)=>`<url><loc>https://city.example.jp/itoshimasigoto/${i}</loc></url>`).join('')+'<url><loc>https://city.example.jp/toshi-plan.html</loc></url></urlset>':url.endsWith('toshi-plan.html')?'<h1>都市計画マスタープランを改訂しました</h1><main><a href="/p.pdf">全体構想</a></main>':'');
+ assert.equal((await discover(m,fetcher)).url,'https://city.example.jp/toshi-plan.html');
+});

@@ -1,6 +1,6 @@
 import {synthesize} from './report-masterplan-semantic.mjs';
 import {fetchVerified,fingerprint} from './report-masterplan-verified.mjs';
-import {buildStory} from './report-masterplan-story.mjs?v=15.33';
+import {buildStory} from './report-masterplan-story.mjs?v=15.34';
 import {reviewPlan} from './report-masterplan-review.mjs';
 import {needsOCR,createReader} from './report-masterplan-ocr.mjs';
 // Extractive summaries: every displayed statement retains its official PDF/page.
@@ -59,7 +59,7 @@ export async function load(m,onChange=()=>{},{force=false,sourceURL=null,localFi
    let doc;
    try{
     let bytes;
-    if(d.file){if(d.file.size>24*1024*1024)throw new Error('PDFは24MB以内で選んでください');bytes=await d.file.arrayBuffer();}
+    if(d.file){if(d.file.size>48*1024*1024)throw new Error('PDFは48MB以内で選んでください');bytes=await d.file.arrayBuffer();}
     else{const q=new URLSearchParams(params);q.set('document',d.url);const res=await fetch('/api/masterplan?'+q,{signal:AbortSignal.timeout(60000)});if(!res.ok)throw new Error('download');bytes=await res.arrayBuffer();}
     if(d.url)hashes[d.url]=await fingerprint(bytes);
     doc=await pdfjs.getDocument({data:new Uint8Array(bytes),cMapUrl:'/vendor/pdfjs/cmaps/',cMapPacked:true,isEvalSupported:false,verbosity:0}).promise;

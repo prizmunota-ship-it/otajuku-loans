@@ -19,7 +19,8 @@ const plan=/都市計画.{0,8}(?:マスタープラン|基本方針)|都市計�
 export function priority(x){let s=0;const t=x.title+' '+x.url;
  if(plan.test(t))s+=100;
  if(regional.test(t))s+=80;
- if(/master.?plan|toshimas|toshikeikaku.*mp|toshi.*master/i.test(t))s+=55;
+ // Match plan path segments, not the letters inside municipal names (itoshimashi).
+ if(/(?:^|[\s/_.-])(?:master.?plan|toshimas(?:u)?|toshi[-_]?plan|toshikeikaku[^/]*mp|toshi[^/]*master)(?:[\s/_.-]|$)/i.test(t))s+=55;
  if(/toshi.?k[ei]+kaku.*(?:gaiyo|koso)|machi.*(?:keikaku|kekaku).*index/i.test(x.url))s+=10;
  if(/都市計画/.test(x.title))s+=20;
  if(/まちづくり|都市づくり|都市整備|基本方針|基本構想/.test(x.title))s+=25;
@@ -36,7 +37,7 @@ export async function retrieve(url,host,{pdf=false,fetcher=fetch}={}){
   const r=await fetcher(current,{redirect:'manual',signal:AbortSignal.timeout(12000),headers:{'User-Agent':'OtajukuPlanReader/1.0','Accept':pdf?'application/pdf':'text/html,application/xml,text/plain'}});
   if(r.status>=300&&r.status<400){current=safeURL(r.headers.get('location'),host,current);if(!current)throw new Error('external_redirect');continue;}
   if(!r.ok)throw new Error('source_http_'+r.status);
-  const max=pdf?24*1024*1024:4*1024*1024;
+  const max=pdf?48*1024*1024:4*1024*1024;
   if(+(r.headers.get('content-length')||0)>max)throw new Error('source_too_large');
   const reader=r.body.getReader();const chunks=[];let size=0;
   while(true){const {value,done}=await reader.read();if(done)break;size+=value.length;if(size>max){await reader.cancel();throw new Error('source_too_large');}chunks.push(value);}
@@ -124,7 +125,7 @@ export async function onRequest({request,env}){
   }
   const start=u.searchParams.get('source');
   if(start&&!safeURL(start,m.host))return json({error:'official_host_required'},400);
-  const key='masterplan:v2:'+pref+city+(start?':'+start:'');
+  const key='masterplan:v3:'+pref+city+(start?':'+start:'');
   const cached=await env?.ZAIKO_KV?.get(key,'json');if(cached)return json(cached);
   const result=await discover(m,fetch,start);
   await env?.ZAIKO_KV?.put(key,JSON.stringify(result),{expirationTtl:86400});
