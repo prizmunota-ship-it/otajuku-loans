@@ -16,3 +16,6 @@ test('a future city image is never presented as the current baseline',()=>{
  const s=buildStory([{url:'x',page:3,text:'人口減少と高齢化を受け、公共交通を軸に居住と都市機能を集約し、多様な生活様式に対応した都市構造とします。災害リスクを踏まえた居住や土地利用により、まちの防災性が向上しています。'}]);
  assert.ok(s.rows.every(x=>!x.current?.text.includes('構造とします')));assert.equal(s.risks.length,0);
 });
+test('future demographic outlook does not masquerade as current conditions',()=>{
+ const s=buildStory([{url:'x',page:1,text:'今後の20年間は、将来的な人口減少や少子高齢化の更なる進行に備える極めて重要な期間となります。現在の市の人口は10万人で、高齢化と空き家の増加が課題となっています。住宅と生活サービスを拠点に集約するまちづくりを推進します。'}]);assert.ok(s.rows.every(x=>!x.current?.text.includes('今後の')));
+});

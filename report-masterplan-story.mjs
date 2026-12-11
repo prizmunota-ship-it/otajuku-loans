@@ -14,7 +14,7 @@ const exclude=/アンケート|回答者|委員会|国連|SDGs|広域都市計�
 export function concise(text,max=145){
  // Only remove introductions/boilerplate; retain conditions, negation, figures and named places.
  let t=text.replace(/^.*?なんですか\?\s*/, '').replace(/^(?:本市では、|本市においては、|また、|さらに、|このため、|そのため、)/,'').replace(/ことを目指します。$/,'ことを目指す。').replace(/取り組んでいきます。$/,'取り組む。').replace(/推進していきます。$/,'推進する。');
- t=t.replace(/における/g,'の').replace(/することに伴い/g,'することで').replace(/することによって/g,'することで').replace(/に位置づけられている/g,'に位置づけた').replace(/していきます。$/,'する。').replace(/しています。$/,'している。').replace(/を図ります。$/,'を図る。').replace(/を推進します。$/,'を進める。').replace(/としています。$/,'としている。').replace(/が懸念されます。$/,'が懸念される。').replace(/の可能性があります。$/,'の可能性がある。');
+ t=t.replace(/(区域|市街地|住宅地|コミュニティ|シェアサイクル)\s+\d{1,3}(?=\s|[のに内で])/g,'$1').replace(/における/g,'の').replace(/することに伴い/g,'することで').replace(/することによって/g,'することで').replace(/に位置づけられている/g,'に位置づけた').replace(/していきます。$/,'する。').replace(/しています。$/,'している。').replace(/を図ります。$/,'を図る。').replace(/を推進します。$/,'を進める。').replace(/としています。$/,'としている。').replace(/が懸念されます。$/,'が懸念される。').replace(/の可能性があります。$/,'の可能性がある。');
  if(t.length<=max)return t;
  // Do not truncate into a different assertion: retain the complete source when long.
  return t;
@@ -34,7 +34,7 @@ export function buildStory(pages){
  const all=sentences(pages).filter(x=>!exclude.test(x.text)&&!(x.ocr&&x.confidence<55));
  const evidence=x=>x?{...x,display:concise(x.text)}:null;
  const seen=new Set();const score=(x,future)=> (future?action.test(x.text):current.test(x.text))? (x.text.length<=125?8:x.text.length<=160?3:0)+(/\d/.test(x.text)?1:0)+(future&&/方針|目指|推進|誘導/.test(x.text)?3:0):0;
- const pick=(xs,f)=>xs.filter(x=>!seen.has(x.text)&&score(x,f)>0&&(f||(!intent.test(x.text)&&!action.test(x.text)))).sort((a,b)=>score(b,f)-score(a,f))[0];
+ const pick=(xs,f)=>xs.filter(x=>!seen.has(x.text)&&score(x,f)>0&&(f||(!intent.test(x.text)&&!action.test(x.text)&&!/今後|将来|目指|目標/.test(x.text)))).sort((a,b)=>score(b,f)-score(a,f))[0];
  const rows=[];
  for(const theme of themes){
   const xs=all.filter(x=>theme.match.test(x.text));const future=pick(xs,true);if(future)seen.add(future.text);const now=pick(xs.filter(x=>!future||!/(?:駅|地区|真駒内)/.test(x.text)||[...x.text.matchAll(/[一-龠ァ-ヶ]{2,8}(?:駅|地区)|真駒内/g)].some(z=>future.text.includes(z[0]))),false);if(now)seen.add(now.text);
