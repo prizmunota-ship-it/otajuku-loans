@@ -14,12 +14,12 @@ export async function onRequest({request,env}){
   let prompt;
   if(b.action==='read'){
    if(!Array.isArray(b.pages)||!b.pages.length||b.pages.some(p=>typeof p.text!=='string'||p.text.length>6000||new URL(p.url).hostname!==url.hostname)||b.pages.reduce((n,p)=>n+p.text.length,0)>33000)return json({error:'source_size'},400);
-   prompt=`以下の全ページを読み、重要事項を最大12件に統合。各displayは25〜80文字程度で、要点を意味で要約し、具体的な地区名や数字を優先。内容重複を避ける。原文の連続した一節をquoteに必ず転記（改行可）。displayの全数値はquote内にあるものだけ。形式 {"notes":[{"kind":"current|future|area|risk|target","topic":"人口など","display":"簡潔な日本語","sourceId":"ページid","quote":"原文","status":"policy|decided|ongoing"}]}。currentは実情・課題・明示した将来推計、futureは対応する方針、areaは具体的な地名＋何をするか、riskは地域課題、targetは計画目標年。decidedは明示の事業決定、ongoingは実施中と明示の場合のみ。その他policy。資料:\n`+JSON.stringify(b.pages);
+   prompt=`以下の全ページを読み、重要事項を最大12件に統合。各displayは35〜90文字程度。単に「まちづくり」「整備」「強化」だけにせず、何をどう変える方針かを必ず書く。現状と対応策の対を優先。地名の羅列だけのページでなく、具体策が説明されたページを根拠に選ぶ。具体的な地区名や数字を優先。内容重複を避ける。原文の連続した一節をquoteに必ず転記（改行可）。displayの全数値はquote内にあるものだけ。形式 {"notes":[{"kind":"current|future|area|risk|target","topic":"人口など","display":"簡潔な日本語","sourceId":"ページid","quote":"原文","status":"policy|decided|ongoing"}]}。currentは実情・課題・明示した将来推計、futureは対応する方針、areaは具体的な地名＋何をするか、riskは地域課題、targetは計画目標年。decidedは明示の事業決定、ongoingは実施中と明示の場合のみ。その他policy。資料:\n`+JSON.stringify(b.pages);
   }else if(b.action==='compose'){
    if(!Array.isArray(b.notes)||b.notes.length>240)return json({error:'source_size'},400);
    prompt=`以下は原文照合済みのメモ。自治体の全体像が分かるA4一枚に必要なメモ番号だけを選ぶ。重複なし、表示文字合計550字以内。現在の課題とそれに応える方針を対にする。重点地名と具体策を優先。原資料にない関係を作らない。形式 {"target":番号またはnull,"rows":[{"topic":"短いテーマ","current":番号またはnull,"future":番号}],"areas":[番号],"risks":[番号]}。rows最大2、areas最大3、risks最大1。それぞれkind一致必須。\n`+JSON.stringify(b.notes.map((n,id)=>({id,kind:n.kind,topic:n.topic,display:n.display,status:n.status})));
   }else return json({error:'action'},400);
-  const cacheKey='mp-semantic:v1:'+await digest(text);const hit=await env.ZAIKO_KV?.get(cacheKey,'json');if(hit)return json(hit);
+  const cacheKey='mp-semantic:v2:'+await digest(text);const hit=await env.ZAIKO_KV?.get(cacheKey,'json');if(hit)return json(hit);
   // Free account's daily provider limit is a hard stop; never use paid fallbacks.
   const ip=request.headers.get('CF-Connecting-IP')||'unknown';const rate='mp-ai-rate:'+new Date().toISOString().slice(0,10)+':'+await digest(ip);
   const count=+(await env.ZAIKO_KV?.get(rate)||0);if(count>=60)return json({error:'free_limit'},429);
@@ -30,5 +30,5 @@ export async function onRequest({request,env}){
   if(b.action==='read'){const valid=validateNotes(result,b.pages);if(!valid.length&&result.notes?.length)throw new Error('evidence_insufficient');}
   else assemble(result,structuredClone(b.notes));
   await env.ZAIKO_KV?.put(cacheKey,JSON.stringify(result),{expirationTtl:604800});return json(result);
- }catch(e){console.error('masterplan-summary',e.message);return json({error:/limit|quota|neurons|429/i.test(e.message)?'free_limit':'summary_unavailable',code: e.code||'generation_failed', detail:String(e.message).slice(0,300)},503);}
+ }catch(e){console.error('masterplan-summary',e.message);return json({error:/limit|quota|neurons|429/i.test(e.message)?'free_limit':'summary_unavailable',code: e.code||'generation_failed', detail:undefined},503);}
 }
