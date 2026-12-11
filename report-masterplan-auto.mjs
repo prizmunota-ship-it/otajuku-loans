@@ -1,4 +1,5 @@
-import {buildStory} from './report-masterplan-story.mjs?v=15.29';
+import {buildStory} from './report-masterplan-story.mjs?v=15.30';
+import {reviewPlan} from './report-masterplan-review.mjs';
 import {needsOCR,createReader} from './report-masterplan-ocr.mjs';
 // Extractive summaries: every displayed statement retains its official PDF/page.
 import {sentences} from './report-masterplan-text.mjs';
@@ -76,7 +77,7 @@ export async function load(m,onChange=()=>{},{force=false,sourceURL=null,localFi
       }catch(e){failures.push({title:d.title,page:n,reason:'画像読取できず'});if(ocr){await ocr.close();ocr=null;}}
      }
      if(text.replace(/\s/g,'').length>50){readable++;readablePages++;}
-     pages.push({url:d.url,page:n,text,ocr:isOCR,confidence});p.cleanup();
+     pages.push({url:d.url,documentTitle:d.title,page:n,text,ocr:isOCR,confidence});p.cleanup();
      state.progress=`資料 ${i+1}/${source.pdfs.length}・${n}/${doc.numPages}頁 読取済み`;onChange();
 
     }
@@ -85,9 +86,10 @@ export async function load(m,onChange=()=>{},{force=false,sourceURL=null,localFi
   }
   if(states.get(k)!==state||state.cancelled)return;
   if(readablePages===0)pages.push({text:source.text||'',url:source.url,page:0});
-  const summary=summarize(pages),story=buildStory(pages);if(!story.rows.length&&!story.areas.length)throw new Error('資料の本文を十分に読み取れませんでした。');
+  state.progress='原資料全体の現状・方針・地区・数値を整理中';onChange();
+  const review=reviewPlan(pages),summary=summarize(pages),story=buildStory(pages,review);if(!story.rows.length&&!story.areas.length)throw new Error('資料の本文を十分に読み取れませんでした。');
   let qr='';if(window.qrcode&&source.url){const q=window.qrcode(0,'M');q.addData(source.url);q.make();qr=q.createSvgTag({cellSize:2,margin:4,scalable:true});}
-  Object.assign(state,{status:'ready',source,summary,story,pages:readablePages,totalPages,ocrPages,failures,qr,local:!!localFiles});
+  Object.assign(state,{status:'ready',source,summary,story,review,pages:readablePages,totalPages,ocrPages,failures,qr,local:!!localFiles});
  }catch(e){if(states.get(k)===state)Object.assign(state,{status:'error',message:({plan_not_found:'自治体公式サイトで計画本文を特定できませんでした。',robots_disallowed:'公式サイトの自動取得制限があります。',official_host_required:'対象自治体の公式サイトのURLを指定してください。','資料の本文を十分に読み取れませんでした。':'本文を十分に読み取れませんでした。別の公式PDFを選択してください。'})[e.message]||'資料の取得・読取が中断されました。時間をおいて再取得してください。'});}
  finally{if(ocr)await ocr.close();}
  onChange();return state;

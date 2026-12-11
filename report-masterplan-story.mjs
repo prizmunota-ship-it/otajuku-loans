@@ -1,8 +1,8 @@
 // Compact, source-linked statements. No city-specific canned plans or invented projects.
-import {sentences} from './report-masterplan-text.mjs';
+import {reviewPlan} from './report-masterplan-review.mjs';
 const action=/目指|めざ|推進|誘導|進め|図り|図る|努め|取り組|取組|強化します|確保します|形成します|構造とします|検討します/;
 const outlook=/今後|将来|目標|見込み|予測|推計|懸念|可能性|おそれ|恐れ|構造とします/;
-const exclude=/アンケート|回答者|委員会|国連|SDGs|広域都市計画|都市計画区域の|総合計画では|上位計画では|とは、|を以下に示|考え方を示|概念的に示|推進してきました|進めてきました|配置してきました|下記|参照。|と言われています/;
+const exclude=/してほしい|して欲しい|してほしく|していただきたい|してもらいたい|希望します|望みます|という意見|という声|アンケート|回答者|委員会|国連|SDGs|広域都市計画|都市計画区域の|総合計画では|上位計画では|とは、|を以下に示|考え方を示|概念的に示|推進してきました|進めてきました|配置してきました|下記|参照。|と言われています/;
 const themes=[
  {name:'人口・暮らし',now:/人口.*(?:減少|増加)|高齢化|空き家/,future:/生活利便|生活サービス|人口減少|空き家|居住誘導/},
  {name:'交通・移動',now:/交通|バス|鉄道|渋滞|移動/,future:/交通|バス|鉄道|渋滞|移動/},
@@ -23,6 +23,8 @@ export function concise(text){
  // A complete first policy clause can stand alone when the remainder only states its aim.
  const first=t.match(/^(.{15,75}(?:を図り|を進め))、.+を目指す。$/);
  if(first&&!guarded(t))t=first[1].replace(/図り$/,'図る').replace(/進め$/,'進める')+'。';
+ // Separate an explicit present condition from its following forecast.
+ t=t.replace(/^(.{15,80})続いており、今後.+(?:懸念される|見込まれる)。$/,'$1続いている。');
  // Do not cut sentences at a character count: conditions/negation must survive.
  return t;
 }
@@ -43,15 +45,15 @@ function areaDisplay(t){
  if(m&&!guarded(t))return m[1].replace(/させる$/,'させる')+'方針。';
  return t.replace(/、[^、。]{1,45}(?:関係機関と連携し|関係機関との連携を図り)、/,'、');
 }
-export function buildStory(pages){
- const all=sentences(pages).filter(x=>!exclude.test(x.text)&&!(x.ocr&&x.confidence<55)).map(x=>({...x,display:concise(x.text)}));
+export function buildStory(pages,review=reviewPlan(pages)){
+ const all=review.evidence.filter(x=>x.eligible).filter(x=>!exclude.test(x.text)&&!(x.ocr&&x.confidence<55)).map(x=>({...x,display:concise(x.text)}));
  const used=[];const fresh=x=>!used.some(y=>overlaps(x.text,y.text)||overlaps(x.display,y.display));
  const remember=x=>{if(x)used.push(x);return x;};
  const rank=x=>(/\d[\d,]*(?:年|万人|人|%|地域|か所)/.test(x.display)?6:0)+(named(x.display)?3:0)-(x.display.length/35)-(/siryou|sankou/.test(x.url)?8:0);
  const isFuture=x=>/(?:進めます|進める|推進します|推進しています|取組を推進|図ります|図る|目指します|目指す|めざします|検討します|誘導します|確保します|形成します|取り組みます|強化します|構造とします)[^。]{0,6}。$/.test(x.text)&&! /してきました|形成されています|進められています|推進体制|重要です/.test(x.text);
  const rows=[];
  for(const theme of themes){
-  const ns=all.filter(x=>fresh(x)&&x.display.length<=85&&theme.now.test(x.text)&&!action.test(x.text)&&!outlook.test(x.text)&&/減少|増加|高齢|不足|低下|多く|少なく|渋滞|分断|なっています|迎えました/.test(x.text));
+  const ns=all.filter(x=>fresh(x)&&x.display.length<=85&&theme.now.test(x.text)&&!action.test(x.text)&&!outlook.test(x.display)&&/減少|増加|高齢|不足|低下|多く|少なく|渋滞|分断|減便|廃止|なっています|迎えました/.test(x.display));
   const fs=all.filter(x=>fresh(x)&&x.display.length<=90&&theme.future.test(x.text)&&isFuture(x)&&!(theme.name==='人口・暮らし'&&/バスは|鉄道は/.test(x.text)));
   let best=null;
   for(const n of ns)for(const f of fs){
@@ -60,7 +62,7 @@ export function buildStory(pages){
    const modes=['バス','鉄道','渋滞','歩行','自転車'];
    if(theme.name==='交通・移動'&&modes.some(w=>n.text.includes(w))&&!modes.some(w=>n.text.includes(w)&&f.text.includes(w)))continue;
    const shared=['人口減少','高齢','生活','バス','鉄道','渋滞','中心市街地','空き家'].filter(w=>n.text.includes(w)&&f.text.includes(w)).length;
-   if(theme.name==='交通・移動'&&!/不足|減少|少なく|多くありません|低下|渋滞|分断|課題/.test(n.text))continue;
+   if(theme.name==='交通・移動'&&!/不足|減少|少なく|多くありません|低下|渋滞|分断|課題|減便|廃止/.test(n.text))continue;
    const score=rank(n)+rank(f)+shared*4;
    if(!best||score>best.score)best={n,f,score};
   }

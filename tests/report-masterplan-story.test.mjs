@@ -33,3 +33,13 @@ test('compact policy keeps conditions and figures; no arbitrary character trunca
  const original='中央駅周辺では、交通条件が整った場合に限り、生活サービスの充実を図り、高齢者も暮らせるまちを目指します。';assert.ok(concise(original).includes('場合に限り'));assert.ok(concise(original).endsWith('。'));
  const source='本計画は、おおむね20年後の令和27年(2045年)を見据えた計画とすることを基本とし、社会情勢の変化などを踏まえて随時見直していくものとします。';const s=buildStory([{text:source,url:'x',page:1}]);assert.ok(s.target.display.includes('2045年'));
 });
+
+test('resident requests are not facts or adopted municipal policy',()=>{
+ const s=buildStory([{url:'x',page:22,text:'地下鉄延伸等によってバスの運転手不足へ対応したり、清田区と市街部間で通勤や移動が増える仕組みを作ってほしい。バス路線の運行効率化など公共交通ネットワークの維持を推進します。'}]);assert.ok(s.rows.every(x=>!x.current));assert.ok(!JSON.stringify(s).includes('ほしい'));
+});
+test('whole source is inventoried and appendix/opinion never becomes a municipal policy',async()=>{
+ const {reviewPlan}=await import('../report-masterplan-review.mjs');
+ const pages=[{url:'a',page:1,documentTitle:'本編',text:'2021年以降、市の人口は減少し、生活サービスの維持が課題となっています。住宅と生活機能の集約を推進します。'}, {url:'b',page:2,documentTitle:'資料編 市民意見',text:'北町駅では全てのバス路線の増便と交通施設の拡大を進めます。'}];
+ const r=reviewPlan(pages);assert.equal(r.pageCount,2);assert.equal(r.documents.length,2);assert.ok(r.evidence.some(x=>!x.eligible&&x.role==='reference'));
+ const s=buildStory(pages,r);assert.ok(!JSON.stringify(s).includes('北町駅'));
+});
