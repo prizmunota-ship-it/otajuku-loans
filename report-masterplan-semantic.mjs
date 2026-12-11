@@ -18,8 +18,9 @@ export function validateNotes(raw,pages){
   const p=pages.find(p=>p.id===x.sourceId),quote=normalize(x.quote),display=String(x.display||'');
   if(!p||quote.length<12||!normalize(p.text).includes(quote)||!display||display.length>110)continue;
   if(!['current','future','area','risk','target'].includes(x.kind))continue;
-  if(x.kind==='future'&&/推計|予測|見込/.test(display)&&! /対策|推進|誘導|改善|整備|確保|保全/.test(display))x.kind='current';
-  if(x.kind==='area'&&! /促進|推進|誘導|整備|維持|保全|形成|強化|改善|再編|確保|活用|更新|集約|充実/.test(display))x.kind='current';
+  if(['future','risk'].includes(x.kind)&&/推計|予測|見込/.test(display)&&! /対策|推進|誘導|改善|整備|確保|保全/.test(display))x.kind='current';
+  if(x.kind==='current'&&/推進|誘導|目指|めざ|検討|整備を進め|確保する|形成を図/.test(display))x.kind='future';
+  if(x.kind==='area'&&! /促進|推進|誘導|整備|維持|保全|形成|強化|改善|再編|確保|活用|更新|集約|集積|連携|再生|活性|充実/.test(display))x.kind='current';
   const numbers=normalize(display).match(/\d+(?:[.,]\d+)*/g)||[];
   if(numbers.some(n=>!quote.includes(n)))continue;
   if(x.kind!=='current'&&/てほしい|でほしい|べきではないか/.test(quote))continue;
@@ -57,5 +58,7 @@ export async function synthesize(source,pages,onProgress=()=>{}){
  const checked=validateNotes(audit,refs);
  if(checked.length!==items.length||items.some((x,id)=>!checked.some(y=>y.id===id)))throw new Error('evidence_insufficient');
  items.forEach((x,id)=>{const n=checked.find(y=>y.id===id);Object.assign(x,n);if(story.areas.includes(x))x.display=(x.status==='decided'?'【決定済み】':x.status==='ongoing'?'【推進中】':'【方針】')+x.display;});
+ for(const row of story.rows){if(row.current?.kind==='future'||row.current?.kind==='area')row.current=null;}
+ story.risks=story.risks.filter(x=>x.kind==='risk');
  return story;
 }
