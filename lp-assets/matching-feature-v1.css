@@ -1,0 +1,21 @@
+#tools .matching-feature{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+#tools .matching-copy p{margin:0;padding:20px 26px 26px;color:#363b43;font-size:1.125rem;line-height:1.9}
+#tools .matching-flow{min-width:0;padding:24px 26px;background:#f3f7fb;border-inline-start:1px solid #d4dde7}
+#tools .matching-flow p{margin:0 0 14px;color:#00204d;font-weight:800}
+#tools .matching-flow ol{margin:0;padding:0;list-style:none;counter-reset:matching;display:grid;gap:8px}
+#tools .matching-flow li{counter-increment:matching;display:grid;grid-template-columns:2rem minmax(0,1fr);align-items:center;gap:8px;padding:8px 10px;background:#fff;color:#00204d;border:1px solid #d4dde7;border-radius:4px;font-size:.95rem;line-height:1.55}
+#tools .matching-flow li::before{content:counter(matching,decimal-leading-zero);font-weight:800;color:#00204d;text-align:center;background:#fff000;border-radius:2px}
+#tools .matching-flow small{display:block;margin-top:12px;color:#514d62;line-height:1.65}
+@media(max-width:760px){#tools .matching-feature{grid-template-columns:minmax(0,1fr)}#tools .matching-copy p,#tools .matching-flow{padding:18px 20px}#tools .matching-flow{border-inline-start:0;border-block-start:1px solid #d4dde7}}
+#tools .matching-example{margin:0 26px 24px;border:1px solid #d4dde7}
+#tools .matching-example img{display:block;margin:0;width:100%;height:auto}
+#tools .matching-flow .matching-sample-note{margin:18px 0 0;color:#514d62;font-size:.9rem;line-height:1.65;font-weight:400}
+@media(max-width:760px){#tools .matching-example{margin:0 20px 18px}}
+@media(min-width:761px){
+#tools .matching-feature{grid-template-areas:"heading preview" "summary preview" "flow preview";grid-template-rows:auto auto 1fr;align-items:start}
+#tools .matching-copy{display:contents}
+#tools .matching-copy .screen-card-heading{grid-area:heading}
+#tools .matching-copy p{grid-area:summary}
+#tools .matching-example{grid-area:preview;margin:24px;align-self:center}
+#tools .matching-flow{grid-area:flow;border-inline-start:0;border-block-start:1px solid #d4dde7;align-self:stretch}
+}
