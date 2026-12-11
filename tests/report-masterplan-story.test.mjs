@@ -1,0 +1,18 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {buildStory} from '../report-masterplan-story.mjs';
+import {needsOCR} from '../report-masterplan-ocr.mjs';
+test('pairs evidence by theme, preserves conditional future, names and figures',()=>{
+ const pages=[{url:'https://official.jp/p.pdf',page:5,text:'市の人口は2020年の12万人から減少し、高齢化と空き家の増加が課題となっています。2040年を目標年次として、高齢者の生活利便性を高めるため住宅と生活機能の集約を推進します。西町駅周辺地区では、交通条件が整った場合に限り、住宅や商業機能の誘導を進めます。'}];
+ const s=buildStory(pages);assert.ok(s.rows.some(x=>x.current?.text.includes('12万人')));assert.ok(s.areas.some(x=>x.display.includes('場合に限り')));assert.ok(s.areas.some(x=>x.display.includes('西町駅')));assert.equal(s.areas[0].page,5);
+});
+test('does not invent missing baseline or treat historical development as future',()=>{
+ const s=buildStory([{url:'x',page:1,text:'本市ではこれまで、鉄道駅を中心に住宅地と公共施設を計画的に配置してきました。中央駅地区において、歩行者が安心できる交通環境の改善を推進します。'}]);assert.ok(s.rows.every(x=>!x.current));assert.ok(s.rows.every(x=>!x.future?.text.includes('してきました')));
+});
+test('OCR required for scan, not readable Japanese; low confidence omitted',()=>{
+ assert.ok(needsOCR(''));assert.ok(needsOCR('�'.repeat(100)));assert.equal(needsOCR('都市の将来像と人口減少への取組。'.repeat(10)),false);
+ assert.deepEqual(buildStory([{text:'本市では人口減少と空き家の増加が深刻な課題となっています。',url:'x',page:1,ocr:true,confidence:20}]).rows,[]);
+});
+test('a future city image is never presented as the current baseline',()=>{
+ const s=buildStory([{url:'x',page:3,text:'人口減少と高齢化を受け、公共交通を軸に居住と都市機能を集約し、多様な生活様式に対応した都市構造とします。災害リスクを踏まえた居住や土地利用により、まちの防災性が向上しています。'}]);
+ assert.ok(s.rows.every(x=>!x.current?.text.includes('構造とします')));assert.equal(s.risks.length,0);
+});

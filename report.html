@@ -173,9 +173,12 @@ table.lst tr.own td{background:#dcfce7;font-weight:800;}
  .printsheet:last-child{page-break-after:auto;}
 }
 .mp-comparison{display:grid;grid-template-columns:1fr 1fr;gap:14px}.mp-auto h3{margin:10px 0 5px;font-size:15px}.mp-extract{font-size:12px;line-height:1.6;margin:5px 0}.mp-auto .mp-source-print{display:flex;align-items:center;gap:10px;overflow-wrap:anywhere;font-size:9px}.mp-auto .mp-source-print svg{width:65px;height:65px;flex-shrink:0}.mp-auto .lead{font-size:17px}.mp-auto .note{font-size:10px}@media(max-width:600px){.mp-comparison{grid-template-columns:1fr}.mp-extract{font-size:14px}}@media print{.mp-auto{font-size:11px}.mp-auto .mp-comparison{grid-template-columns:1fr 1fr}.mp-auto .mp-extract{font-size:11px;line-height:1.4}.mp-auto h3{margin:7px 0 3px}.mp-auto .mp-diagram{margin:8px 0}}
+
+.mp-story-head,.mp-comparison{display:grid;grid-template-columns:1fr 1fr;gap:14px}.mp-story-head{background:#143e50;color:white;padding:8px 10px;font-size:13px}.mp-story-row{border-bottom:1px solid #d9e2e4;padding:5px 9px}.mp-story-row h3{color:#156f75;font-size:12px;margin:0 0 3px}.mp-story-row .mp-comparison{font-size:14px;line-height:1.5}.mp-comparison>div:nth-child(2){background:#edf7f5;padding:4px 7px}.mp-target{font-size:12px;background:#fff5d8;padding:7px;margin:6px 0}.mp-areas p,.mp-cautions p{font-size:14px;line-height:1.5;margin:4px 0}.mp-status{font-size:10px;border-top:1px solid #ddd;padding-top:6px;margin-top:7px}.mp-ref{font-size:9px;white-space:nowrap}.mp-tools{font-size:12px;margin-top:8px}.mp-tools input{max-width:100%;padding:6px}.mp-tools label{display:block;margin:6px 0}.mp-tools summary{cursor:pointer}.mp-scope{font-size:10px}.mp-auto{overflow-wrap:anywhere}@media print{.mp-tools{display:none!important}.mp-story-row .mp-comparison,.mp-areas p,.mp-cautions p{font-size:12.5px}.mp-auto h2{font-size:21px}.mp-auto .lead{font-size:14px}.mp-target{font-size:10px}}
+@media screen and (max-width:600px){.mp-story-head{display:none}.mp-story-row .mp-comparison{grid-template-columns:1fr;gap:6px}.mp-story-row .mp-comparison>div:before{display:block;font-weight:700;color:#156f75;margin-bottom:3px}.mp-story-row .mp-comparison>div:first-child:before{content:"いまの状況"}.mp-story-row .mp-comparison>div:nth-child(2):before{content:"目指す将来"}}
 </style></head><body>
 <div class="wrap">
-<div class="appbar"><div class="lg">🌻 太田塾</div><div class="tg">物件補足レポート</div><div class="tg" style="margin-left:auto;font-weight:800;color:#0f766e">v15.26</div></div>
+<div class="appbar"><div class="lg">🌻 太田塾</div><div class="tg">物件補足レポート</div><div class="tg" style="margin-left:auto;font-weight:800;color:#0f766e">v15.27</div></div>
 
 <div id="inappwarn" style="display:none;background:#fef2f2;border:1.5px solid #fca5a5;border-radius:10px;padding:10px 13px;margin-bottom:12px;font-size:12.5px;line-height:1.8;color:#991b1b;font-weight:700">
   ⚠️ いまLINEなどの<b>アプリ内ブラウザ</b>で開いています。このままだと<b>印刷・PDF保存ができません</b >。<br>
@@ -295,7 +298,7 @@ table.lst tr.own td{background:#dcfce7;font-weight:800;}
 <script src="/report-municipalities.js?v=1"></script>
 <script src="/report-masterplan.js?v=5"></script>
 <script src="/vendor/qrcode.js"></script>
-<script type="module" src="/report-masterplan-auto.mjs?v=1"></script>
+<script type="module" src="/report-masterplan-auto.mjs?v=2"></script>
 <script>
 /* ============ 共通 ============ */
 const STRUCT={wood:{name:"木造",rebuild:150000,useful:22},lgs:{name:"軽量鉄骨造",rebuild:150000,useful:27},steel:{name:"鉄骨造",rebuild:180000,useful:34},rc:{name:"RC",rebuild:200000,useful:47},src:{name:"SRC",rebuild:200000,useful:47}};

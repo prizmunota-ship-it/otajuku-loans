@@ -26,3 +26,11 @@ test('do not mistake a higher-level regional plan target for the city plan',()=>
  const s=summarize([{url:'x',page:1,text:'目標年次は2035年とし、仙塩広域都市計画区域の整備の方針を定めるものです。市の本計画は2030年を目標年として、公共交通を軸とするまちづくりを進めます。'}]);
  assert.ok(s.future.some(x=>x.text.includes('2030年')));assert.ok(s.future.every(x=>!x.text.includes('2035年')));
 });
+test('official direct PDF override, nested sitemap discovery and robots retained',async()=>{
+ const {discover}=await import('../functions/api/masterplan.js');
+ const m={pref:'試験県',city:'試験市',host:'city.example.jp'};
+ const fetcher=async url=>new Response(url.endsWith('robots.txt')?'User-agent: *\nDisallow: /private/\nSitemap: https://city.example.jp/sitemap.xml':url.endsWith('sitemap.xml')?'<sitemapindex><sitemap><loc>https://city.example.jp/sub.xml</loc></sitemap></sitemapindex>':url.endsWith('sub.xml')?'<urlset><url><loc>https://city.example.jp/masterplan</loc></url></urlset>':url.endsWith('masterplan')?'<h1>都市計画マスタープラン</h1><main><a href="/p.pdf">本編</a></main>':'<h1>試験市</h1>');
+ const direct=await discover(m,fetcher,'https://city.example.jp/p.pdf');assert.equal(direct.pdfs[0].url,'https://city.example.jp/p.pdf');
+ await assert.rejects(()=>discover(m,fetcher,'https://city.example.jp/private/p.pdf'),/robots/);
+ const nested=await discover(m,fetcher);assert.equal(nested.url,'https://city.example.jp/masterplan');
+});

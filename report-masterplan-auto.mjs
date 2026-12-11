@@ -1,3 +1,5 @@
+import {buildStory} from './report-masterplan-story.mjs';
+import {needsOCR,createReader} from './report-masterplan-ocr.mjs';
 // Extractive summaries: every displayed statement retains its official PDF/page.
 export function sentences(pages){
  const frequency=new Map();
@@ -7,11 +9,11 @@ export function sentences(pages){
   const lines=p.text.normalize('NFKC').split('\n').map(x=>x.trim()).filter(x=>x&&!(/^[-–]\s*\d+\s*[-–]$/.test(x))&&!(x.length<45&&frequency.get(x)>Math.max(3,pages.length*.12)));
   let text=lines.join(' ').replace(/([\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}])\s+(?=[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}])/gu,'$1');
   for(let s of text.split(/(?<=[。！？])|[●■◆○]/)){
-   s=s.replace(/\s+/g,' ').trim().replace(/^.*[>〉】]\s*/, '').replace(/^図\s*[\d-]+.*?目標年次(?=本計画)/,'');
+   s=s.replace(/^ら(?=[一-龠])/,'').replace(/\s+/g,' ').trim().replace(/^.*[>〉】]\s*/, '').replace(/^図\s*[\d-]+.*?目標年次(?=本計画)/,'');
    if(s.length<30||s.length>220||/\.{4,}|…{2,}|目次|無断転載|お問い合わせ|電話番号|国連|アジェンダ|国際目標|重複回答|国勢調査.*算出|第1章第2章|整理します|以下のとおり/.test(s))continue;
    if(!/[。！？]$/.test(s)||/^[)）、]/.test(s))continue;
    if(/(.{6,})\1/.test(s))continue;
-   out.push({text:s,url:p.url,page:p.page});
+   out.push({text:s,url:p.url,page:p.page,ocr:p.ocr,confidence:p.confidence});
   }
  }
  return out;
@@ -30,59 +32,87 @@ const escape=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>'
 const states=new Map();
 const key=m=>m.pref+m.city;
 export function getState(m){return states.get(key(m));}
+const sourceControls=()=>`<details class="mp-tools scronly"><summary>資料の変更・読み込み</summary><label>自治体公式ページのURL <input id="mp-source-url" type="url" placeholder="https://…"></label><button type="button" onclick="window.useMasterPlanURL()">この資料で作成</button><label>公式PDFを選択（複数可）<input type="file" accept="application/pdf" multiple onchange="window.useMasterPlanFiles(this.files)"></label><small>端末内で読取。対象自治体の最新資料を選んでください。</small></details>`;
 export function render(m,state){
- if(!state||state.status==='loading')return `<div class="paper masterplan-paper"><h2>都市計画マスタープラン</h2><div class="lead">${escape(m.city)}</div><p role="status">公式資料を取得・読取中…${escape(state?.progress||'')}</p></div>`;
- if(state.status==='error')return `<div class="paper masterplan-paper"><h2>都市計画マスタープラン</h2><div class="lead">${escape(m.city)}</div><p>公式資料の自動取得が完了しませんでした。</p><p class="note">${escape(state.message)}</p><button type="button" onclick="window.retryMasterPlan()">再取得</button><p><a href="${escape(window.ReportMasterPlan.searchUrl(m))}" target="_blank" rel="noopener">公式資料を探す ↗</a></p></div>`;
- const {source,summary,pages,failures}=state;
- const list=(items)=>items.length?items.map(x=>`<p class="mp-extract">${escape(x.text)} <a href="${escape(x.url)}${x.page?'#page='+x.page:''}" target="_blank" rel="noopener">${x.page?'p.'+x.page:'公式本文'} ↗</a></p>`).join(''):'<p class="note">本文から確認できませんでした。</p>';
- return `<div class="paper masterplan-paper mp-auto"><h2>都市計画マスタープラン</h2><div class="lead">${escape(source.title)}</div><div class="mp-scope">${escape(m.city)}全体の計画｜公式資料の要点抜粋（個別物件の区域該当は未判定）</div>
- <div class="mp-diagram"><b>現在の状況</b><span>→</span><b>目指す将来</b><span>→</span><b>具体的な地域・方針</b></div>
- <div class="mp-comparison"><section><h3>現状</h3>${list(summary.current)}</section><section><h3>将来の目標・方針</h3>${list(summary.future)}</section></div>
- <section><h3>重点エリア・取組の方針</h3>${list(summary.areas)}</section>
- <section class="mp-cautions"><h3>課題・注意点</h3>${list(summary.risks)}</section>
- <section><h3>実施決定済みの事業</h3><p class="note">別途の決定資料は未確認。上記の方針を事業決定とは扱いません。</p></section>
- <a class="gbtn" href="${escape(source.url)}" target="_blank" rel="noopener">実際のマスタープランはこちら ↗</a>
- <div class="mp-source-print">${state.qr||''}<span>${escape(source.url)}</span></div>
- <div class="note">確認 ${escape(source.checkedAt)}｜${pages}頁読取${failures.length||source.omitted?'・一部未取得':''}。原文を短く抜粋しています。${failures.length?'未取得：'+escape(failures.length+'資料（画像のみのPDF等）'):''}</div></div>`;
+ if(!state||state.status==='loading')return `<div class="paper masterplan-paper"><h2>都市計画マスタープラン</h2><div class="lead">${escape(m.city)}</div><p role="status">${escape(state?.progress||'公式資料を取得中…')}</p><p class="note">画像の資料は文字を読み取るため時間がかかります。</p><button type="button" onclick="window.cancelMasterPlan()">中止</button></div>`;
+ if(state.status==='error')return `<div class="paper masterplan-paper"><h2>都市計画マスタープラン</h2><div class="lead">${escape(m.city)}</div><p>${escape(state.message)}</p><button type="button" onclick="window.retryMasterPlan()">再取得</button><p><a href="${escape(window.ReportMasterPlan.searchUrl(m))}" target="_blank" rel="noopener">公式資料を探す ↗</a></p>${sourceControls()}</div>`;
+ const {source,story,pages,failures}=state;
+ const item=x=>x?`<span>${escape(x.display)}</span>${x.url?` <a class="mp-ref" href="${escape(x.url)}#page=${x.page}" target="_blank" rel="noopener">${x.page?'p.'+x.page:'原文'}↗</a>`:''}`:'<span class="note">資料内で確認できず</span>';
+ const link=source.url?`<a class="gbtn" href="${escape(source.url)}" target="_blank" rel="noopener">実際のマスタープランはこちら ↗</a><div class="mp-source-print">${state.qr||''}<span>${escape(source.url)}</span></div>`:'<p class="note">原資料：端末で選択したPDF</p>';
+ return `<div class="paper masterplan-paper mp-auto"><h2>${escape(m.city)}｜これからのまちづくり</h2><div class="lead">${escape(source.title)}</div>
+ <div class="mp-scope">${source.planKind==='regional'?'都市計画区域全体の方針（市単独の計画ではありません）。':'市町村全体の方針。'}個別物件への該当は原図で確認。</div>
+ ${story.target?`<div class="mp-target">🗓 ${item(story.target)}</div>`:''}
+ <div class="mp-story-head"><b>いまの状況</b><b>→　目指す将来・変えていくこと</b></div>
+ ${story.rows.map(r=>`<section class="mp-story-row"><h3>${escape(r.topic)}${r.headline?`｜${escape(r.headline)}`:''}</h3><div class="mp-comparison"><div>${item(r.current)}</div><div>${item(r.future)}</div></div></section>`).join('')}
+ <section class="mp-areas"><h3>📍 具体的なエリア・取組</h3>${story.areas.length?story.areas.map(x=>`<p>${item(x)}</p>`).join(''):'<p class="note">具体的な地区名を確認できませんでした。</p>'}</section>
+ ${story.risks.length?`<section class="mp-cautions"><h3>課題・注意点</h3>${story.risks.map(x=>`<p>${item(x)}</p>`).join('')}</section>`:''}
+ <div class="mp-status"><b>構想・方針：</b>上記の取組　｜　<b>実施決定：</b>別途の決定資料は未確認</div>
+ ${link}<div class="note">確認 ${escape(source.checkedAt)}｜${pages}頁読取（画像読取 ${state.ocrPages||0}頁）${failures.length||source.omitted?'・一部未読取':''}${state.local?'｜選択資料の自治体・版を要確認':''}</div>${sourceControls()}</div>`;
 }
-export async function load(m,onChange=()=>{},{force=false}={}){
+export async function load(m,onChange=()=>{},{force=false,sourceURL=null,localFiles=null}={}){
  const k=key(m);if(states.has(k)&&!force)return states.get(k);
  const state={status:'loading',progress:''};states.set(k,state);onChange();
- const params=new URLSearchParams({pref:m.pref,city:m.city});
+ const params=new URLSearchParams({pref:m.pref,city:m.city});if(sourceURL)params.set('source',sourceURL);
+ let ocr=null;
  try{
-  const r=await fetch('/api/masterplan?'+params,{signal:AbortSignal.timeout(180000)});const source=await r.json();
-  if(!r.ok)throw new Error(source.error||'資料を取得できませんでした');
-  if(states.get(k)!==state)return;
+  let source;
+  if(localFiles){
+   if(!localFiles.length||localFiles.length>30)throw new Error('file_count');
+   source={title:m.city+' 都市計画マスタープラン（選択資料）',url:'',checkedAt:new Date().toLocaleDateString('sv-SE'),pdfs:Array.from(localFiles).map(file=>({file,title:file.name,url:''})),omitted:false};
+  }else{
+   const r=await fetch('/api/masterplan?'+params,{signal:AbortSignal.timeout(180000)});source=await r.json();
+   if(!r.ok)throw new Error(source.error||'資料を取得できませんでした');
+  }
+  if(states.get(k)!==state||state.cancelled)return;
   const pdfjs=await import('/vendor/pdfjs/build/pdf.mjs');pdfjs.GlobalWorkerOptions.workerSrc='/vendor/pdfjs/build/pdf.worker.mjs';
-  const pages=[],failures=[];let readablePages=0;
+  const pages=[],failures=[];let readablePages=0,ocrPages=0,totalPages=0;
   for(let i=0;i<source.pdfs.length;i++){
    const d=source.pdfs[i];state.progress=`（資料 ${i+1}/${source.pdfs.length}）`;onChange();
    let doc;
    try{
-    const q=new URLSearchParams(params);q.set('document',d.url);
-    const res=await fetch('/api/masterplan?'+q,{signal:AbortSignal.timeout(60000)});if(!res.ok)throw new Error('download');
-    doc=await pdfjs.getDocument({data:new Uint8Array(await res.arrayBuffer()),cMapUrl:'/vendor/pdfjs/cmaps/',cMapPacked:true,isEvalSupported:false,verbosity:0}).promise;
+    let bytes;
+    if(d.file){if(d.file.size>24*1024*1024)throw new Error('PDFは24MB以内で選んでください');bytes=await d.file.arrayBuffer();}
+    else{const q=new URLSearchParams(params);q.set('document',d.url);const res=await fetch('/api/masterplan?'+q,{signal:AbortSignal.timeout(60000)});if(!res.ok)throw new Error('download');bytes=await res.arrayBuffer();}
+    doc=await pdfjs.getDocument({data:new Uint8Array(bytes),cMapUrl:'/vendor/pdfjs/cmaps/',cMapPacked:true,isEvalSupported:false,verbosity:0}).promise;
     if(doc.numPages>600)throw new Error('page_limit');
     let readable=0;
     for(let n=1;n<=doc.numPages;n++){
-     const p=await doc.getPage(n);const content=await p.getTextContent();
-     const text=content.items.map(x=>x.str+(x.hasEOL?'\n':' ')).join('');
+     if(states.get(k)!==state||state.cancelled)return;
+     const p=await doc.getPage(n);const content=await p.getTextContent();totalPages++;
+     let text=content.items.map(x=>x.str+(x.hasEOL?'\n':' ')).join(''),isOCR=false,confidence=100;
+     if(needsOCR(text)){
+      const progress=`資料 ${i+1}/${source.pdfs.length}・${n}/${doc.numPages}頁の画像読取`;
+      state.ocrProgressLabel=progress;state.progress=progress;onChange();
+      try{
+       if(!ocr)ocr=await createReader(percent=>{state.progress=state.ocrProgressLabel+' '+percent+'%';onChange();});
+       let timer;const result=await Promise.race([ocr.read(p),new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error('ocr_timeout')),90000);})]).finally(()=>clearTimeout(timer));
+       text=result.text;confidence=result.confidence;isOCR=true;ocrPages++;
+       if(confidence<55){failures.push({title:d.title,page:n,reason:'画像文字の精度不足'});text='';}
+      }catch(e){failures.push({title:d.title,page:n,reason:'画像読取できず'});if(ocr){await ocr.close();ocr=null;}}
+     }
      if(text.replace(/\s/g,'').length>50){readable++;readablePages++;}
-     pages.push({url:d.url,page:n,text});p.cleanup();
+     pages.push({url:d.url,page:n,text,ocr:isOCR,confidence});p.cleanup();
+     state.progress=`資料 ${i+1}/${source.pdfs.length}・${n}/${doc.numPages}頁 読取済み`;onChange();
+
     }
     if(!readable)failures.push({...d,reason:'画像のみ・文字を読取できません'});
    }catch(e){failures.push({...d,reason:e.message});}finally{if(doc)await doc.destroy();}
   }
-  if(states.get(k)!==state)return;
-  if(readablePages===0)pages.push({text:source.text,url:source.url,page:0});
-  const summary=summarize(pages);if(Object.values(summary).flat().length<3)throw new Error('資料の本文を十分に読み取れませんでした。');
-  let qr='';if(window.qrcode){const q=window.qrcode(0,'M');q.addData(source.url);q.make();qr=q.createSvgTag({cellSize:2,margin:4,scalable:true});}
-  Object.assign(state,{status:'ready',source,summary,pages:readablePages,failures,qr});
- }catch(e){if(states.get(k)===state)Object.assign(state,{status:'error',message:({plan_not_found:'自治体公式サイトで計画本文を特定できませんでした。',robots_disallowed:'公式サイトの自動取得制限があります。'})[e.message]||'資料の取得・読取が中断されました。時間をおいて再取得してください。'});}
+  if(states.get(k)!==state||state.cancelled)return;
+  if(readablePages===0)pages.push({text:source.text||'',url:source.url,page:0});
+  const summary=summarize(pages),story=buildStory(pages);if(!story.rows.length)throw new Error('資料の本文を十分に読み取れませんでした。');
+  let qr='';if(window.qrcode&&source.url){const q=window.qrcode(0,'M');q.addData(source.url);q.make();qr=q.createSvgTag({cellSize:2,margin:4,scalable:true});}
+  Object.assign(state,{status:'ready',source,summary,story,pages:readablePages,totalPages,ocrPages,failures,qr,local:!!localFiles});
+ }catch(e){if(states.get(k)===state)Object.assign(state,{status:'error',message:({plan_not_found:'自治体公式サイトで計画本文を特定できませんでした。',robots_disallowed:'公式サイトの自動取得制限があります。',official_host_required:'対象自治体の公式サイトのURLを指定してください。','資料の本文を十分に読み取れませんでした。':'本文を十分に読み取れませんでした。別の公式PDFを選択してください。'})[e.message]||'資料の取得・読取が中断されました。時間をおいて再取得してください。'});}
+ finally{if(ocr)await ocr.close();}
  onChange();return state;
 }
 if(typeof window!=='undefined'){
  window.ReportMasterPlanAuto={getState,load,render};
+ window.cancelMasterPlan=()=>{const m=window.ReportMasterPlan.municipality(document.getElementById('report').dataset.masterplanAddress||window._lastTitle);const s=m&&states.get(key(m));if(s){s.cancelled=true;s.status='error';s.message='読取を中止しました。';window.syncMasterPlanSection();}};
+ const active=()=>window.ReportMasterPlan.municipality(document.getElementById('report').dataset.masterplanAddress||window._lastTitle);
+ window.useMasterPlanURL=()=>{const m=active(),url=document.getElementById('mp-source-url').value.trim();if(m&&url)load(m,()=>window.syncMasterPlanSection(),{force:true,sourceURL:url});};
+ window.useMasterPlanFiles=files=>{const m=active();if(m&&files.length)load(m,()=>window.syncMasterPlanSection(),{force:true,localFiles:Array.from(files)});};
  window.retryMasterPlan=()=>{const report=document.getElementById('report');const m=window.ReportMasterPlan.municipality(report.dataset.masterplanAddress||window._lastTitle);if(m)load(m,()=>window.syncMasterPlanSection(),{force:true});};
  if(window.syncMasterPlanSection)window.syncMasterPlanSection();
 }

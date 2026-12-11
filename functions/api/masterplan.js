@@ -2,6 +2,7 @@
 import '../../report-municipalities.js';
 const rows=globalThis.ReportMunicipalities;
 const seeds={
+ '大阪府大阪市':'https://www.city.osaka.lg.jp/toshikeikaku/page/0000611512.html',
  '北海道札幌市':'https://www.city.sapporo.jp/s360/11546.html',
  '福岡県北九州市':'https://www.city.kitakyushu.lg.jp/contents/07900278.html',
  '福岡県福岡市':'https://www.city.fukuoka.lg.jp/jutaku-toshi/toshikeikaku/machi/toshikeikaku-mp.html',
@@ -13,14 +14,20 @@ export function safeURL(value,host,base){
 }
 export function plain(s){return String(s).replace(/<(script|style|nav|header|footer)\b[^>]*>[\s\S]*?<\/\1>/gi,'').replace(/<[^>]+>/g,' ').replace(/&nbsp;|&#160;/g,' ').replace(/&amp;/g,'&').replace(/&quot;/g,'"').replace(/&#(\d+);/g,(_,n)=>String.fromCharCode(+n)).replace(/\s+/g,' ').trim();}
 export function links(html,base,host){return [...html.matchAll(/<a\b[^>]*href\s*=\s*["']([^"']+)["'][^>]*>([\s\S]*?)<\/a>/gi)].map(m=>({url:safeURL(m[1].replace(/&amp;/g,'&').replace(/^http:\/\//,'https://'),host,base),title:plain(m[2])})).filter(x=>x.url);}
+const regional=/都市計画区域.*(?:整備.*開発.*保全|マスタープラン)/;
 const plan=/都市計画.{0,8}(?:マスタープラン|基本方針)|都市計画に関する基本的な方針/;
 export function priority(x){let s=0;const t=x.title+' '+x.url;
  if(plan.test(t))s+=100;
+ if(regional.test(t))s+=80;
  if(/master.?plan|toshimas|toshikeikaku.*mp|toshi.*master/i.test(t))s+=55;
- if(/toshi.?k[ei]+kaku.*(?:index|gaiyo|koso)|machi.*(?:keikaku|kekaku).*index/i.test(t))s+=20;
+ if(/toshi.?k[ei]+kaku.*(?:gaiyo|koso)|machi.*(?:keikaku|kekaku).*index/i.test(x.url))s+=10;
+ if(/都市計画/.test(x.title))s+=20;
+ if(/まちづくり|都市づくり|都市整備|基本方針|基本構想/.test(x.title))s+=25;
+ if(/サイトマップ/.test(x.title))s+=30;
+ if(/手続|申請|制限|審議会|議事|新着情報|ご意見|要望/.test(x.title))s-=20;
  if(/都市計画|都市づくり|まちづくり|都市整備|計画・|計画一覧/.test(t))s+=15;
  if(/市政|行政|政策|sitemap|サイトマップ/.test(t))s+=5;
- if(/素案|原案|案について|パブリック|議事|委員会|審議会|策定過程|募集|旧計画|前計画/.test(t))s-=80;
+ if(/素案|原案|案について|パブリック|議事|委員会|審議会|策定過程|募集|旧計画|前計画/.test(t))s-=200;
  return s;
 }
 export async function retrieve(url,host,{pdf=false,fetcher=fetch}={}){
@@ -49,35 +56,47 @@ export function blocked(path,robots){
   const d=/^disallow:\s*(.+)/i.exec(l);if(applicable&&d){const pattern=d[1].trim().replace(/[.+?^{}()|[\]\\]/g,'\\$&').replace(/\*/g,'.*');try{if(new RegExp('^'+pattern).test(path))denied.push(pattern);}catch{}}}
  return denied.length>0;
 }
-export async function discover(m,fetcher=fetch){
+export async function discover(m,fetcher=fetch,startURL=null){
  const root='https://'+m.host;let robots='';
  try{robots=(await retrieve(root+'/robots.txt',m.host,{fetcher})).html;}catch(e){if(/source_http_(401|403|429)/.test(e.message))throw e;}
  const read=async u=>{if(blocked(new URL(u).pathname,robots))throw new Error('robots_disallowed');return retrieve(u,m.host,{fetcher});};
  const queue=[];const seen=new Set();const candidates=[];
+ if(startURL){const url=safeURL(startURL,m.host);if(!url)throw new Error('official_host_required');
+  if(blocked(new URL(url).pathname,robots))throw new Error('robots_disallowed');
+  if(/\.pdf(?:\?|$)/i.test(url))return {url,title:m.city+' 都市計画マスタープラン（指定資料）',text:'',pdfs:[{url,title:'指定した公式PDF'}],omitted:false,municipality:m,checkedAt:new Date().toISOString().slice(0,10),method:'official-document-extract'};
+  queue.push({url,title:'都市計画マスタープラン',score:300});}
  if(seeds[m.pref+m.city])queue.push({url:seeds[m.pref+m.city],title:'都市計画マスタープラン',score:200});
  queue.push({url:root+'/',title:'',score:1});
  // XML sitemaps permit discovery even if the homepage does not link directly to plans.
  const maps=[...robots.matchAll(/^sitemap:\s*(\S+)/gim)].map(x=>safeURL(x[1],m.host)).filter(Boolean);
  if(!maps.length)maps.push(root+'/sitemap.xml');
- for(const u of maps.slice(0,2))try{const {html}=await read(u);for(const x of html.matchAll(/<loc>\s*([^<]+)<\/loc>/g)){const url=safeURL(x[1].replace(/&amp;/g,'&').replace(/^http:\/\//,'https://'),m.host);if(url&&priority({url,title:''})>=20)queue.push({url,title:'',score:priority({url,title:''})});}}catch{}
+ const mapQueue=maps.slice(0,2),mapSeen=new Set();
+ while(mapQueue.length&&mapSeen.size<6){const u=mapQueue.shift();if(mapSeen.has(u))continue;mapSeen.add(u);
+  try{const {html}=await read(u);const index=/<sitemapindex\b/i.test(html);
+   for(const x of html.matchAll(/<loc>\s*([^<]+)<\/loc>/g)){const url=safeURL(x[1].replace(/&amp;/g,'&').replace(/^http:\/\//,'https://'),m.host);
+    if(!url)continue;if(index){mapQueue.push(url);continue;}const score=priority({url,title:''});if(score>=15)queue.push({url,title:'',score});
+   }
+  }catch{}
+ }
  let reads=0;
  while(queue.length&&reads<24){
   queue.sort((a,b)=>b.score-a.score);const item=queue.shift();if(seen.has(item.url)||/\.pdf(?:\?|$)/i.test(item.url))continue;seen.add(item.url);reads++;
   let page;try{page=await read(item.url);}catch{continue;}
+  if(page.url!==item.url&&seen.has(page.url))continue;seen.add(page.url);
   const title=plain(/<h1\b[^>]*>([\s\S]*?)<\/h1>/i.exec(page.html)?.[1]||/<title>([\s\S]*?)<\/title>/i.exec(page.html)?.[1]||'');
   const all=links(page.html,page.url,m.host);
-  if(plan.test(title)&&! /都市計画区域/.test(title)&&priority({title,url:page.url})>50){
+  if((plan.test(title)||regional.test(title))&&!(m.city.endsWith('市')&&/区プラン|区まちづくり|地区別/.test(title))&&priority({title,url:page.url})>50){
    const body=(/<main\b[^>]*>([\s\S]*?)<\/main>/i.exec(page.html)||/<!--\s*本文[^>]*-->([\s\S]*?)<!--/i.exec(page.html))?.[1]||page.html;
-   const pdfs=links(body,page.url,m.host).filter(x=>/\.pdf(?:\?|$)/i.test(x.url)&&!blocked(new URL(x.url).pathname,robots)&&! /議事|議案|意見|パブリック|素案|原案|新旧対照|アンケート/.test(x.title));
-   if(pdfs.length)candidates.push({url:page.url,title,text:plain(body),pdfs:[...new Map(pdfs.map(x=>[x.url,x])).values()]});
+   const pdfs=links(body,page.url,m.host).filter(x=>/\.pdf(?:\?|$)/i.test(x.url)&&!blocked(new URL(x.url).pathname,robots)&&! /議事|議案|意見|パブリック|素案|原案|新旧対照|アンケート|旧計画|前計画|旧版/.test(x.title));
+   if(pdfs.length)candidates.push({url:page.url,title,planKind:regional.test(title)?'regional':'municipal',text:plain(body),pdfs:[...new Map(pdfs.map(x=>[x.url,x])).values()]});
   }
   for(const x of all){const score=priority(x);if(score>0&&!seen.has(x.url))queue.push({...x,score});}
   // Read linked newer editions before selecting; stop after a small candidate neighbourhood.
-  if(candidates.length&&reads>=Math.min(24,seen.has(root+'/')?10:12))break;
+  if(candidates.some(x=>x.planKind==='municipal')&&reads>=Math.min(24,seen.has(root+'/')?10:12))break;
  }
  if(!candidates.length)throw new Error('plan_not_found');
  const edition=t=>Math.max(0,...[...t.matchAll(/20\d{2}|令和\s*([元\d]+)\s*年|平成\s*([元\d]+)\s*年/g)].map(x=>x[1]?2018+(x[1]==='元'?1:+x[1]):x[2]?1988+(x[2]==='元'?1:+x[2]):+x[0]));
- candidates.sort((a,b)=>edition(b.title)-edition(a.title)||b.pdfs.length-a.pdfs.length);
+ candidates.sort((a,b)=>Number(a.planKind==='regional')-Number(b.planKind==='regional')||edition(b.title)-edition(a.title)||b.pdfs.length-a.pdfs.length);
  const p=candidates[0];
  // Prefer original chapters to a duplicated overview; retain all source links for transparency.
  const full=p.pdfs.filter(x=>! /概要|gaiyou|summary/i.test(x.title+' '+x.url));
@@ -103,9 +122,11 @@ export async function onRequest({request,env}){
    const bytes=await retrieve(document,m.host,{pdf:true});
    return new Response(bytes,{headers:{'Content-Type':'application/pdf','Cache-Control':'public,max-age=86400','X-Content-Type-Options':'nosniff'}});
   }
-  const key='masterplan:v1:'+pref+city;
+  const start=u.searchParams.get('source');
+  if(start&&!safeURL(start,m.host))return json({error:'official_host_required'},400);
+  const key='masterplan:v2:'+pref+city+(start?':'+start:'');
   const cached=await env?.ZAIKO_KV?.get(key,'json');if(cached)return json(cached);
-  const result=await discover(m);
+  const result=await discover(m,fetch,start);
   await env?.ZAIKO_KV?.put(key,JSON.stringify(result),{expirationTtl:86400});
   return json(result);
  }catch(e){return json({error:e.message},502);}
