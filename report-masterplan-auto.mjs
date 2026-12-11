@@ -1,23 +1,8 @@
-import {buildStory} from './report-masterplan-story.mjs';
+import {buildStory} from './report-masterplan-story.mjs?v=15.29';
 import {needsOCR,createReader} from './report-masterplan-ocr.mjs';
 // Extractive summaries: every displayed statement retains its official PDF/page.
-export function sentences(pages){
- const frequency=new Map();
- for(const p of pages)for(const line of new Set(p.text.split('\n').map(x=>x.normalize('NFKC').trim()).filter(Boolean)))frequency.set(line,(frequency.get(line)||0)+1);
- const out=[];
- for(const p of pages){
-  const lines=p.text.normalize('NFKC').split('\n').map(x=>x.trim()).filter(x=>x&&!(/^[-–]\s*\d+\s*[-–]$/.test(x))&&!(x.length<45&&frequency.get(x)>Math.max(3,pages.length*.12)));
-  let text=lines.join(' ').replace(/([\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}])\s+(?=[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}])/gu,'$1');
-  for(let s of text.split(/(?<=[。！？])|[●■◆○]/)){
-   s=s.replace(/^ら(?=[一-龠])/,'').replace(/\s+/g,' ').trim().replace(/^.*[>〉】]\s*/, '').replace(/^図\s*[\d-]+.*?目標年次(?=本計画)/,'');
-   if(s.length<30||s.length>220||/\.{4,}|…{2,}|目次|無断転載|お問い合わせ|電話番号|国連|アジェンダ|国際目標|重複回答|国勢調査.*算出|第1章第2章|整理します|以下のとおり/.test(s))continue;
-   if(!/[。！？]$/.test(s)||/^[)）、]/.test(s))continue;
-   if(/(.{6,})\1/.test(s))continue;
-   out.push({text:s,url:p.url,page:p.page,ocr:p.ocr,confidence:p.confidence});
-  }
- }
- return out;
-}
+import {sentences} from './report-masterplan-text.mjs';
+export {sentences};
 export function summarize(pages){
  const all=sentences(pages);const used=new Set();
  const choose=(pattern,bonus,count,exclude=/$a/)=>all.map(x=>({...x,score:new Set(x.text.match(pattern)||[]).size*3+(bonus.test(x.text)?9:0)-(x.text.length>130?5:0)-(/siryou|sankou/i.test(x.url)?8:0)})).filter(x=>x.score>0&&!used.has(x.text)&&!exclude.test(x.text)).sort((a,b)=>b.score-a.score).filter((x,i,a)=>a.findIndex(y=>y.text===x.text)===i).slice(0,count).map(x=>{used.add(x.text);return x;});
@@ -37,16 +22,16 @@ export function render(m,state){
  if(!state||state.status==='loading')return `<div class="paper masterplan-paper"><h2>都市計画マスタープラン</h2><div class="lead">${escape(m.city)}</div><p role="status">${escape(state?.progress||'公式資料を取得中…')}</p><p class="note">画像の資料は文字を読み取るため時間がかかります。</p><button type="button" onclick="window.cancelMasterPlan()">中止</button></div>`;
  if(state.status==='error')return `<div class="paper masterplan-paper"><h2>都市計画マスタープラン</h2><div class="lead">${escape(m.city)}</div><p>${escape(state.message)}</p><button type="button" onclick="window.retryMasterPlan()">再取得</button><p><a href="${escape(window.ReportMasterPlan.searchUrl(m))}" target="_blank" rel="noopener">公式資料を探す ↗</a></p>${sourceControls()}</div>`;
  const {source,story,pages,failures}=state;
- const item=x=>x?`<span>${escape(x.display)}</span>${x.url?` <a class="mp-ref" href="${escape(x.url)}#page=${x.page}" target="_blank" rel="noopener">${x.page?'p.'+x.page:'原文'}↗</a>`:''}`:'<span class="note">資料内で確認できず</span>';
+ const item=x=>x?`<span>${escape(x.display)}</span>${x.url?` <a class="mp-ref" href="${escape(x.url)}#page=${x.page}" target="_blank" rel="noopener">${x.page?'p.'+x.page:'原文'}↗</a>`:''}`:'<span class="note">現状の数値は未確認</span>';
  const link=source.url?`<a class="gbtn" href="${escape(source.url)}" target="_blank" rel="noopener">実際のマスタープランはこちら ↗</a><div class="mp-source-print">${state.qr||''}<span>${escape(source.url)}</span></div>`:'<p class="note">原資料：端末で選択したPDF</p>';
  return `<div class="paper masterplan-paper mp-auto"><h2>${escape(m.city)}｜これからのまちづくり</h2><div class="lead">${escape(source.title)}</div>
  <div class="mp-scope">${source.planKind==='regional'?'都市計画区域全体の方針（市単独の計画ではありません）。':'市町村全体の方針。'}個別物件への該当は原図で確認。</div>
  ${story.target?`<div class="mp-target">🗓 ${item(story.target)}</div>`:''}
- <div class="mp-story-head"><b>いまの状況</b><b>→　目指す将来・変えていくこと</b></div>
+ <div class="mp-story-head"><b>いまの状況</b><b>→　これからの方針</b></div>
  ${story.rows.map(r=>`<section class="mp-story-row"><h3>${escape(r.topic)}${r.headline?`｜${escape(r.headline)}`:''}</h3><div class="mp-comparison"><div>${item(r.current)}</div><div>${item(r.future)}</div></div></section>`).join('')}
- <section class="mp-areas"><h3>📍 具体的なエリア・取組</h3>${story.areas.length?story.areas.map(x=>`<p>${item(x)}</p>`).join(''):'<p class="note">具体的な地区名を確認できませんでした。</p>'}</section>
+ <section class="mp-areas"><h3>重点エリア</h3>${story.areas.length?story.areas.map(x=>`<p>${item(x)}</p>`).join(''):'<p class="note">具体的な地区名を確認できませんでした。</p>'}</section>
  ${story.risks.length?`<section class="mp-cautions"><h3>課題・注意点</h3>${story.risks.map(x=>`<p>${item(x)}</p>`).join('')}</section>`:''}
- <div class="mp-status"><b>構想・方針：</b>上記の取組　｜　<b>実施決定：</b>別途の決定資料は未確認</div>
+ <div class="mp-status">上記は構想・方針。個別事業の実施決定は未確認。</div>
  ${link}<div class="note">確認 ${escape(source.checkedAt)}｜${pages}頁読取（画像読取 ${state.ocrPages||0}頁）${failures.length||source.omitted?'・一部未読取':''}${state.local?'｜選択資料の自治体・版を要確認':''}</div>${sourceControls()}</div>`;
 }
 export async function load(m,onChange=()=>{},{force=false,sourceURL=null,localFiles=null}={}){

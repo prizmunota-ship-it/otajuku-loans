@@ -19,3 +19,17 @@ test('a future city image is never presented as the current baseline',()=>{
 test('future demographic outlook does not masquerade as current conditions',()=>{
  const s=buildStory([{url:'x',page:1,text:'今後の20年間は、将来的な人口減少や少子高齢化の更なる進行に備える極めて重要な期間となります。現在の市の人口は10万人で、高齢化と空き家の増加が課題となっています。住宅と生活サービスを拠点に集約するまちづくりを推進します。'}]);assert.ok(s.rows.every(x=>!x.current?.text.includes('今後の')));
 });
+test('one-paper does not repeat the same source in comparisons and areas',()=>{
+ const s=buildStory([{url:'x',page:1,text:'2021年以降、市の人口は減少し、高齢化と空き家の増加が課題となっています。中央駅周辺では、人口減少に対応するため生活サービスの集約を推進します。南町駅では、交通の利便性と駅前広場の機能向上を図ります。'}]);
+ const items=[...s.rows.flatMap(r=>[r.current,r.future]),...s.areas,...s.risks].filter(Boolean);
+ assert.equal(new Set(items.map(x=>x.text)).size,items.length);
+ assert.ok(items.reduce((n,x)=>n+x.display.length,0)<=700);
+});
+test('a hypothetical failure is not a future policy; historical works are excluded',()=>{
+ const s=buildStory([{url:'x',page:1,text:'人口が増加し続けているときと同じまちづくりを進めた場合、人口減少下では道路や上下水道が維持できない等の問題も生じます。中央駅周辺では、バリアフリー化を進めてきました。'}]);assert.equal(s.rows.length,0);assert.equal(s.areas.length,0);
+});
+test('compact policy keeps conditions and figures; no arbitrary character truncation',async()=>{
+ const {concise}=await import('../report-masterplan-story.mjs');
+ const original='中央駅周辺では、交通条件が整った場合に限り、生活サービスの充実を図り、高齢者も暮らせるまちを目指します。';assert.ok(concise(original).includes('場合に限り'));assert.ok(concise(original).endsWith('。'));
+ const source='本計画は、おおむね20年後の令和27年(2045年)を見据えた計画とすることを基本とし、社会情勢の変化などを踏まえて随時見直していくものとします。';const s=buildStory([{text:source,url:'x',page:1}]);assert.ok(s.target.display.includes('2045年'));
+});
