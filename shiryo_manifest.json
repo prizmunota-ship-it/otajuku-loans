@@ -1089,11 +1089,11 @@
     "sub2": "イベント",
     "sub3": "令和８年",
     "sub4": "1211 忘年会",
-    "name": "二次会 領収書（3,000円）.pdf",
-    "path": "shiryo/c11/bonenkai-20261211-nijikai-3000.pdf",
+    "name": "一次会・二次会合算 領収書（13,000円）.pdf",
+    "path": "shiryo/c11/bonenkai-20261211-combined-13000.pdf",
     "drive": null,
     "icon": "pdf",
-    "size": 301628
+    "size": 301637
   },
   {
     "cat": "１１．領収書及びその他データ",
@@ -1103,11 +1103,11 @@
     "sub2": "イベント",
     "sub3": "令和８年",
     "sub4": "1211 忘年会",
-    "name": "二次会 領収書（5,000円）.pdf",
-    "path": "shiryo/c11/bonenkai-20261211-nijikai-5000.pdf",
+    "name": "一次会・二次会合算 領収書（15,000円）.pdf",
+    "path": "shiryo/c11/bonenkai-20261211-combined-15000.pdf",
     "drive": null,
     "icon": "pdf",
-    "size": 301626
+    "size": 301631
   },
   {
     "cat": "１１．領収書及びその他データ",
@@ -1117,10 +1117,10 @@
     "sub2": "イベント",
     "sub3": "令和８年",
     "sub4": "1211 忘年会",
-    "name": "二次会 領収書（10,000円）.pdf",
-    "path": "shiryo/c11/bonenkai-20261211-nijikai-10000.pdf",
+    "name": "一次会・二次会合算 領収書（20,000円）.pdf",
+    "path": "shiryo/c11/bonenkai-20261211-combined-20000.pdf",
     "drive": null,
     "icon": "pdf",
-    "size": 301633
+    "size": 301637
   }
 ]
