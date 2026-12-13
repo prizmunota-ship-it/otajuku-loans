@@ -12,3 +12,16 @@ test('unsupported numbers and non-source quotations are rejected',()=>{const pag
 test('resident requests cannot be promoted into policies',()=>{const p={id:'p',text:'公共交通の利便性を改善してほしいとの意見がありました。',page:1};assert.equal(validateNotes({notes:[{kind:'future',sourceId:'p',display:'公共交通を改善。',quote:p.text}]},[p]).length,0);});
 test('composition retains status and rejects mismatched evidence kinds',()=>{const notes=[{kind:'area',display:'駅周辺を強化。',status:'policy'},{kind:'current',display:'人口が減少。'},{kind:'future',display:'居住を誘導。'}];const s=assemble({rows:[{topic:'人口',current:1,future:2}],areas:[0]},notes);assert.equal(s.rows[0].current.display,'人口が減少。');assert.match(s.areas[0].display,/【方針】/);assert.throws(()=>assemble({rows:[{future:1}],areas:[2]},notes));});
 test('future forecasts remain forecasts and policy is not a decided project',()=>{const pages=[{id:'p',text:'2040年の人口は187万人と推計しています。駅前広場の整備を推進します。',page:1}];const n=validateNotes({notes:[{kind:'future',display:'2040年は187万人と推計。',sourceId:'p',quote:pages[0].text,status:'decided'}]},pages);assert.equal(n[0].kind,'current');assert.equal(n[0].status,'policy');});
+test('forecast is not a goal and target contains only the plan horizon',()=>{
+ const p={id:'p',text:'目標年次：2030年度。産業の見通しは年間製造品出荷額概ね89百億円です。',page:25};
+ const n=(kind,display)=>validateNotes({notes:[{kind,display,sourceId:'p',quote:p.text}]},[p]);
+ assert.equal(n('target','2030年度に89百億円を目指す。')[0].display,'計画の目標年次：2030年度');
+ assert.equal(n('future','89百億円を目指す。').length,0);
+ assert.equal(n('current','年間製造品出荷額89百億円の見通し。').length,1);
+});
+test('historical disaster keeps its date, not a timeless future claim',()=>{
+ const p={id:'p',text:'令和元年台風第19号の際には、信濃川本川が氾濫危険水位を超え、氾濫が現実味を帯びることとなりました。',page:117};
+ const n=display=>validateNotes({notes:[{kind:'risk',display,sourceId:'p',quote:p.text}]},[p]);
+ assert.equal(n('豪雨時には信濃川の氾濫が現実味を帯びる恐れ。').length,0);
+ assert.equal(n('令和元年台風第19号では、信濃川が氾濫危険水位を超えた。').length,1);
+});

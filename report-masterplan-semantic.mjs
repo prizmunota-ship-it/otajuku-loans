@@ -15,13 +15,28 @@ export function chunksOf(pages,limit=32000){
 export function validateNotes(raw,pages){
  const out=[];
  for(const x of (raw?.notes||[]).slice(0,18)){
-  const p=pages.find(p=>p.id===x.sourceId),quote=normalize(x.quote),display=String(x.display||'');
+  const p=pages.find(p=>p.id===x.sourceId),quote=normalize(x.quote);let display=String(x.display||'');
   if(!p||quote.length<12||quote.length>800||!normalize(p.text).includes(quote)||!display||display.length>110)continue;
   const places=[...new Set((normalize(display).match(/[\p{Script=Han}\p{Script=Katakana}ヶケ]{2,}(?:駅|地区|地域|校区|跡地)/gu)||[]))];
   if(places.some(name=>!quote.includes(name)))continue;
   // Never join a station in one table row to a region in another row.
   if(places.length>1&&['area','future'].includes(x.kind)&&!String(x.quote).split(/[。●■\n]/).some(line=>places.every(name=>normalize(line).includes(name))))continue;
   if(!['current','future','area','risk','target'].includes(x.kind))continue;
+  // The heading is a planning horizon, never a conversion of forecasts into goals.
+  if(x.kind==='target'){
+   const horizon=quote.match(/(?:目標年次|計画期間)[：:はを\s（）()\d令和平成年度から〜～-]{0,45}?(20[2-9]\d)年(度)?/);
+   if(!horizon)continue;
+   display=`計画の目標年次：${horizon[1]}年${horizon[2]||''}`;
+  }
+  const datedPast=/(?:当時|の際|発生した|発生しました|超え|となりました|進めてきた)/.test(quote);
+  const dates=quote.match(/(?:19|20)\d{2}年|(?:令和|平成|昭和)(?:元|\d+)年/g)||[];
+  if(datedPast&&dates.length&&!dates.some(d=>normalize(display).includes(d)))continue;
+  if(/推計|予測|見通し|見込/.test(quote)&&/目指|めざ|目標|実現する/.test(display)&&x.kind!=='target'){
+   // Only accept an explicit goal in the same sentence as each claimed quantity.
+   const quantities=normalize(display).match(/\d+(?:[.,]\d+)*(?:万人|人|百億円|億円|%)/g)||[];
+   if(!quantities.length||quantities.some(n=>!quote.split(/[。\n]/).some(line=>line.includes(n)&&/目標|目指|めざ/.test(line))))continue;
+  }
+
   if(['future','risk'].includes(x.kind)&&/推計|予測|見込/.test(display)&&! /対策|推進|誘導|改善|整備|確保|保全/.test(display))x.kind='current';
   if(x.kind==='current'&&/推進|誘導|目指|めざ|検討|整備を進め|確保する|形成を図/.test(display))x.kind='future';
   if(x.kind==='area'&&! /促進|推進|誘導|整備|維持|保全|形成|強化|改善|再編|確保|活用|更新|集約|集積|連携|再生|活性|充実/.test(display))x.kind='current';

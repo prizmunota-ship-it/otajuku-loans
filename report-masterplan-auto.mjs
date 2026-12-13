@@ -1,7 +1,7 @@
 import {cacheGet,cachePut,pageCacheKey,storyCacheKey} from './report-masterplan-cache.mjs';
 import {synthesize} from './report-masterplan-semantic.mjs';
 import {fetchVerified,fetchReviewPack,selectVerified,fingerprint} from './report-masterplan-verified.mjs';
-import {buildStory} from './report-masterplan-story.mjs?v=15.35';
+import {buildStory} from './report-masterplan-story.mjs?v=15.37';
 import {reviewPlan} from './report-masterplan-review.mjs';
 import {needsOCR,createReader} from './report-masterplan-ocr.mjs';
 // Extractive summaries: every displayed statement retains its official PDF/page.
@@ -40,7 +40,7 @@ export function render(m,state){
  <section class="mp-areas"><h3>重点エリア</h3>${story.areas.length?story.areas.map(x=>`<p>${item(x)}</p>`).join(''):'<p class="note">具体的な地区名を確認できませんでした。</p>'}</section>
  ${story.risks.length?`<section class="mp-cautions"><h3>課題・注意点</h3>${story.risks.map(x=>`<p>${item(x)}</p>`).join('')}</section>`:''}
  <div class="mp-status">${escape(story.statusText||'上記は構想・方針。個別事業の実施決定は未確認。')}</div>
- ${link}<div class="note">確認 ${escape(source.checkedAt)}｜${state.matchedDocuments?`公式資料${state.matchedDocuments}冊と照合済み`:`${pages}頁読取（画像読取 ${state.ocrPages||0}頁）`}${failures.length||source.omitted?'・一部未読取':''}${state.local?'｜選択資料の自治体・版を要確認':''}</div>${state.semanticError?'<div class="note">'+(state.semanticError==='free_limit'?'本日の無料要約枠に達したため、原文抜粋を表示しています。':'自動要約を完了できなかったため、原文抜粋を表示しています。')+'</div>':''}${sourceControls()}</div>`;
+ ${link}<div class="note">確認 ${escape(source.checkedAt)}｜${state.matchedDocuments?`公式資料${state.matchedDocuments}冊と照合済み`:`${pages}/${state.totalPages||pages}頁読取${state.blankPages?`・白紙${state.blankPages}頁`:``}（画像読取 ${state.ocrPages||0}頁）`}${failures.length||source.omitted?'・一部未読取':''}${state.local?'｜選択資料の自治体・版を要確認':''}</div>${state.semanticError?'<div class="note">'+(state.semanticError==='free_limit'?'本日の無料要約枠に達したため、原文抜粋を表示しています。':'自動要約を完了できなかったため、原文抜粋を表示しています。')+'</div>':''}${failures.length?`<details class="scronly"><summary>読取できなかった箇所（${failures.length}件）</summary>${failures.map(f=>`<p>${escape(f.title)} ${f.page||""}頁：${escape(f.reason)}</p>`).join("")}</details>`:""}${sourceControls()}</div>`;
 }
 export async function load(m,onChange=()=>{},{force=false,sourceURL=null,localFiles=null}={}){
  const k=key(m);if(states.has(k)&&!force)return states.get(k);
@@ -49,7 +49,7 @@ export async function load(m,onChange=()=>{},{force=false,sourceURL=null,localFi
  if(!workerMode&&typeof Worker!=='undefined'&&typeof OffscreenCanvas!=='undefined'){
   workers.get(k)?.terminate();
   return new Promise(resolve=>{
-   const w=new Worker(new URL('./report-masterplan-worker.mjs?v=15.36',import.meta.url),{type:'module'});workers.set(k,w);
+   const w=new Worker(new URL('./report-masterplan-worker.mjs?v=15.37',import.meta.url),{type:'module'});workers.set(k,w);
    w.onmessage=({data})=>{if(workers.get(k)!==w)return;if(data.state){Object.assign(state,data.state);attachQR(state);notify();}if(data.type==='complete'||data.type==='failed'){if(data.type==='failed'){Object.assign(state,{status:'error',message:'処理が中断しました。再取得で続きから再開できます。'});notify();}w.terminate();workers.delete(k);resolve(state);}};
    w.onerror=()=>{Object.assign(state,{status:'error',message:'処理が中断しました。再取得で続きから再開できます。'});notify();w.terminate();workers.delete(k);resolve(state);};
    w.postMessage({m,options:{force:true,sourceURL,localFiles}});
@@ -86,7 +86,7 @@ export async function load(m,onChange=()=>{},{force=false,sourceURL=null,localFi
    }
   }
   const pdfjs=await import('/vendor/pdfjs/build/pdf.mjs');pdfjs.GlobalWorkerOptions.workerSrc='/vendor/pdfjs/build/pdf.worker.mjs';
-  const pages=[],failures=[],hashes={};let readablePages=0,ocrPages=0,totalPages=0;
+  const pages=[],failures=[],hashes={};let readablePages=0,ocrPages=0,totalPages=0,blankPages=0;
   for(let i=0;i<source.pdfs.length;i++){
    const d=source.pdfs[i];state.progress=`（資料 ${i+1}/${source.pdfs.length}）`;notify();
    let doc;
@@ -102,21 +102,21 @@ export async function load(m,onChange=()=>{},{force=false,sourceURL=null,localFi
      if(states.get(k)!==state||state.cancelled)return;
      totalPages++;
      const saved=await cacheGet(pageCacheKey(digest,n));
-     if(saved){pages.push({...saved,url:d.url,documentTitle:d.title});if(saved.text.replace(/\s/g,'').length>50){readable++;readablePages++;}if(saved.ocr)ocrPages++;state.resumedPages++;state.progress=`保存済みページを再利用 ${state.resumedPages}頁`;notify();continue;}
+     if(saved){if(saved.failure)failures.push(saved.failure);pages.push({...saved,url:d.url,documentTitle:d.title});if(saved.text.trim()){readable++;readablePages++;}if(saved.blank)blankPages++;if(saved.ocr)ocrPages++;state.resumedPages++;state.progress=`保存済みページを再利用 ${state.resumedPages}頁`;notify();continue;}
      const p=await doc.getPage(n);const content=await p.getTextContent();
-     let text=content.items.map(x=>x.str+(x.hasEOL?'\n':' ')).join(''),isOCR=false,confidence=100;
+     let text=content.items.map(x=>x.str+(x.hasEOL?'\n':' ')).join(''),isOCR=false,confidence=100,blank=false;const embedded=text;
      if(needsOCR(text)){
       const progress=`資料 ${i+1}/${source.pdfs.length}・${n}/${doc.numPages}頁の画像読取`;
       state.ocrProgressLabel=progress;state.progress=progress;notify();
       try{
        if(!ocr)ocr=await createReader(percent=>{state.progress=state.ocrProgressLabel+' '+percent+'%';notify();});
        let timer;const result=await Promise.race([ocr.read(p),new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error('ocr_timeout')),90000);})]).finally(()=>clearTimeout(timer));
-       text=result.text;confidence=result.confidence;isOCR=true;ocrPages++;
-       if(confidence<55){failures.push({title:d.title,page:n,reason:'画像文字の精度不足'});text='';}
+       blank=!!result.blank;text=result.text;confidence=result.confidence;isOCR=true;ocrPages++;if(blank)blankPages++;
+       if(!blank&&(confidence<55||!text.trim())){failures.push({title:d.title,page:n,reason:'画像文字の精度不足'});text=embedded;confidence=embedded.trim()?100:0;}
       }catch(e){failures.push({title:d.title,page:n,reason:'画像読取できず'});if(ocr){await ocr.close();ocr=null;}}
      }
-     if(text.replace(/\s/g,'').length>50){readable++;readablePages++;}
-     const pageRecord={url:d.url,documentTitle:d.title,page:n,text,ocr:isOCR,confidence};pages.push(pageRecord);if(text.trim()&&confidence>=55)await cachePut(pageCacheKey(digest,n),pageRecord);p.cleanup();
+     if(text.trim()){readable++;readablePages++;}
+     const pageRecord={url:d.url,documentTitle:d.title,page:n,text,ocr:isOCR,confidence,blank,failure:failures.find(f=>f.title===d.title&&f.page===n)};pages.push(pageRecord);if((text.trim()||blank)&&confidence>=55)await cachePut(pageCacheKey(digest,n),pageRecord);p.cleanup();
      state.progress=`資料 ${i+1}/${source.pdfs.length}・${n}/${doc.numPages}頁 読取済み`;notify();
 
     }
@@ -135,7 +135,7 @@ export async function load(m,onChange=()=>{},{force=false,sourceURL=null,localFi
   if(semantic&&!cachedStory)await cachePut(storyCacheKey(source,hashes),semantic);
   const story=verified||semantic||buildStory(pages,review);if(!story.rows.length&&!story.areas.length)throw new Error('資料の本文を十分に読み取れませんでした。');
   let qr='';if(typeof window!=='undefined'&&window.qrcode&&source.url){const q=window.qrcode(0,'M');q.addData(source.url);q.make();qr=q.createSvgTag({cellSize:2,margin:4,scalable:true});}
-  Object.assign(state,{status:'ready',source,summary,story,review,verified:!!verified,semantic:!!semantic,semanticError,pages:readablePages,totalPages,ocrPages,failures,qr,local:!!localFiles});
+  Object.assign(state,{status:'ready',source,summary,story,review,verified:!!verified,semantic:!!semantic,semanticError,pages:readablePages,totalPages,ocrPages,blankPages,failures,qr,local:!!localFiles});
  }catch(e){if(states.get(k)===state)Object.assign(state,{status:'error',message:({plan_not_found:'自治体公式サイトで計画本文を特定できませんでした。',robots_disallowed:'公式サイトの自動取得制限があります。',official_host_required:'対象自治体の公式サイトのURLを指定してください。','資料の本文を十分に読み取れませんでした。':'本文を十分に読み取れませんでした。別の公式PDFを選択してください。'})[e.message]||'資料の取得・読取が中断されました。時間をおいて再取得してください。'});}
  finally{if(ocr)await ocr.close();}
  notify();return state;
