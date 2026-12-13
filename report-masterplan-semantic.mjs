@@ -1,10 +1,14 @@
 // Public official documents only; local uploads never leave the device.
 export const MODEL='@cf/google/gemma-4-26b-a4b-it';
 export const normalize=s=>String(s||'').normalize('NFKC').replace(/\s+/g,'');
+// Shared across municipalities: supporting opinions are not adopted policy evidence.
+export const policyDocument=p=>!/資料編|参考資料|市民意見|アンケート|策定経過|パブリックコメント/i.test(p.documentTitle||'')&&!/(?:siryou|shiryou|sankou|public.?comment)/i.test(p.url||'');
+const themes=[['交通',/公共交通|バス|鉄道|交通結節|乗継|乗り継|移動手段|交通体系/],['人口',/人口|高齢|コンパクト|都市構造/],['住宅',/住宅|居住|空き家|空き地/],['産業',/産業|雇用|企業|創業/],['防災',/災害|浸水|防災|耐震/],['環境',/脱炭素|温暖化|再生可能|エネルギー/],['施設',/公共施設|インフラ|老朽/]];
+export const related=(a,b)=>!!a&&!!b&&((a.topic&&a.topic===b.topic&&!/まちづくり|都市づくり|方針|地区|その他/.test(a.topic))||themes.some(([,re])=>re.test(a.display)&&re.test(b.display))); 
 export function chunksOf(pages,limit=32000){
  const chunks=[];let chunk=[],size=0;
  for(let i=0;i<pages.length;i++){
-  const p=pages[i];if((p.confidence??100)<55||!p.text?.trim())continue;
+  const p=pages[i];if(!policyDocument(p))continue;if((p.confidence??100)<55||!p.text?.trim())continue;
   for(let at=0;at<p.text.length;at+=900){const x={id:`p${i}s${at}`,url:p.url,page:p.page,title:p.documentTitle,text:p.text.slice(at,at+900)};
    if(size+x.text.length>limit&&chunk.length){chunks.push(chunk);chunk=[];size=0;}
    chunk.push(x);size+=x.text.length;
@@ -58,7 +62,7 @@ export function validateNotes(raw,pages){
 }
 export function assemble(choice,notes){
  const get=(i,k)=>Number.isInteger(i)&&notes[i]&&(!k||(Array.isArray(k)?k:[k]).includes(notes[i].kind))?{...notes[i]}:null;
- const rows=(choice.rows||[]).slice(0,2).map(r=>({topic:String(r.topic||'まちづくり').slice(0,12),current:get(r.current,['current','risk']),future:get(r.future,['future','area'])})).filter(r=>r.future);
+ const rows=(choice.rows||[]).slice(0,2).map(r=>({topic:String(r.topic||'まちづくり').slice(0,12),current:get(r.current,['current','risk']),future:get(r.future,['future','area'])})).filter(r=>r.future&&(!r.current||related(r.current,r.future)));
  const used=new Set(rows.flatMap(r=>[r.current?.display,r.future?.display]).filter(Boolean));
  const unique=(ids,k,n)=>[...new Set(ids||[])].map(i=>get(i,k)).filter(x=>x&&!used.has(x.display)).slice(0,n);
  const s={target:get(choice.target,'target'),rows,areas:unique(choice.areas,'area',3),risks:unique(choice.risks,'risk',1),comparisonLabels:['原資料の状況・見通し','これからの方針'],statusText:'構想・方針と決定済み事業は区別。実施時期は原資料で確認。'};
@@ -98,8 +102,8 @@ export async function synthesize(source,pages,onProgress=()=>{}){
  for(const f of audited.filter(n=>n.kind==='future')){
   if(story.rows.length>=2)break;
   if(used().has(normalize(f.display)))continue;
-  const current=audited.find(n=>['current','risk'].includes(n.kind)&&n.topic===f.topic&&!used().has(normalize(n.display)));
-  if(current)story.rows.push({topic:f.topic,current,future:f});
+  const current=audited.find(n=>['current','risk'].includes(n.kind)&&related(n,f)&&!used().has(normalize(n.display)));
+  if(current)story.rows.push({topic:themes.find(([,re])=>re.test(current.display)&&re.test(f.display))?.[0]||f.topic,current,future:f});
  }
  if(!story.target)story.target=audited.find(n=>n.kind==='target')||null;
  for(const n of audited.filter(n=>n.kind==='area')){

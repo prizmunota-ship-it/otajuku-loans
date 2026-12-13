@@ -10,7 +10,7 @@ test('places cannot be invented or joined across table rows',()=>{
 test('all readable source text survives chunking without selective snippets',()=>{const text='現状と方針'.repeat(19000);const chunks=chunksOf([{text,url:'https://www.city.sapporo.jp/a.pdf',page:1}]);assert.equal(chunks.flat().map(x=>x.text).join(''),text);assert.ok(chunks.every(c=>c.reduce((n,p)=>n+p.text.length,0)<=32000));});
 test('unsupported numbers and non-source quotations are rejected',()=>{const pages=[{id:'p0',text:'2040年には人口が187万人になると推計します。',url:'https://example.jp/a.pdf',page:1}];assert.equal(validateNotes({notes:[{kind:'current',sourceId:'p0',display:'2040年は187万人と推計。',quote:pages[0].text}]},pages).length,1);assert.equal(validateNotes({notes:[{kind:'current',sourceId:'p0',display:'2040年は200万人。',quote:pages[0].text}]},pages).length,0);assert.equal(validateNotes({notes:[{kind:'future',sourceId:'p0',display:'駅を整備。',quote:'存在しない原文を根拠として使います。'}]},pages).length,0);});
 test('resident requests cannot be promoted into policies',()=>{const p={id:'p',text:'公共交通の利便性を改善してほしいとの意見がありました。',page:1};assert.equal(validateNotes({notes:[{kind:'future',sourceId:'p',display:'公共交通を改善。',quote:p.text}]},[p]).length,0);});
-test('composition retains status and rejects mismatched evidence kinds',()=>{const notes=[{kind:'area',display:'駅周辺を強化。',status:'policy'},{kind:'current',display:'人口が減少。'},{kind:'future',display:'居住を誘導。'}];const s=assemble({rows:[{topic:'人口',current:1,future:2}],areas:[0]},notes);assert.equal(s.rows[0].current.display,'人口が減少。');assert.match(s.areas[0].display,/【方針】/);assert.throws(()=>assemble({rows:[{future:1}],areas:[2]},notes));});
+test('composition retains status and rejects mismatched evidence kinds',()=>{const notes=[{kind:'area',display:'駅周辺を強化。',status:'policy'},{kind:'current',display:'人口が減少。'},{kind:'future',display:'人口減少に対応して居住を誘導。'}];const s=assemble({rows:[{topic:'人口',current:1,future:2}],areas:[0]},notes);assert.equal(s.rows[0].current.display,'人口が減少。');assert.match(s.areas[0].display,/【方針】/);assert.throws(()=>assemble({rows:[{future:1}],areas:[2]},notes));});
 test('future forecasts remain forecasts and policy is not a decided project',()=>{const pages=[{id:'p',text:'2040年の人口は187万人と推計しています。駅前広場の整備を推進します。',page:1}];const n=validateNotes({notes:[{kind:'future',display:'2040年は187万人と推計。',sourceId:'p',quote:pages[0].text,status:'decided'}]},pages);assert.equal(n[0].kind,'current');assert.equal(n[0].status,'policy');});
 test('forecast is not a goal and target contains only the plan horizon',()=>{
  const p={id:'p',text:'目標年次：2030年度。産業の見通しは年間製造品出荷額概ね89百億円です。',page:25};
@@ -70,4 +70,12 @@ test('audited classification changes are composed only after review; valid repla
  let calls=[];const old=globalThis.fetch;
  globalThis.fetch=async(u,o)=>{const b=JSON.parse(o.body);calls.push(b.action);return new Response(JSON.stringify(b.action==='read'?{notes}:b.action==='audit'?{notes:b.items}: {rows:[{topic:'人口',current:0,future:1}],areas:[4]}));};
  try{const s=await synthesize({url:'https://example.jp/plan'},pages);assert.deepEqual(calls,['read','audit','compose']);assert.equal(s.rows.length,2);assert.equal(s.areas.length,3);assert.equal(s.rows[1].topic,'交通');}finally{globalThis.fetch=old;}
+});
+
+test('appendix opinions and unrelated current-to-policy pairs are excluded for every city',async()=>{
+ const {policyDocument,related}=await import('../report-masterplan-semantic.mjs');
+ assert.equal(policyDocument({documentTitle:'資料編',url:'https://example.jp/appendix.pdf'}),false);
+ assert.equal(policyDocument({documentTitle:'本文',url:'https://example.jp/plan.pdf'}),true);
+ assert.equal(related({display:'公共交通の利用が減りバスの廃止が続く。'},{display:'市街地の範囲を維持する。'}),false);
+ assert.equal(related({display:'公共交通の利用が減りバスの廃止が続く。'},{display:'バス路線を再編し乗継を改善する。'}),true);
 });
