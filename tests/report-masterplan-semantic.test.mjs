@@ -54,3 +54,20 @@ test('planning horizon survives explanatory wording before the year',()=>{
  const p={id:'p',text:'目標年次 本計画は、おおむね２０年後の令和２７年（２０４５年）を見据えた計画とすることを基本とします。'};
  assert.equal(validateNotes({notes:[{kind:'target',sourceId:'p',quote:p.text,display:'2045年を計画目標とする。'}]},[p])[0].display,'計画の目標年次：2045年');
 });
+
+test('audited classification changes are composed only after review; valid replacements fill empty slots',async()=>{
+ const {synthesize}=await import('../report-masterplan-semantic.mjs');
+ const definitions=[
+ ['current','人口','人口減少と高齢化が進み、生活サービスの維持が課題です。'],
+ ['future','人口','生活サービスを維持するため、住宅と施設を拠点に誘導します。'],
+ ['current','交通','バス利用者が減少し、路線の維持が難しくなっています。'],
+ ['future','交通','バスの路線を再編し、乗り継ぎやすい交通体系を目指します。'],
+ ['area','地区','青葉駅周辺では医療施設と商業施設の誘導を進めます。'],
+ ['area','地区','港南地区では空き店舗を活用し、交流施設を整備します。'],
+ ['area','地区','西山地区では公園の整備と歩行環境の改善を進めます。']];
+ const pages=definitions.map((x,i)=>({text:x[2],url:'https://example.jp/plan.pdf',page:i+1}));
+ const notes=definitions.map((x,i)=>({kind:x[0],topic:x[1],display:x[2],quote:x[2],sourceId:`p${i}s0`}));
+ let calls=[];const old=globalThis.fetch;
+ globalThis.fetch=async(u,o)=>{const b=JSON.parse(o.body);calls.push(b.action);return new Response(JSON.stringify(b.action==='read'?{notes}:b.action==='audit'?{notes:b.items}: {rows:[{topic:'人口',current:0,future:1}],areas:[4]}));};
+ try{const s=await synthesize({url:'https://example.jp/plan'},pages);assert.deepEqual(calls,['read','audit','compose']);assert.equal(s.rows.length,2);assert.equal(s.areas.length,3);assert.equal(s.rows[1].topic,'交通');}finally{globalThis.fetch=old;}
+});
