@@ -79,3 +79,13 @@ test('appendix opinions and unrelated current-to-policy pairs are excluded for e
  assert.equal(related({display:'公共交通の利用が減りバスの廃止が続く。'},{display:'市街地の範囲を維持する。'}),false);
  assert.equal(related({display:'公共交通の利用が減りバスの廃止が続く。'},{display:'バス路線を再編し乗継を改善する。'}),true);
 });
+
+test('a decade beyond the horizon is never the plan target; explicit horizon is sourced directly',async()=>{
+ const {planningHorizon}=await import('../report-masterplan-semantic.mjs');
+ const past={id:'p',text:'本計画の目標年次よりも先の２０４０年代以降は人口減少が進む。'};
+ assert.equal(validateNotes({notes:[{kind:'target',sourceId:'p',quote:past.text,display:'2040年'}]},[past]).length,0);
+ assert.equal(planningHorizon([past]),null);
+ const p={text:'1-4 目標年次 本計画は、おおむね２０年後の令和２７年（２０４５年）を見据えた計画とします。',url:'https://example.jp/main.pdf',page:5};
+ assert.equal(planningHorizon([past,p]).display,'計画の目標年次：2045年');
+ assert.equal(planningHorizon([past,p]).page,5);
+});

@@ -5,6 +5,15 @@ export const normalize=s=>String(s||'').normalize('NFKC').replace(/\s+/g,'');
 export const policyDocument=p=>!/資料編|参考資料|市民意見|アンケート|策定経過|パブリックコメント/i.test(p.documentTitle||'')&&!/(?:siryou|shiryou|sankou|public.?comment)/i.test(p.url||'');
 const themes=[['交通',/公共交通|バス|鉄道|交通結節|乗継|乗り継|移動手段|交通体系/],['人口',/人口|高齢|コンパクト|都市構造/],['住宅',/住宅|居住|空き家|空き地/],['産業',/産業|雇用|企業|創業/],['防災',/災害|浸水|防災|耐震/],['環境',/脱炭素|温暖化|再生可能|エネルギー/],['施設',/公共施設|インフラ|老朽/]];
 export const related=(a,b)=>!!a&&!!b&&((a.topic&&a.topic===b.topic&&!/まちづくり|都市づくり|方針|地区|その他/.test(a.topic))||themes.some(([,re])=>re.test(a.display)&&re.test(b.display))); 
+export function planningHorizon(pages){
+ for(const p of pages){
+  if(!policyDocument(p)||(p.confidence??100)<55)continue;
+  const text=normalize(p.text);
+  const match=text.match(/(?:目標年次(?:は|を|:)|目標年次.{0,15}本計画は|計画期間(?:は|を|:))(?:(?!推計|予測|見通し|よりも|その先|。).){0,100}?(20[2-9]\d)年(度)?(?!代)/);
+  if(match)return {kind:'target',display:`計画の目標年次：${match[1]}年${match[2]||''}`,url:p.url,page:p.page,quote:match[0]};
+ }
+ return null;
+}
 export function chunksOf(pages,limit=32000){
  const chunks=[];let chunk=[],size=0;
  for(let i=0;i<pages.length;i++){
@@ -30,7 +39,7 @@ export function validateNotes(raw,pages){
   // The heading is a planning horizon, never a conversion of forecasts into goals.
   if(x.kind==='target'){
    const horizon=quote.match(/(?:目標年次|計画期間)(?:(?!推計|予測|見通し|。).){0,90}?(20[2-9]\d)年(度)?/);
-   if(!horizon)continue;
+   if(!horizon||/目標年次(?:より|の先|以降)/.test(quote)||new RegExp(horizon[1]+'年代').test(quote))continue;
    display=`計画の目標年次：${horizon[1]}年${horizon[2]||''}`;
   }
   const datedPast=/(?:当時|の際|発生した|発生しました|超え|となりました|進めてきた)/.test(quote);
@@ -105,7 +114,7 @@ export async function synthesize(source,pages,onProgress=()=>{}){
   const current=audited.find(n=>['current','risk'].includes(n.kind)&&related(n,f)&&!used().has(normalize(n.display)));
   if(current)story.rows.push({topic:themes.find(([,re])=>re.test(current.display)&&re.test(f.display))?.[0]||f.topic,current,future:f});
  }
- if(!story.target)story.target=audited.find(n=>n.kind==='target')||null;
+ story.target=planningHorizon(pages)||audited.find(n=>n.kind==='target')||null;
  for(const n of audited.filter(n=>n.kind==='area')){
   if(story.areas.length>=3)break;
   if(!used().has(normalize(n.display)))story.areas.push({...n,display:(n.status==='decided'?'【決定済み】':n.status==='ongoing'?'【推進中】':'【方針】')+n.display});
