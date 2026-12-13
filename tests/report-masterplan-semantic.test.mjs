@@ -32,3 +32,11 @@ test('blank detection does not hide diagrams or faint printed marks',async()=>{
  white[120]=white[121]=white[122]=230;
  assert.equal(isBlankPixels(white),false);
 });
+test('one rejected audit item does not discard independently verified policy',async()=>{
+ const {synthesize}=await import('../report-masterplan-semantic.mjs');
+ const text='2030年を目標として、駅周辺地区では住宅と公共施設の整備を進めます。';
+ const note={kind:'area',sourceId:'p0s0',display:'駅周辺地区では住宅と公共施設の整備を進めます。',quote:text,status:'policy'};
+ const old=globalThis.fetch;let i=0;
+ globalThis.fetch=async()=>new Response(JSON.stringify([{notes:[note,{...note,kind:'risk',display:'駅周辺地区の住宅と公共施設。'}]},{areas:[0],rows:[],risks:[1]},{notes:[{...note,id:0},{...note,id:1,kind:'risk',display:''}]}][i++]),{status:200});
+ try {const s=await synthesize({url:'https://example.jp/plan'},[{text,url:'https://example.jp/plan.pdf',page:1}]);assert.equal(s.areas.length,1);assert.match(s.areas[0].display,/住宅/);}finally{globalThis.fetch=old;}
+});

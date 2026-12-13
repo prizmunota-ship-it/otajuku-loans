@@ -54,7 +54,7 @@ export function assemble(choice,notes){
  const rows=(choice.rows||[]).slice(0,2).map(r=>({topic:String(r.topic||'まちづくり').slice(0,12),current:get(r.current,['current','risk']),future:get(r.future,['future','area'])})).filter(r=>r.future);
  const used=new Set(rows.flatMap(r=>[r.current?.display,r.future?.display]).filter(Boolean));
  const unique=(ids,k,n)=>[...new Set(ids||[])].map(i=>get(i,k)).filter(x=>x&&!used.has(x.display)).slice(0,n);
- const s={target:get(choice.target,'target'),rows,areas:unique(choice.areas,'area',3),risks:unique(choice.risks,'risk',1),comparisonLabels:['現状・将来の見通し','これからの方針'],statusText:'構想・方針と決定済み事業は区別。実施時期は原資料で確認。'};
+ const s={target:get(choice.target,'target'),rows,areas:unique(choice.areas,'area',3),risks:unique(choice.risks,'risk',1),comparisonLabels:['原資料の状況・見通し','これからの方針'],statusText:'構想・方針と決定済み事業は区別。実施時期は原資料で確認。'};
  for(const a of s.areas)a.display=(a.status==='decided'?'【決定済み】':a.status==='ongoing'?'【推進中】':'【方針】')+a.display;
  const all=[s.target,...rows.flatMap(r=>[r.current,r.future]),...s.areas,...s.risks].filter(Boolean);
  if(!s.areas.length&&!rows.length)throw new Error('evidence_insufficient');
@@ -84,6 +84,20 @@ export async function synthesize(source,pages,onProgress=()=>{}){
  for(const r of story.rows)if(r.current&&!['current','risk'].includes(r.current.kind))r.current=null;
  story.areas=story.areas.map(x=>corrected.get(x)).filter(x=>x?.kind==='area').map(x=>({...x,display:(x.status==='decided'?'【決定済み】':x.status==='ongoing'?'【推進中】':'【方針】')+x.display}));
  story.risks=story.risks.map(x=>corrected.get(x)).filter(x=>x?.kind==='risk');
+ // Recover independently verifiable named districts instead of generic "city centre" alone.
+ const named=x=>/[一-龠ァ-ヶ]{2,}(?:駅|地区|地域)/.test(x.display.replace(/都心地区|中心地区|地域拠点|市街化区域|居住区域|農村地域|市街地地域/g,''));
+ if(!story.areas.some(named)){
+  const candidates=notes.filter(x=>x.kind==='area'&&named(x)).slice(0,5);
+  if(candidates.length){
+   const areaRefs=chunks.flat().filter(p=>candidates.some(x=>x.sourceId===p.id));
+   onProgress('具体地区の方針を原文と照合中');
+   try{
+    const response=await call({action:'audit',items:candidates.map((x,id)=>({...x,id})),pages:areaRefs});
+    const safe=validateNotes(response,areaRefs).filter(x=>x.kind==='area'&&named(x));
+    story.areas=[...safe.slice(0,2).map(x=>({...x,display:(x.status==='decided'?'【決定済み】':x.status==='ongoing'?'【推進中】':'【方針】')+x.display})),...story.areas].slice(0,3);
+   }catch{/* Keep only already verified content when no further free call is available. */}
+  }
+ }
  if(!story.rows.length&&!story.areas.length)throw new Error('evidence_insufficient');
 
  return story;

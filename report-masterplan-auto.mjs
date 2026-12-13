@@ -1,7 +1,7 @@
 import {cacheGet,cachePut,pageCacheKey,storyCacheKey} from './report-masterplan-cache.mjs';
 import {synthesize} from './report-masterplan-semantic.mjs';
 import {fetchVerified,fetchReviewPack,selectVerified,fingerprint} from './report-masterplan-verified.mjs';
-import {buildStory} from './report-masterplan-story.mjs?v=15.38';
+import {buildStory} from './report-masterplan-story.mjs?v=15.39';
 import {reviewPlan} from './report-masterplan-review.mjs';
 import {needsOCR,createReader} from './report-masterplan-ocr.mjs';
 // Extractive summaries: every displayed statement retains its official PDF/page.
@@ -49,7 +49,7 @@ export async function load(m,onChange=()=>{},{force=false,sourceURL=null,localFi
  if(!workerMode&&typeof Worker!=='undefined'&&typeof OffscreenCanvas!=='undefined'){
   workers.get(k)?.terminate();
   return new Promise(resolve=>{
-   const w=new Worker(new URL('./report-masterplan-worker.mjs?v=15.38',import.meta.url),{type:'module'});workers.set(k,w);
+   const w=new Worker(new URL('./report-masterplan-worker.mjs?v=15.39',import.meta.url),{type:'module'});workers.set(k,w);
    w.onmessage=({data})=>{if(workers.get(k)!==w)return;if(data.state){Object.assign(state,data.state);attachQR(state);notify();}if(data.type==='complete'||data.type==='failed'){if(data.type==='failed'){Object.assign(state,{status:'error',message:'処理が中断しました。再取得で続きから再開できます。'});notify();}w.terminate();workers.delete(k);resolve(state);}};
    w.onerror=()=>{Object.assign(state,{status:'error',message:'処理が中断しました。再取得で続きから再開できます。'});notify();w.terminate();workers.delete(k);resolve(state);};
    w.postMessage({m,options:{force:true,sourceURL,localFiles}});
