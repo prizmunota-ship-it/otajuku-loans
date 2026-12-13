@@ -75,9 +75,16 @@ export async function synthesize(source,pages,onProgress=()=>{}){
  onProgress('要約を原文と再照合中');
  const audit=await call({action:'audit',items:items.map((x,id)=>({...x,id,display:x.display.replace(/^【[^】]+】/, '')})),pages:refs});
  const checked=validateNotes(audit,refs);
- if(checked.length!==items.length||items.some((x,id)=>!checked.some(y=>y.id===id)))throw new Error('evidence_insufficient');
- items.forEach((x,id)=>{const n=checked.find(y=>y.id===id);Object.assign(x,n);if(story.areas.includes(x))x.display=(x.status==='decided'?'【決定済み】':x.status==='ongoing'?'【推進中】':'【方針】')+x.display;});
- for(const row of story.rows){if(row.current?.kind==='future'||row.current?.kind==='area')row.current=null;}
- story.risks=story.risks.filter(x=>x.kind==='risk');
+ const corrected=new Map();
+ for(let id=0;id<items.length;id++){
+  const n=checked.find(y=>y.id===id);if(n)corrected.set(items[id],n);
+ }
+ story.target=corrected.get(story.target)||null;
+ story.rows=story.rows.map(r=>({...r,current:corrected.get(r.current)||null,future:corrected.get(r.future)||null})).filter(r=>r.future&&['future','area'].includes(r.future.kind));
+ for(const r of story.rows)if(r.current&&!['current','risk'].includes(r.current.kind))r.current=null;
+ story.areas=story.areas.map(x=>corrected.get(x)).filter(x=>x?.kind==='area').map(x=>({...x,display:(x.status==='decided'?'【決定済み】':x.status==='ongoing'?'【推進中】':'【方針】')+x.display}));
+ story.risks=story.risks.map(x=>corrected.get(x)).filter(x=>x?.kind==='risk');
+ if(!story.rows.length&&!story.areas.length)throw new Error('evidence_insufficient');
+
  return story;
 }
