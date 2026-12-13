@@ -25,3 +25,10 @@ test('historical disaster keeps its date, not a timeless future claim',()=>{
  assert.equal(n('豪雨時には信濃川の氾濫が現実味を帯びる恐れ。').length,0);
  assert.equal(n('令和元年台風第19号では、信濃川が氾濫危険水位を超えた。').length,1);
 });
+test('blank detection does not hide diagrams or faint printed marks',async()=>{
+ const {isBlankPixels}=await import('../report-masterplan-ocr.mjs');
+ const white=new Uint8ClampedArray(40000).fill(255);
+ assert.equal(isBlankPixels(white),true);
+ white[120]=white[121]=white[122]=230;
+ assert.equal(isBlankPixels(white),false);
+});
