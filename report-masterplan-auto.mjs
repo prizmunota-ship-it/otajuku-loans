@@ -1,5 +1,5 @@
 import {cacheGet,cachePut,pageCacheKey,storyCacheKey} from './report-masterplan-cache.mjs';
-import {synthesize} from './report-masterplan-semantic.mjs';
+import {synthesize,planningHorizon} from './report-masterplan-semantic.mjs';
 import {fetchVerified,fetchReviewPack,selectVerified,fingerprint} from './report-masterplan-verified.mjs';
 import {buildStory} from './report-masterplan-story.mjs?v=15.42';
 import {reviewPlan} from './report-masterplan-review.mjs';
@@ -131,6 +131,12 @@ export async function load(m,onChange=()=>{},{force=false,sourceURL=null,localFi
   let semantic=null,semanticError=null;
   const cachedStory=localFiles?null:await cacheGet(storyCacheKey(source,hashes));
   if(cachedStory)semantic=cachedStory;
+  // v10 already used the audited, scope-aligned pipeline. Only its horizon needs
+  // re-extraction from the same freshly read source; never reuse older summaries.
+  if(!localFiles&&!cachedStory){
+   const previous=await cacheGet(storyCacheKey(source,hashes,'v10'));
+   if(previous)semantic={...previous,target:planningHorizon(pages)};
+  }
   if(!verified&&!localFiles&&!semantic){try{semantic=await synthesize(source,pages,progress=>{state.progress=progress;notify();});}catch(e){semanticError=e.message;}}
   if(semantic&&!cachedStory)await cachePut(storyCacheKey(source,hashes),semantic);
   const story=verified||semantic||buildStory(pages,review);if(!story.rows.length&&!story.areas.length)throw new Error('資料の本文を十分に読み取れませんでした。');
