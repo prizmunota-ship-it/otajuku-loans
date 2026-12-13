@@ -14,7 +14,8 @@ export function chunksOf(pages,limit=32000){
 }
 export function validateNotes(raw,pages){
  const out=[];
- for(const x of (raw?.notes||[]).slice(0,18)){
+ for(const original of (raw?.notes||[]).slice(0,18)){
+  const x={...original};
   const p=pages.find(p=>p.id===x.sourceId),quote=normalize(x.quote);let display=String(x.display||'');
   if(!p||quote.length<12||quote.length>800||!normalize(p.text).includes(quote)||!display||display.length>110)continue;
   const places=[...new Set((normalize(display).match(/[\p{Script=Han}\p{Script=Katakana}ヶケ]{2,}(?:駅|地区|地域|校区|跡地)/gu)||[]))];
@@ -40,6 +41,12 @@ export function validateNotes(raw,pages){
   if(['future','risk'].includes(x.kind)&&/推計|予測|見込/.test(display)&&! /対策|推進|誘導|改善|整備|確保|保全/.test(display))x.kind='current';
   if(x.kind==='current'&&/推進|誘導|目指|めざ|検討|整備を進め|確保する|形成を図/.test(display))x.kind='future';
   if(x.kind==='area'&&! /促進|推進|誘導|整備|維持|保全|形成|強化|改善|再編|確保|活用|更新|集約|集積|連携|再生|活性|充実/.test(display))x.kind='current';
+  // A place name or development noun does not turn an observation into a policy.
+  const observation=/(?:進んでいる|進んでいます|集積している|整備されている|整備された|開業した|完了した|実施してきた|行ってきた)/;
+  const intention=/(?:目指|めざ|図る|図ります|進める|進めます|推進する|推進します|誘導する|誘導します|検討する|検討します|予定|方針)/;
+  if(['area','future'].includes(x.kind)&&observation.test(display)&&!intention.test(display))x.kind='current';
+  // Reject a rewritten future when the quoted evidence only describes what happened.
+  if(['area','future'].includes(x.kind)&&observation.test(quote)&&!intention.test(quote)&&intention.test(display))continue;
   const numbers=normalize(display).match(/\d+(?:[.,]\d+)*/g)||[];
   if(numbers.some(n=>!quote.includes(n)))continue;
   if(x.kind!=='current'&&/てほしい|でほしい|べきではないか/.test(quote))continue;
@@ -68,37 +75,42 @@ export async function synthesize(source,pages,onProgress=()=>{}){
  const notes=[];
  for(let i=0;i<chunks.length;i++){onProgress(`原資料を要約中 ${i+1}/${chunks.length}`);const result=await call({action:'read',pages:chunks[i]});notes.push(...validateNotes(result,chunks[i]));}
  if(!notes.length)throw new Error('evidence_insufficient');
- onProgress('全体を照合し、重複のない一枚に整理中');
- const result=await call({action:'compose',notes});const story=assemble(result,notes);
- const items=[story.target,...story.rows.flatMap(r=>[r.current,r.future]),...story.areas,...story.risks].filter(Boolean);
- const refs=chunks.flat().filter(p=>items.some(x=>x.sourceId===p.id));
- onProgress('要約を原文と再照合中');
- const audit=await call({action:'audit',items:items.map((x,id)=>({...x,id,display:x.display.replace(/^【[^】]+】/, '')})),pages:refs});
- const checked=validateNotes(audit,refs);
- const corrected=new Map();
- for(let id=0;id<items.length;id++){
-  const n=checked.find(y=>y.id===id);if(n)corrected.set(items[id],n);
- }
- story.target=corrected.get(story.target)||null;
- story.rows=story.rows.map(r=>({...r,current:corrected.get(r.current)||null,future:corrected.get(r.future)||null})).filter(r=>r.future&&['future','area'].includes(r.future.kind));
- for(const r of story.rows)if(r.current&&!['current','risk'].includes(r.current.kind))r.current=null;
- story.areas=story.areas.map(x=>corrected.get(x)).filter(x=>x?.kind==='area').map(x=>({...x,display:(x.status==='decided'?'【決定済み】':x.status==='ongoing'?'【推進中】':'【方針】')+x.display}));
- story.risks=story.risks.map(x=>corrected.get(x)).filter(x=>x?.kind==='risk');
- // Recover independently verifiable named districts instead of generic "city centre" alone.
- const named=x=>/[一-龠ァ-ヶ]{2,}(?:駅|地区|地域)/.test(x.display.replace(/都心地区|中心地区|地域拠点|市街化区域|居住区域|農村地域|市街地地域/g,''));
- if(!story.areas.some(named)){
-  const candidates=notes.filter(x=>x.kind==='area'&&named(x)).slice(0,5);
-  if(candidates.length){
-   const areaRefs=chunks.flat().filter(p=>candidates.some(x=>x.sourceId===p.id));
-   onProgress('具体地区の方針を原文と照合中');
-   try{
-    const response=await call({action:'audit',items:candidates.map((x,id)=>({...x,id})),pages:areaRefs});
-    const safe=validateNotes(response,areaRefs).filter(x=>x.kind==='area'&&named(x));
-    story.areas=[...safe.slice(0,2).map(x=>({...x,display:(x.status==='decided'?'【決定済み】':x.status==='ongoing'?'【推進中】':'【方針】')+x.display})),...story.areas].slice(0,3);
-   }catch{/* Keep only already verified content when no further free call is available. */}
+ // Audit the candidate pool BEFORE selecting a page. Rejected statements no longer
+ // leave holes in an already composed page, and classification changes remain usable.
+ const unique=[...new Map(notes.map(n=>[normalize(n.display),n])).values()];
+ const audited=[];
+ for(let at=0;at<unique.length;at+=8){
+  const batch=unique.slice(at,at+8);
+  const refs=chunks.flat().filter(p=>batch.some(n=>n.sourceId===p.id));
+  onProgress(`候補を原文と照合中 ${Math.floor(at/8)+1}/${Math.ceil(unique.length/8)}`);
+  const result=await call({action:'audit',items:batch.map((n,id)=>({...n,id})),pages:refs});
+  for(const n of validateNotes(result,refs)){
+   const original=batch[n.id];
+   if(original&&original.sourceId===n.sourceId)audited.push({...n,topic:original.topic});
   }
  }
- if(!story.rows.length&&!story.areas.length)throw new Error('evidence_insufficient');
-
+ if(!audited.length)throw new Error('evidence_insufficient');
+ onProgress('現状・方針・具体地区を整理中');
+ const result=await call({action:'compose',notes:audited});
+ const story=assemble(result,audited);
+ // Missing slots can use evidence of the same topic, never an invented relationship.
+ const used=()=>new Set([story.target,...story.rows.flatMap(r=>[r.current,r.future]),...story.areas,...story.risks].filter(Boolean).map(n=>normalize(n.display.replace(/^【[^】]+】/,''))));
+ for(const f of audited.filter(n=>n.kind==='future')){
+  if(story.rows.length>=2)break;
+  if(used().has(normalize(f.display)))continue;
+  const current=audited.find(n=>['current','risk'].includes(n.kind)&&n.topic===f.topic&&!used().has(normalize(n.display)));
+  if(current)story.rows.push({topic:f.topic,current,future:f});
+ }
+ if(!story.target)story.target=audited.find(n=>n.kind==='target')||null;
+ for(const n of audited.filter(n=>n.kind==='area')){
+  if(story.areas.length>=3)break;
+  if(!used().has(normalize(n.display)))story.areas.push({...n,display:(n.status==='decided'?'【決定済み】':n.status==='ongoing'?'【推進中】':'【方針】')+n.display});
+ }
+ if(!story.risks.length)story.risks=audited.filter(n=>n.kind==='risk'&&!used().has(normalize(n.display))).slice(0,1);
+ // Preserve legibility; never shrink the text to fit more facts.
+ const length=()=>[story.target,...story.rows.flatMap(r=>[r.current,r.future]),...story.areas,...story.risks].filter(Boolean).reduce((n,x)=>n+x.display.length,0);
+ while(length()>650&&story.areas.length>2)story.areas.pop();
+ if(length()>650)throw new Error('summary_too_long');
+ story.coverage={candidateCount:unique.length,auditedCount:audited.length,comparisons:story.rows.length,areas:story.areas.length};
  return story;
 }

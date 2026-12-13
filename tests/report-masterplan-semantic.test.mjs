@@ -37,6 +37,15 @@ test('one rejected audit item does not discard independently verified policy',as
  const text='2030年を目標として、駅周辺地区では住宅と公共施設の整備を進めます。';
  const note={kind:'area',sourceId:'p0s0',display:'駅周辺地区では住宅と公共施設の整備を進めます。',quote:text,status:'policy'};
  const old=globalThis.fetch;let i=0;
- globalThis.fetch=async()=>new Response(JSON.stringify([{notes:[note,{...note,kind:'risk',display:'駅周辺地区の住宅と公共施設。'}]},{areas:[0],rows:[],risks:[1]},{notes:[{...note,id:0},{...note,id:1,kind:'risk',display:''}]}][i++]),{status:200});
+ globalThis.fetch=async()=>new Response(JSON.stringify([{notes:[note,{...note,kind:'risk',display:'駅周辺地区の住宅と公共施設。'}]},{notes:[{...note,id:0},{...note,id:1,kind:'risk',display:''}]},{areas:[0],rows:[],risks:[]}][i++]),{status:200});
  try {const s=await synthesize({url:'https://example.jp/plan'},[{text,url:'https://example.jp/plan.pdf',page:1}]);assert.equal(s.areas.length,1);assert.match(s.areas[0].display,/住宅/);}finally{globalThis.fetch=old;}
+});
+
+test('development observations do not become future plans, including named areas',()=>{
+ for(const city of ['新さっぽろ','北浜','架空市中央']){
+ const p={id:'p',text:city+'では再開発により商業機能や教育機能の集積が進んでいる。'};
+ const n=validateNotes({notes:[{kind:'area',sourceId:'p',quote:p.text,display:p.text}]},[p]);
+ assert.equal(n[0].kind,'current');
+ assert.equal(validateNotes({notes:[{kind:'area',sourceId:'p',quote:p.text,display:city+'では商業機能の集積を進める。'}]},[p]).length,0);
+ }
 });
