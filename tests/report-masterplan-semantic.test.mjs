@@ -49,3 +49,8 @@ test('development observations do not become future plans, including named areas
  assert.equal(validateNotes({notes:[{kind:'area',sourceId:'p',quote:p.text,display:city+'では商業機能の集積を進める。'}]},[p]).length,0);
  }
 });
+
+test('planning horizon survives explanatory wording before the year',()=>{
+ const p={id:'p',text:'目標年次 本計画は、おおむね２０年後の令和２７年（２０４５年）を見据えた計画とすることを基本とします。'};
+ assert.equal(validateNotes({notes:[{kind:'target',sourceId:'p',quote:p.text,display:'2045年を計画目標とする。'}]},[p])[0].display,'計画の目標年次：2045年');
+});

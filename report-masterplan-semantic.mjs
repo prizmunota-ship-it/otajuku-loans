@@ -25,7 +25,7 @@ export function validateNotes(raw,pages){
   if(!['current','future','area','risk','target'].includes(x.kind))continue;
   // The heading is a planning horizon, never a conversion of forecasts into goals.
   if(x.kind==='target'){
-   const horizon=quote.match(/(?:目標年次|計画期間)[：:はを\s（）()\d令和平成年度から〜～-]{0,45}?(20[2-9]\d)年(度)?/);
+   const horizon=quote.match(/(?:目標年次|計画期間)(?:(?!推計|予測|見通し|。).){0,90}?(20[2-9]\d)年(度)?/);
    if(!horizon)continue;
    display=`計画の目標年次：${horizon[1]}年${horizon[2]||''}`;
   }

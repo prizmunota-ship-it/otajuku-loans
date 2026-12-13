@@ -33,7 +33,7 @@ export async function onRequest({request,env}){
   const response=await env.MASTERPLAN_AI.run(MODEL,{messages:[{role:'system',content:system},{role:'user',content:prompt}],max_completion_tokens:4200,temperature:0.1,response_format:{type:'json_object'},chat_template_kwargs:{enable_thinking:false}});
   const content=response.choices?.[0]?.message?.content||response.response;
   const result=JSON.parse(String(content).replace(/^```(?:json)?\s*|\s*```$/g,''));
-  if(b.action==='read'||b.action==='audit'){const valid=validateNotes(result,b.pages);if(!valid.length&&result.notes?.length)throw new Error('evidence_insufficient');}
+  if(b.action==='read'||b.action==='audit'){const valid=validateNotes(result,b.pages);if(b.action==='read'&&!valid.length&&result.notes?.length)throw new Error('evidence_insufficient');}
   else assemble(result,structuredClone(b.notes));
   await env.ZAIKO_KV?.put(cacheKey,JSON.stringify(result),{expirationTtl:604800});return json(result);
  }catch(e){console.error('masterplan-summary',e.message);return json({error:/limit|quota|neurons|429/i.test(e.message)?'free_limit':'summary_unavailable',code: e.code||'generation_failed', detail:undefined},503);}
