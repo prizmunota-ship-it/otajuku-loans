@@ -1,12 +1,12 @@
 {
   "asof": "2026/12/14",
   "total": 267,
-  "vacant": 6,
+  "vacant": 7,
   "applied": 14,
   "taikyo": 1,
   "lossMan": 60,
   "target": 97,
-  "rate": 97.8,
+  "rate": 97.4,
   "props": [
     {
       "name": "プライマリー上津バイパス",
@@ -132,8 +132,8 @@
     {
       "name": "プライマリー合川C棟",
       "units": 10,
-      "vacant": 2,
-      "occupied": 8,
+      "vacant": 3,
+      "occupied": 7,
       "applied": 0,
       "taikyo": 0,
       "parkTotal": null,
