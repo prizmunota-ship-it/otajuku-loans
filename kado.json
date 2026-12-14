@@ -1,12 +1,12 @@
 {
   "asof": "2026/12/14",
   "total": 267,
-  "vacant": 7,
-  "applied": 13,
+  "vacant": 6,
+  "applied": 14,
   "taikyo": 1,
-  "lossMan": 81,
+  "lossMan": 60,
   "target": 97,
-  "rate": 97.4,
+  "rate": 97.8,
   "props": [
     {
       "name": "プライマリー上津バイパス",
@@ -99,9 +99,9 @@
     {
       "name": "プライマリー久留米大東",
       "units": 18,
-      "vacant": 1,
-      "occupied": 17,
-      "applied": 1,
+      "vacant": 0,
+      "occupied": 18,
+      "applied": 2,
       "taikyo": 0,
       "parkTotal": 3,
       "parkVacant": 0,
