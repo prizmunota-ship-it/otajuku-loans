@@ -1,10 +1,10 @@
 {
-  "asof": "2026/12/7",
+  "asof": "2026/12/14",
   "total": 267,
   "vacant": 7,
-  "applied": 14,
+  "applied": 13,
   "taikyo": 1,
-  "lossMan": 77,
+  "lossMan": 81,
   "target": 97,
   "rate": 97.4,
   "props": [
@@ -13,7 +13,7 @@
       "units": 14,
       "vacant": 0,
       "occupied": 14,
-      "applied": 1,
+      "applied": 0,
       "taikyo": 0,
       "parkTotal": 14,
       "parkVacant": 0,
