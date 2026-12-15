@@ -55,11 +55,13 @@ test('all prefectures compare the same 2020–2050 period',()=>{
   if(h.includes('国勢調査'))assert.ok(h.includes('mp-rates')&&h.includes(pref),city);
  }
  assert.equal(prefs.size,47);
- assert.match(population({pref:'北海道',city:'札幌市'}),/-17.0％.*-26.9％.*-11.5％.*緩やか/);
- assert.match(population({pref:'福岡県',city:'糸島市'}),/-12.8％.*-11.0％/);
- assert.match(comparison('北海道','市',-20),/北海道より緩やか/);
- assert.match(comparison('東京都','区',1),/増加率が小さい/);
- assert.match(comparison('北海道','市',-17.01),/全国と同じ/);
- assert.match(comparison('北海道','市',-30),/減少率が大きい/);
- assert.match(comparison('福岡県','市',0),/横ばい/);
+ assert.match(population({pref:'北海道',city:'札幌市'}),/-17.0％.*-26.9％.*-11.5％.*全国比 <b>＋5.5ポイント.*北海道比 <b>＋15.4ポイント/);
+ assert.match(population({pref:'福岡県',city:'糸島市'}),/-12.8％.*-11.0％.*全国比 <b>＋6.0ポイント.*福岡県比 <b>＋1.8ポイント/);
+ assert.match(comparison('北海道','市',-20),/北海道比 <b>＋6.9ポイント/);
+ assert.doesNotMatch(comparison('北海道','市',-20),/全国比/);
+ assert.doesNotMatch(comparison('東京都','区',1),/東京都比/);
+ assert.doesNotMatch(comparison('北海道','市',-17.01),/全国比/);
+ assert.doesNotMatch(comparison('北海道','市',-30),/mp-gains|ポイント/);
+ assert.match(comparison('北海道','市',-30),/-17.0％.*-26.9％.*-30.0％/);
+ assert.match(comparison('福岡県','市',0),/全国比 <b>＋17.0ポイント/);
 });

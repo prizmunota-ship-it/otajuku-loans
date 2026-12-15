@@ -38,19 +38,11 @@ export function comparison(pref,label,change){
  const local=Math.round(Math.abs(change)*10)*Math.sign(change);
  const rate=n=>(n>0?'+':'')+(n/10).toFixed(1)+'％';
  const cards=[...rates,[label,local]].map(([k,n])=>`<span>${escape(k)} <b>${rate(n)}</b></span>`).join('');
- const [a,b]=rates.map(x=>x[1]);
- const better=local>Math.max(a,b), worse=local<Math.min(a,b);
- const both='全国・'+pref;
- let note;
- if(local===0)note='人口はほぼ横ばいの見込みです。';
- else if(better&&local<0)note=both+'と比べて、人口減少は緩やかです。';
- else if(worse&&local<0)note=both+'より人口の減少率が大きい見込みです。';
- else if(local>0&&b<0)note=both+'で人口が減る一方、人口が増える見込みです。';
- else if(a===local||b===local)note=(a===b?both:a===local?'全国':pref)+'と同じ人口増減率です。';
- else if(local>0)note=pref+'より人口の増加率が'+(local>b?'大きい':'小さい')+'見込みです。';
- else if(b>=0)note=pref+'全体と異なり、人口は減少しますが、全国より緩やかです。';
- else note='人口減少は'+(a<local?'全国':pref)+'より緩やかで、'+(a<local?pref:'全国')+'より大きい見込みです。';
- return `<aside class="mp-rates">${cards}</aside><p class="mp-verdict${better?' mp-favorable':''}">${escape(note)}</p>`;
+ // Use the displayed tenths so the printed differences reconcile exactly.
+ const gains=rates.filter(([,n])=>local>n).map(([k,n])=>
+  `<span>${escape(k)}比 <b>＋${((local-n)/10).toFixed(1)}ポイント</b></span>`).join('');
+ const summary=gains?`<aside class="mp-gains">人口増減率の差${gains}</aside>`:'';
+ return `<aside class="mp-rates">${cards}</aside>${summary}`;
 }
 export function population(m){
  const region=m.pref==='福島県'&&'いわき市 相馬市 南相馬市 広野町 楢葉町 富岡町 川内村 大熊町 双葉町 浪江町 葛尾村 新地町 飯舘村'.split(' ').includes(m.city);
