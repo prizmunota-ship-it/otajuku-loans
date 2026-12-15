@@ -26,14 +26,14 @@ test('successful OSM categories do not depend on optional Google enrichment',()=
 });
 test('J-SHIS retries a transient error and retains failure when all attempts fail',async()=>{
  const start=html.indexOf('async function jshis('),src=html.slice(start,html.indexOf('\n}',start)+2);let calls=0;
- const c={ReportNetwork:{fetch:async()=>++calls===1?{ok:false}:{ok:true,json:async()=>({features:[{properties:{value:1,T30_I45_PS:1,T30_I50_PS:0.6,T30_I55_PS:0.4,T30_I60_PS:0,T30_P03_BV:20,T30_P03_SV:30}}]})}}};vm.createContext(c);vm.runInContext(src,c);assert.equal((await c.jshis(33,130)).value,1);assert.equal(calls,2);
+ const c={ReportNetwork:{fetch:async()=>++calls===1?{ok:false}:{ok:true,json:async()=>({features:[{properties:{value:1,meshcode:"4930400011",T30_I45_PS:1,T30_I50_PS:0.6,T30_I55_PS:0.4,T30_I60_PS:0,T30_P03_BV:20,T30_P03_SV:30}}]})}}};vm.createContext(c);vm.runInContext(src,c);assert.equal((await c.jshis(33,130)).value,1);assert.equal(calls,2);
  c.ReportNetwork.fetch=async()=>{throw Error('offline');};assert.equal(await c.jshis(33,130),null);
 });
 
-test('incomplete data triggers same-coordinate J-SHIS relay, no nearby substitution',async()=>{
+test('incomplete data triggers same-cell J-SHIS query, no nearby substitution',async()=>{
  const start=html.indexOf('async function jshis('),urls=[];
  const c={ReportNetwork:{fetch:async url=>{urls.push(url);return {ok:true,json:async()=>({features:[{properties:{T30_I60_PS:0.1}}]})}}}};
  vm.createContext(c);vm.runInContext(html.slice(start,html.indexOf('\n}',start)+2),c);
  assert.equal(await c.jshis(35.613,140.113),null);
- assert.equal(urls[1],'/api/quake?lat=35.613&lon=140.113');
+ assert.ok(urls[1].endsWith('?meshcode=5340303931'));
 });

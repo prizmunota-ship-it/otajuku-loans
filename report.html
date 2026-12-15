@@ -238,7 +238,7 @@ table.lst tr.own td{background:#dcfce7;font-weight:800;}
 }
 </style></head><body>
 <div class="wrap">
-<div class="appbar"><div class="lg">🌻 太田塾</div><div class="tg">物件補足レポート</div><div class="tg" style="margin-left:auto;font-weight:800;color:#0f766e">v15.48</div></div>
+<div class="appbar"><div class="lg">🌻 太田塾</div><div class="tg">物件補足レポート</div><div class="tg" style="margin-left:auto;font-weight:800;color:#0f766e">v15.49</div></div>
 
 <div id="inappwarn" style="display:none;background:#fef2f2;border:1.5px solid #fca5a5;border-radius:10px;padding:10px 13px;margin-bottom:12px;font-size:12.5px;line-height:1.8;color:#991b1b;font-weight:700">
   ⚠️ いまLINEなどの<b>アプリ内ブラウザ</b>で開いています。このままだと<b>印刷・PDF保存ができません</b >。<br>
@@ -361,7 +361,7 @@ table.lst tr.own td{background:#dcfce7;font-weight:800;}
 <script src="/report-municipalities.js?v=1"></script>
 <script src="/report-masterplan.js?v=5"></script>
 <script src="/vendor/qrcode.js"></script>
-<script type="module" src="/report-masterplan-auto.mjs?v=15.48"></script>
+<script type="module" src="/report-masterplan-auto.mjs?v=15.49"></script>
 <script>
 /* ============ 共通 ============ */
 const STRUCT={wood:{name:"木造",rebuild:150000,useful:22},lgs:{name:"軽量鉄骨造",rebuild:150000,useful:27},steel:{name:"鉄骨造",rebuild:180000,useful:34},rc:{name:"RC",rebuild:200000,useful:47},src:{name:"SRC",rebuild:200000,useful:47}};
@@ -1727,11 +1727,18 @@ node["highway"="bus_stop"](around:${radius},${lat},${lon});node["public_transpor
 async function jshis(lat,lon){
   if(!Number.isFinite(lat)||!Number.isFinite(lon))return null;
   const direct='https://www.j-shis.bosai.go.jp/map/api/pshm/Y2023/AVR/TTL_MTTL/meshinfo.geojson?position='+lon+','+lat+'&epsg=4612';
-  for(const url of [direct,'/api/quake?lat='+lat+'&lon='+lon,direct]){
+  // JIS 4分の1地域メッシュ。再取得も同じ250m区画に限定。
+  const y=Math.floor(lat*480),x=Math.floor((lon-100)*320);
+  const quadrant=n=>1+2*(Math.floor(y/n)%2)+Math.floor(x/n)%2;
+  const mesh=[Math.floor(y/320),Math.floor(x/320),Math.floor(y/40)%8,Math.floor(x/40)%8,
+    Math.floor(y/4)%10,Math.floor(x/4)%10,quadrant(2),quadrant(1)].join('');
+  const byMesh=direct.split('?')[0]+'?meshcode='+mesh;
+  for(const url of [direct,byMesh,direct]){
     try{
       const r=await ReportNetwork.fetch(url,{cache:'no-store'},15000);
       if(!r.ok)continue;
       const p=(await r.json()).features?.[0]?.properties;
+      if(url===byMesh&&String(p?.meshcode)!==mesh)continue;
       const vals=['45','50','55','60'].map(k=>p?.['T30_I'+k+'_PS']);
       const valid=v=>['number','string'].includes(typeof v)&&String(v).trim()!==''&&Number.isFinite(Number(v));
       if(vals.every((v,i)=>valid(v)&&v>=0&&v<=1&&(!i||+v<=+vals[i-1]))&&
