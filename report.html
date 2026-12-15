@@ -238,7 +238,7 @@ table.lst tr.own td{background:#dcfce7;font-weight:800;}
 }
 </style></head><body>
 <div class="wrap">
-<div class="appbar"><div class="lg">🌻 太田塾</div><div class="tg">物件補足レポート</div><div class="tg" style="margin-left:auto;font-weight:800;color:#0f766e">v15.46</div></div>
+<div class="appbar"><div class="lg">🌻 太田塾</div><div class="tg">物件補足レポート</div><div class="tg" style="margin-left:auto;font-weight:800;color:#0f766e">v15.47</div></div>
 
 <div id="inappwarn" style="display:none;background:#fef2f2;border:1.5px solid #fca5a5;border-radius:10px;padding:10px 13px;margin-bottom:12px;font-size:12.5px;line-height:1.8;color:#991b1b;font-weight:700">
   ⚠️ いまLINEなどの<b>アプリ内ブラウザ</b>で開いています。このままだと<b>印刷・PDF保存ができません</b >。<br>
@@ -358,7 +358,7 @@ table.lst tr.own td{background:#dcfce7;font-weight:800;}
 <script src="/report-municipalities.js?v=1"></script>
 <script src="/report-masterplan.js?v=5"></script>
 <script src="/vendor/qrcode.js"></script>
-<script type="module" src="/report-masterplan-auto.mjs?v=15.46"></script>
+<script type="module" src="/report-masterplan-auto.mjs?v=15.47"></script>
 <script>
 /* ============ 共通 ============ */
 const STRUCT={wood:{name:"木造",rebuild:150000,useful:22},lgs:{name:"軽量鉄骨造",rebuild:150000,useful:27},steel:{name:"鉄骨造",rebuild:180000,useful:34},rc:{name:"RC",rebuild:200000,useful:47},src:{name:"SRC",rebuild:200000,useful:47}};
@@ -682,6 +682,19 @@ async function selfByAddr(g,city){
           window.SELF=Object.assign(window.SELF||{},{byaddrSkip:'番地「'+addr+'」で見つけた建物（'+(j.name||'')+'）は本物件と'+bad+'ため採用しませんでした。'});
           break; /* この住所は当てにならない。次の候補へ */
         }
+        // 番地は地名を含む全体で照合。過去の掲載名と現名称を分ける。
+        const key=x=>String(x||'').normalize('NFKC').replace(/^〒?\d{3}[-−]\d{4}/,'').replace(/\s/g,'').replace(/丁目|番地?|[−‐‑–―－]/g,'-').replace(/(\d)ー(?=\d)/g,'$1-').replace(/号$/,'');
+        const requested=key(val('paddr')), actual=key(j.matched||j.addr);
+        const local=actual.replace(/^(北海道|東京都|京都府|大阪府|.{2,3}?県)/,'');
+        if(!looksLikeName(val('paddr')) && RE_BANTI.test(requested) && actual &&
+           requested!==actual && requested!==local && !requested.startsWith(actual+'号') &&
+           (requested.includes(city)||requested.includes('県')))break;
+        const records=[
+          // https://arukonet.jp/detail/b2468705 および所有者確認
+          ['福岡県糸島市有田中央2-14-64','2009年10月','鉄骨','プライマリー糸島中央']
+        ];
+        const verified=records.find(([a,b,c])=>a===actual&&nz(j.built)===b&&nz(j.struct)===c);
+        if(verified)j.currentName=verified[3];
         applySelfBuilding(j);
         /* 逆引きで当たった建物名は、ポータルに残る旧名であることが多い。
            作成者が「別物件を掴んでいないか」を確かめられるように必ず見せる。 */
@@ -1504,7 +1517,7 @@ function buildCompPaper(cmp,own,appeal,stationTxt,age,addr,opts){
      改名物件は別名（ポータル掲載名）で情報を引くので、そのままだと
      表紙＝プライマリー鷹の巣／この表＝シャトレ鷹の巣Ⅴ と食い違う（2026-08-14 実測）。
      住所を入力した人には従来どおりSUUMO側の建物名を出す。 */
-  const nameCell=((opts.name&&looksLikeName(opts.name))?opts.name:'')||(S&&S.name)||opts.name||'';
+  const nameCell=((opts.name&&looksLikeName(opts.name))?opts.name:'')||(SP&&SP.currentName)||(S&&S.name?(S.byaddr?'掲載名：':'')+S.name:opts.name)||'';
   /* ── 間取り・面積：利用者入力かSUUMO実データのときだけ表示 */
   const mdTxt=[srcOf('pmadori')?opts.md:'',(srcOf('pmens')&&own.men>0)?own.men.toFixed(2)+'㎡':''].filter(Boolean).join('／');
   const srcName=k=>k==='suumo'?SRC_SUUMO:(k==='homes'?((SP&&SP.src)||"LIFULL HOME'S 建物情報"):(k==='homes-hist'?"LIFULL HOME'S 賃貸掲載履歴":'作成者の入力値'));
@@ -1708,14 +1721,18 @@ node["highway"="bus_stop"](around:${radius},${lat},${lon});node["public_transpor
 }
 /* J-SHIS 地震動予測（ブラウザから直接取得可・データセット名まで含めたパスが必須） */
 async function jshis(lat,lon){
-  for(let attempt=0;attempt<2;attempt++){
+  if(!Number.isFinite(lat)||!Number.isFinite(lon))return null;
+  const direct='https://www.j-shis.bosai.go.jp/map/api/pshm/Y2023/AVR/TTL_MTTL/meshinfo.geojson?position='+lon+','+lat+'&epsg=4612';
+  for(const url of [direct,'/api/quake?lat='+lat+'&lon='+lon,direct]){
     try{
-      const r=await ReportNetwork.fetch(`https://www.j-shis.bosai.go.jp/map/api/pshm/Y2023/AVR/TTL_MTTL/meshinfo.geojson?position=${lon},${lat}&epsg=4612`);
+      const r=await ReportNetwork.fetch(url,{cache:'no-store'},15000);
       if(!r.ok)continue;
-      const j=await r.json();
-      const props=j.features&&j.features[0]&&j.features[0].properties;
-      if(props)return props;
-    }catch(e){}
+      const p=(await r.json()).features?.[0]?.properties;
+      const vals=['45','50','55','60'].map(k=>p?.['T30_I'+k+'_PS']);
+      const valid=v=>['number','string'].includes(typeof v)&&String(v).trim()!==''&&Number.isFinite(Number(v));
+      if(vals.every((v,i)=>valid(v)&&v>=0&&v<=1&&(!i||+v<=+vals[i-1]))&&
+         [p.T30_P03_SV,p.T30_P03_BV].every(v=>valid(v)&&v>0))return p;
+    }catch{}
   }
   return null;
 }
@@ -3029,7 +3046,7 @@ async function buildReportContent(g){
   const cmp=collectCmp();
   await geocodeCmp(cmp); /* 比較物件を地図に載せるための位置取得 */
   const st0=F.station[0];
-  const stationTxt=st0?'・'+st0.name+'駅 徒歩'+st0.min+'分':'';
+  const stationTxt=st0?'・'+st0.name.replace(/駅$/,'')+'駅 徒歩'+st0.min+'分':'';
   /* ★入力済みの物件情報から自動算出（満室想定年収入÷12÷戸数／延床÷戸数） */
   const units=num('punits');
   let rmin=num('prentmin'),rmax=num('prentmax'),ownMen=num('pmens'),derivedRent=false;
@@ -3231,10 +3248,10 @@ async function buildReportContent(g){
         <table class="calc"><tr><td class="k" style="width:200px">地表／工学的基盤の速度応答比</td><td class="r" style="text-align:left"><b>${amp.toFixed(2)} 倍</b>　（${ampTxt}）</td></tr>
         <tr><td class="k">地表の速度応答（30年3%）</td><td class="r" style="text-align:left">${q.T30_P03_SV} cm/s</td></tr>
         <tr><td class="k">工学的基盤の速度応答（30年3%）</td><td class="r" style="text-align:left">${q.T30_P03_BV} cm/s</td></tr></table>
-        <div class="evalbox"><span class="tt">【読み方】</span>数値は地震調査研究推進本部「全国地震動予測地図」の確率論的地震動予測（平均ケース）による、この地点（約1km四方）の値です。速度応答比は地表の揺れが工学的基盤の何倍になるかの目安で、大きいほど表層地盤が軟らかく揺れやすいことを示します。
+        <div class="evalbox"><span class="tt">【読み方】</span>数値は地震調査研究推進本部「全国地震動予測地図」の確率論的地震動予測（平均ケース）による、この地点を含むメッシュの値です。速度応答比は地表の揺れが工学的基盤の何倍になるかの目安で、大きいほど表層地盤が軟らかく揺れやすいことを示します。
         <div style="margin-top:6px"><a class="gbtn" href="https://www.j-shis.bosai.go.jp/map/?lat=${g.lat}&lon=${g.lon}&z=13" target="_blank" rel="noopener">🔎 J-SHIS 地震ハザードステーションで確認 ↗</a></div></div>`;
     }else{
-      body='<div class="phase">地震ハザードのデータを取得できませんでした（防災科研 J-SHIS の応答なし）。時間をおいて再作成してください。</div>';
+      body='<div class="phase">地震ハザードのデータを取得できませんでした。<a href="https://www.j-shis.bosai.go.jp/map/?lat='+g.lat+'&lon='+g.lon+'&z=13" target="_blank" rel="noopener">J-SHISでこの地点を確認 ↗</a></div>';
     }
     h+=paper('地震ハザード（揺れやすさ・発生確率）','この地点の地震動予測（防災科学技術研究所 J-SHIS）',body,
       '防災科学技術研究所 J-SHIS 地震ハザードステーション／地震調査研究推進本部「全国地震動予測地図」（2023年版・平均ケース）');

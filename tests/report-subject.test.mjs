@@ -193,3 +193,17 @@ test('the subject building never re-enters comparisons through its archived ads'
   assert.equal(c.window.SEIYAKU.length,0);
   assert.ok(c.window.CMP_EXCLUDED.some(r=>r.reason==='本物件または同じ名前の別棟'));
 });
+
+test('verified address and attributes distinguish current name from archive name',async()=>{
+ const {c,get}=setup();
+ get('paddr').value='福岡県糸島市有田中央２−１４−６４';
+ const addr='福岡県糸島市有田中央2丁目14-64';
+ c.apiJson=async()=>({...fixture,addr,matched:addr,name:'セレストガーデン',built:'2009年10月',struct:'鉄骨造'});
+ await c.selfByAddr({title:addr},'糸島市');
+ assert.equal(c.window.SELF.spec.currentName,'プライマリー糸島中央');
+ assert.equal(c.window.SELF.byaddr.name,'セレストガーデン');
+});
+test('different street number cannot supply a building',async()=>{
+ const {c,get}=setup();get('paddr').value='大分県大分市山津町2-1-12';
+ await c.selfByAddr(location,'大分市');assert.ok(!c.window.SELF?.name);
+});
