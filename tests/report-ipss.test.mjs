@@ -34,6 +34,7 @@ test('regional evidence and two links survive all reviewed briefs',()=>{
   const pack=JSON.parse(fs.readFileSync('data/masterplan-reviewed/'+id+'.json','utf8'));
   const [pref,name,city]=ReportMunicipalities.find(r=>r[2]===({'40223':'古賀市','01100':'札幌市','40230':'糸島市','12100':'千葉市'})[id]);
   const html=render({pref,name,city},{status:'ready',source:{url:pack.sourceURL,title:pack.title},story:pack.story,failures:[]});
+  assert.doesNotMatch(html,/市町村全体の方針|個別物件への該当|ポイント<\/b>/);
   assert.match(html,/地域別の方針と期待される変化/);
   assert.ok(html.includes(pack.story.risks[0].display));
   assert.equal(html.match(/class="mp-cite"/g).length,2);
@@ -55,13 +56,13 @@ test('all prefectures compare the same 2020–2050 period',()=>{
   if(h.includes('国勢調査'))assert.ok(h.includes('mp-rates')&&h.includes(pref),city);
  }
  assert.equal(prefs.size,47);
- assert.match(population({pref:'北海道',city:'札幌市'}),/-17.0％.*-26.9％.*-11.5％.*全国比 <b>＋5.5ポイント.*北海道比 <b>＋15.4ポイント/);
- assert.match(population({pref:'福岡県',city:'糸島市'}),/-12.8％.*-11.0％.*全国比 <b>＋6.0ポイント.*福岡県比 <b>＋1.8ポイント/);
- assert.match(comparison('北海道','市',-20),/北海道比 <b>＋6.9ポイント/);
- assert.doesNotMatch(comparison('北海道','市',-20),/全国比/);
- assert.doesNotMatch(comparison('東京都','区',1),/東京都比/);
- assert.doesNotMatch(comparison('北海道','市',-17.01),/全国比/);
+ assert.match(population({pref:'北海道',city:'札幌市'}),/-17.0％.*-26.9％.*-11.5％.*全国と同じ増減率の場合より <b>＋6\.6％.*北海道と同じ増減率の場合より <b>＋21\.0％/);
+ assert.match(population({pref:'福岡県',city:'糸島市'}),/-12.8％.*-11.0％.*全国と同じ増減率の場合より <b>＋7\.2％.*福岡県と同じ増減率の場合より <b>＋2\.0％/);
+ assert.match(comparison('北海道','市',-20),/北海道と同じ増減率の場合より <b>＋9\.4％/);
+ assert.doesNotMatch(comparison('北海道','市',-20),/全国と同じ/);
+ assert.doesNotMatch(comparison('東京都','区',1),/東京都と同じ/);
+ assert.doesNotMatch(comparison('北海道','市',-17.01),/全国と同じ/);
  assert.doesNotMatch(comparison('北海道','市',-30),/mp-gains|ポイント/);
  assert.match(comparison('北海道','市',-30),/-17.0％.*-26.9％.*-30.0％/);
- assert.match(comparison('福岡県','市',0),/全国比 <b>＋17.0ポイント/);
+ assert.match(comparison('福岡県','市',0),/全国と同じ増減率の場合より <b>＋20\.5％/);
 });

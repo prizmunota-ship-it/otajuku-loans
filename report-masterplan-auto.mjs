@@ -38,10 +38,13 @@ export function comparison(pref,label,change){
  const local=Math.round(Math.abs(change)*10)*Math.sign(change);
  const rate=n=>(n>0?'+':'')+(n/10).toFixed(1)+'％';
  const cards=[...rates,[label,local]].map(([k,n])=>`<span>${escape(k)} <b>${rate(n)}</b></span>`).join('');
- // Use the displayed tenths so the printed differences reconcile exactly.
- const gains=rates.filter(([,n])=>local>n).map(([k,n])=>
-  `<span>${escape(k)}比 <b>＋${((local-n)/10).toFixed(1)}ポイント</b></span>`).join('');
- const summary=gains?`<aside class="mp-gains">人口増減率の差${gains}</aside>`:'';
+ // Compare 2050 counts from the same local 2020 base, not percentage-point gaps.
+ // Skip ties at display precision and any differences rounding to zero.
+ const gains=rates.filter(([,n])=>local>n).map(([k,n])=>{
+  const pct=((100+change)/(100+n/10)-1)*100;
+  return pct.toFixed(1)==='0.0'?'':`<span>${escape(k)}と同じ増減率の場合より <b>＋${pct.toFixed(1)}％</b></span>`;
+ }).join('');
+ const summary=gains?`<aside class="mp-gains"><strong>2050年の推計人口</strong>${gains}</aside>`:'';
  return `<aside class="mp-rates">${cards}</aside>${summary}`;
 }
 export function population(m){
@@ -73,8 +76,8 @@ export function render(m,state){
  const {source,story,pages,failures}=state;
  const item=x=>x?`<span>${escape(x.display)}</span>${x.url?` <a class="mp-ref" href="${escape(x.url)}#page=${x.page}" target="_blank" rel="noopener">${x.page?'p.'+x.page:'原文'}↗</a>`:''}`:'<span class="note">現状の数値は未確認</span>';
  const link=`<div class="mp-cites">${source.url?citation('都市計画マスタープラン',source.url):'端末で選択したPDF'}${ipssLink()}</div>`;
- return `<div class="paper masterplan-paper mp-auto"><h2>${escape(m.city)}｜まちづくりと将来人口</h2><div class="lead">${escape(source.title)}</div>
- ${population(m)}<div class="mp-scope">${source.planKind==='regional'?'都市計画区域全体の方針（市単独の計画ではありません）。':'市町村全体の方針。'}個別物件への該当は原図で確認。</div>
+ return `<div class="paper masterplan-paper mp-auto"><h2>${escape(m.city)}｜まちづくりと将来人口</h2><div class="lead">${source.planKind==='regional'?'都市計画区域全体｜':''}${escape(source.title)}</div>
+ ${population(m)}
  ${story.target?`<div class="mp-target">🗓 ${item(story.target)}</div>`:''}
  ${story.rows.length?`<div class="mp-story-head"><b>${escape(story.comparisonLabels?.[0]||'いまの状況')}</b><b>→ ${escape(story.comparisonLabels?.[1]||'これからの方針')}</b></div>`:''}
  ${story.rows.slice(0,2).map(r=>`<section class="mp-story-row"><h3>${escape(r.topic)}${r.headline?`｜${escape(r.headline)}`:''}</h3><div class="mp-comparison"><div>${item(r.current)}</div><div>${item(r.future)}</div></div></section>`).join('')}

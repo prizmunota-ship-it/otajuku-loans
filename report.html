@@ -192,9 +192,10 @@ table.lst tr.own td{background:#dcfce7;font-weight:800;}
 .mp-rates{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:7px 0;font-size:15px}
 .mp-rates span{background:white;text-align:center;padding:4px 2px;border-radius:5px}
 .mp-rates span:last-child{background:#17495a;color:white}
-.mp-gains{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;font-size:14px}
-.mp-gains span{background:#def4e9;color:#005637;padding:2px 7px;border-radius:5px;white-space:nowrap}
-.mp-gains span b{color:#006642;font-size:16px}
+.mp-gains{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;font-size:14px}
+.mp-gains>strong{flex-basis:100%;font-size:14px!important}
+.mp-gains span{background:#def4e9;color:#005637;padding:2px 7px;border-radius:5px;max-width:100%;box-sizing:border-box}
+.mp-gains span b{white-space:nowrap;color:#006642;font-size:16px}
 @media screen and (max-width:600px){.mp-gains{flex-direction:column;align-items:flex-start}}
 @media screen and (max-width:600px){.mp-rates b{display:block}}
 .mp-pop{background:#eef7f6;color:#104c51;padding:9px 12px;margin:8px 0;border-left:4px solid #198581}
@@ -246,7 +247,7 @@ table.lst tr.own td{background:#dcfce7;font-weight:800;}
 }
 </style></head><body>
 <div class="wrap">
-<div class="appbar"><div class="lg">🌻 太田塾</div><div class="tg">物件補足レポート</div><div class="tg" style="margin-left:auto;font-weight:800;color:#0f766e">v15.51</div></div>
+<div class="appbar"><div class="lg">🌻 太田塾</div><div class="tg">物件補足レポート</div><div class="tg" style="margin-left:auto;font-weight:800;color:#0f766e">v15.52</div></div>
 
 <div id="inappwarn" style="display:none;background:#fef2f2;border:1.5px solid #fca5a5;border-radius:10px;padding:10px 13px;margin-bottom:12px;font-size:12.5px;line-height:1.8;color:#991b1b;font-weight:700">
   ⚠️ いまLINEなどの<b>アプリ内ブラウザ</b>で開いています。このままだと<b>印刷・PDF保存ができません</b >。<br>
@@ -369,7 +370,7 @@ table.lst tr.own td{background:#dcfce7;font-weight:800;}
 <script src="/report-municipalities.js?v=1"></script>
 <script src="/report-masterplan.js?v=5"></script>
 <script src="/vendor/qrcode.js"></script>
-<script type="module" src="/report-masterplan-auto.mjs?v=15.51"></script>
+<script type="module" src="/report-masterplan-auto.mjs?v=15.52"></script>
 <script>
 /* ============ 共通 ============ */
 const STRUCT={wood:{name:"木造",rebuild:150000,useful:22},lgs:{name:"軽量鉄骨造",rebuild:150000,useful:27},steel:{name:"鉄骨造",rebuild:180000,useful:34},rc:{name:"RC",rebuild:200000,useful:47},src:{name:"SRC",rebuild:200000,useful:47}};
