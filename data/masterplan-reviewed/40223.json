@@ -17,7 +17,7 @@
           "url": "https://www.city.koga.fukuoka.jp/uploads/source/toshikeikaku/toshimasuzenpen.pdf"
         },
         "future": {
-          "display": "土地利用の転換に合わせ、東口の道路を拡幅する方針。",
+          "display": "土地利用の転換に合わせ、道路拡幅などで車の流れを改善する方針。",
           "page": 44,
           "url": "https://www.city.koga.fukuoka.jp/uploads/source/toshikeikaku/toshimasuzenpen.pdf"
         }
@@ -38,20 +38,25 @@
     ],
     "areas": [
       {
-        "display": "JR古賀駅周辺は、歩いて巡れる商業地と憩いの場づくりを目指す。",
+        "display": "JR古賀駅周辺では、商業地を歩いて巡り、途中で休める空間づくりを目指す。",
         "page": 52,
         "url": "https://www.city.koga.fukuoka.jp/uploads/source/toshikeikaku/toshimasuzenpen.pdf"
       },
       {
-        "display": "JR千鳥駅・ししぶ駅も拠点とし、駅へのアクセスを改善する方針。",
+        "display": "千鳥駅・ししぶ駅では、接続道路などを整え、駅への移動を便利にする方針。",
         "page": 35,
         "url": "https://www.city.koga.fukuoka.jp/uploads/source/toshikeikaku/toshimasuzenpen.pdf"
       }
     ],
     "risks": [
       {
-        "display": "洪水時の浸水想定区域は市の図で確認。",
-        "page": 27,
+        "display": "天神では戸建ての空き家が67戸発生し、51戸解消。差し引き16戸増（2015〜2020年度の調査）。",
+        "page": 21,
+        "url": "https://www.city.koga.fukuoka.jp/uploads/source/toshikeikaku/toshimasuzenpen.pdf"
+      },
+      {
+        "display": "郊外や一部の市街地では、人口密度が下がると、身近な店の撤退や公共交通の利便性低下が懸念される。",
+        "page": 32,
         "url": "https://www.city.koga.fukuoka.jp/uploads/source/toshikeikaku/toshimasuzenpen.pdf"
       }
     ],

@@ -74,7 +74,7 @@ export function assemble(choice,notes){
  const rows=(choice.rows||[]).slice(0,2).map(r=>({topic:String(r.topic||'まちづくり').slice(0,12),current:get(r.current,['current','risk']),future:get(r.future,['future','area'])})).filter(r=>r.future&&(!r.current||related(r.current,r.future)));
  const used=new Set(rows.flatMap(r=>[r.current?.display,r.future?.display]).filter(Boolean));
  const unique=(ids,k,n)=>[...new Set(ids||[])].map(i=>get(i,k)).filter(x=>x&&!used.has(x.display)).slice(0,n);
- const s={target:get(choice.target,'target'),rows,areas:unique(choice.areas,'area',3),risks:unique(choice.risks,'risk',1),comparisonLabels:['原資料の状況・見通し','これからの方針'],statusText:'構想・方針と決定済み事業は区別。実施時期は原資料で確認。'};
+ const s={target:get(choice.target,'target'),rows,areas:unique(choice.areas,'area',3),risks:unique(choice.risks,'risk',2),comparisonLabels:['原資料の状況・見通し','これからの方針'],statusText:'構想・方針と決定済み事業は区別。実施時期は原資料で確認。'};
  for(const a of s.areas)a.display=(a.status==='decided'?'【決定済み】':a.status==='ongoing'?'【推進中】':'【方針】')+a.display;
  const all=[s.target,...rows.flatMap(r=>[r.current,r.future]),...s.areas,...s.risks].filter(Boolean);
  if(!s.areas.length&&!rows.length)throw new Error('evidence_insufficient');
@@ -119,10 +119,14 @@ export async function synthesize(source,pages,onProgress=()=>{}){
   if(story.areas.length>=3)break;
   if(!used().has(normalize(n.display)))story.areas.push({...n,display:(n.status==='decided'?'【決定済み】':n.status==='ongoing'?'【推進中】':'【方針】')+n.display});
  }
- if(!story.risks.length)story.risks=audited.filter(n=>n.kind==='risk'&&!used().has(normalize(n.display))).slice(0,1);
+ for(const risk of audited.filter(n=>n.kind==='risk')){
+  if(story.risks.length>=2)break;
+  if(!used().has(normalize(risk.display))&&story.risks.every(x=>x.topic!==risk.topic))story.risks.push(risk);
+ }
  // Preserve legibility; never shrink the text to fit more facts.
  const length=()=>[story.target,...story.rows.flatMap(r=>[r.current,r.future]),...story.areas,...story.risks].filter(Boolean).reduce((n,x)=>n+x.display.length,0);
  while(length()>650&&story.areas.length>2)story.areas.pop();
+ if(length()>650&&story.risks.length>1)story.risks.pop();
  if(length()>650)throw new Error('summary_too_long');
  story.coverage={candidateCount:unique.length,auditedCount:audited.length,comparisons:story.rows.length,areas:story.areas.length};
  return story;

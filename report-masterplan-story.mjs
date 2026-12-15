@@ -71,7 +71,8 @@ export function buildStory(pages,review=reviewPlan(pages)){
  }
  // A missing baseline is explicit; never fill it with a forecast or generic claim.
  if(!rows.length){const f=all.filter(x=>fresh(x)&&x.display.length<=90&&isFuture(x)).sort((a,b)=>rank(b)-rank(a))[0];if(f)rows.push({topic:'まちづくりの方針',current:null,future:remember(f),headline:''});}
- const areas=all.filter(x=>fresh(x)&&isFuture(x)&&named(x.text)).map(x=>({...x,display:areaDisplay(x.display)})).filter(x=>x.display.length<=110).sort((a,b)=>rank(b)-rank(a));
+ const specificity=x=>rank(x)+(named(x.text)?6:0)+(/により|に伴|ため|ことで|に応じ|によって|に伴い|に合わせ/.test(x.text)?5:0);
+ const areas=all.filter(x=>fresh(x)&&isFuture(x)&&named(x.text)).map(x=>({...x,display:areaDisplay(x.display)})).filter(x=>x.display.length<=110).sort((a,b)=>specificity(b)-specificity(a));
  const selected=[];
  for(const x of areas){if(fresh(x)){selected.push(remember(x));if(selected.length===2)break;}}
  const targetCandidate=all.find(x=>/(?:本計画|目標年次|計画期間)/.test(x.text)&&/20[3-9]\d年/.test(x.text)&&(!/(?:上位|総合|広域)計画/.test(x.text)));
@@ -82,8 +83,13 @@ export function buildStory(pages,review=reviewPlan(pages)){
   if(m)target={...targetCandidate,display:m[0].replace(/を見据えた$/,'を見据えた方針').replace(/を目標年次?$/,'が目標年次')};
  }
  const risks=[];
- const risk=all.filter(x=>fresh(x)&&!action.test(x.text)&&!/向上しています/.test(x.text)&&x.display.length<=85&&/課題|懸念|おそれ|リスク/.test(x.text)&&/災害|空き家|減少|老朽|浸水|土砂/.test(x.text)).sort((a,b)=>rank(b)-rank(a))[0];
- if(risk)risks.push(remember(risk));
+ const candidates=all.filter(x=>fresh(x)&&!action.test(x.text)&&!/向上しています|改善しています|解消しました/.test(x.text)&&x.display.length<=95
+  &&/課題|懸念|おそれ|リスク|不足|減便|低下|衰退|撤退/.test(x.text)
+  &&/災害|空き家|空家|減少|老朽|浸水|土砂|高齢化|公共交通|バス|商業施設/.test(x.text)).sort((a,b)=>specificity(b)-specificity(a));
+ for(const x of candidates){
+  if(fresh(x)&&(!risks.length||named(x.text)))risks.push(remember(x));
+  if(risks.length===2)break;
+ }
  const length=()=>[...rows.flatMap(r=>[r.current,r.future]),...selected,...risks,target].filter(Boolean).reduce((n,x)=>n+x.display.length,0);
  while(length()>600&&selected.length>1)selected.pop();
  while(length()>600&&rows.length>1)rows.pop();

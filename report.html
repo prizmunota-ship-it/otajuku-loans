@@ -197,9 +197,19 @@ table.lst tr.own td{background:#dcfce7;font-weight:800;}
 .mp-cite svg{width:86px;height:86px;flex:none}.mp-cite span{min-width:0;overflow-wrap:anywhere}.mp-cite small{font-size:11px}
 @media screen and (max-width:600px){.mp-pop>div{grid-template-columns:1fr 1fr}.mp-cites{grid-template-columns:1fr}.masterplan-paper a.mp-cite{font-size:15px}}
 @media print{.mp-cite:after{display:none!important}.mp-cites{break-inside:avoid}.mp-auto .mp-areas p{margin:4px 0}.mp-auto .mp-story-row{padding:5px 0}}
+.mp-auto .mp-pop footer{margin-top:5px;font-size:15px;line-height:1.45}
+.mp-auto .mp-areas h3{color:#106c66}
+.mp-auto .mp-pop strong,.mp-auto .mp-story-row h3,.mp-auto .mp-areas h3,.mp-auto .mp-cautions h3,
+.mp-auto .mp-story-row .mp-comparison,.mp-auto .mp-areas p,.mp-auto .mp-cautions p{font-size:var(--mp-size,19px);line-height:1.48}
+.mp-auto .mp-scope,.mp-auto .mp-status,.mp-auto .note,.mp-auto .mp-cite small{font-size:12px;line-height:1.45}
+.mp-auto .mp-ref{font-size:12px!important}
+.mp-auto .mp-pop small{font-size:14px}
+.mp-auto .mp-pop span{overflow-wrap:anywhere}
+.mp-auto .mp-cautions p{margin:5px 0}
+@media screen and (max-width:600px){.mp-auto .mp-pop strong{font-size:clamp(15px,4.5vw,19px)}.mp-auto .mp-pop small{font-size:13px}}
 </style></head><body>
 <div class="wrap">
-<div class="appbar"><div class="lg">🌻 太田塾</div><div class="tg">物件補足レポート</div><div class="tg" style="margin-left:auto;font-weight:800;color:#0f766e">v15.43</div></div>
+<div class="appbar"><div class="lg">🌻 太田塾</div><div class="tg">物件補足レポート</div><div class="tg" style="margin-left:auto;font-weight:800;color:#0f766e">v15.44</div></div>
 
 <div id="inappwarn" style="display:none;background:#fef2f2;border:1.5px solid #fca5a5;border-radius:10px;padding:10px 13px;margin-bottom:12px;font-size:12.5px;line-height:1.8;color:#991b1b;font-weight:700">
   ⚠️ いまLINEなどの<b>アプリ内ブラウザ</b>で開いています。このままだと<b>印刷・PDF保存ができません</b >。<br>
@@ -319,7 +329,7 @@ table.lst tr.own td{background:#dcfce7;font-weight:800;}
 <script src="/report-municipalities.js?v=1"></script>
 <script src="/report-masterplan.js?v=5"></script>
 <script src="/vendor/qrcode.js"></script>
-<script type="module" src="/report-masterplan-auto.mjs?v=15.43"></script>
+<script type="module" src="/report-masterplan-auto.mjs?v=15.44"></script>
 <script>
 /* ============ 共通 ============ */
 const STRUCT={wood:{name:"木造",rebuild:150000,useful:22},lgs:{name:"軽量鉄骨造",rebuild:150000,useful:27},steel:{name:"鉄骨造",rebuild:180000,useful:34},rc:{name:"RC",rebuild:200000,useful:47},src:{name:"SRC",rebuild:200000,useful:47}};
@@ -1971,6 +1981,14 @@ function fitReportPrint(){
     clone.querySelectorAll('.mapwrap').forEach(el=>{el.style.height='auto';});
     clone.querySelectorAll('.map').forEach(el=>{el.style.transform='none';});
     document.body.appendChild(clone);
+    if(p.classList.contains('mp-auto')){
+      // Fit the actual text for each municipality, including sources, before scaling.
+      for(const size of [20,19,18,17]){
+        clone.style.setProperty('--mp-size',size+'px');
+        p.style.setProperty('--mp-size',size+'px');
+        if(clone.offsetHeight*scale<=maxHeight-8)break;
+      }
+    }
     p.style.setProperty('--print-scale',String(Math.min(scale,maxHeight/clone.offsetHeight)));
     clone.remove();
   });

@@ -22,3 +22,21 @@ test('portal discovery excludes unrelated downloads and both official sources ge
  assert.equal(html.match(/<svg/g).length,2);
  assert.ok(html.includes('https://www.ipss.go.jp/')&&html.includes('https://example.jp/'));
 });
+
+test('five-year changes use only projection periods, while the 30-year baseline is census',()=>{
+ assert.match(population(m),/4,007人減.*2040〜2045年（953人減）/);
+ for(const [pref,name,city] of ReportMunicipalities){
+  assert.doesNotMatch(population({pref,name,city}),/NaN|Infinity|undefined/);
+ }
+});
+test('regional evidence and two links survive all reviewed briefs',()=>{
+ for(const id of ['40223','01100','40230']){
+  const pack=JSON.parse(fs.readFileSync('data/masterplan-reviewed/'+id+'.json','utf8'));
+  const [pref,name,city]=ReportMunicipalities.find(r=>r[2]===({'40223':'古賀市','01100':'札幌市','40230':'糸島市'})[id]);
+  const html=render({pref,name,city},{status:'ready',source:{url:pack.sourceURL,title:pack.title},story:pack.story,failures:[]});
+  assert.match(html,/地域別の方針と期待される変化/);
+  assert.ok(html.includes(pack.story.risks[0].display));
+  assert.equal(html.match(/class="mp-cite"/g).length,2);
+  if(id==='40223')assert.match(html,/天神では戸建て.*67戸.*51戸.*2015〜2020年度.*商業|天神では戸建て.*67戸.*51戸.*2015〜2020年度.*撤退/);
+ }
+});

@@ -1,8 +1,8 @@
-import projections from './report-ipss.mjs';
+import projections from './report-ipss.mjs?v=15.44';
 import {cacheGet,cachePut,pageCacheKey,storyCacheKey} from './report-masterplan-cache.mjs';
-import {synthesize,planningHorizon} from './report-masterplan-semantic.mjs';
+import {synthesize,planningHorizon} from './report-masterplan-semantic.mjs?v=15.44';
 import {fetchVerified,fetchReviewPack,selectVerified,fingerprint} from './report-masterplan-verified.mjs';
-import {buildStory} from './report-masterplan-story.mjs?v=15.43';
+import {buildStory} from './report-masterplan-story.mjs?v=15.44';
 import {reviewPlan} from './report-masterplan-review.mjs';
 import {needsOCR,createReader} from './report-masterplan-ocr.mjs';
 // Extractive summaries: every displayed statement retains its official PDF/page.
@@ -34,8 +34,15 @@ export function population(m){
  const id=m.pref+(region?'浜通り地域':m.city);
  const values=projections[id]||projections[id.replace('七ケ宿','七ヶ宿').replace('梼原','檮原')];
  if(!values)return '<p>社人研の自治体別推計なし</p>';
- const change=(values[3]/values[0]-1)*100;
- return `<section class="mp-pop"><b>${escape(region?'浜通り地域全体（13市町村）':m.city+'全体')}の人口｜30年間で${change>0?'+':''}${change.toFixed(1)}％</b><div>${values.map((n,i)=>`<span><small>${2020+i*10}年${i?'推計':'国勢調査'}</small><strong>${n.toLocaleString('ja-JP')}人</strong></span>`).join('')}</div></section>`;
+ const change=(values[6]/values[0]-1)*100;
+ const periods=values.slice(2).map((v,i)=>({start:2025+i*5,delta:v-values[i+1]}));
+ const max=Math.max(...periods.map(x=>Math.abs(x.delta)));
+ const peaks=periods.filter(x=>Math.abs(x.delta)===max);
+ const trend=peaks.length===1?`最大の変化は${peaks[0].start}〜${peaks[0].start+5}年（${max.toLocaleString('ja-JP')}人${peaks[0].delta<0?'減':'増'}）`:'';
+ const diff=values[6]-values[1];
+ const outlook=`2025〜2050年の推計は${diff===0?'増減なし':Math.abs(diff).toLocaleString('ja-JP')+'人'+(diff<0?'減':'増')}`;
+
+ return `<section class="mp-pop"><b>${escape(region?'浜通り地域全体（13市町村）':m.city+'全体')}の人口｜30年間で${change>0?'+':''}${change.toFixed(1)}％</b><div>${values.filter((_,i)=>i%2===0).map((n,i)=>`<span><small>${2020+i*10}年${i?'推計':'国勢調査'}</small><strong>${n.toLocaleString('ja-JP')}人</strong></span>`).join('')}</div><footer>${outlook}${trend?'。'+trend:''}</footer></section>`;
 }
 function citation(label,url){
  let svg='';
@@ -56,8 +63,8 @@ export function render(m,state){
  ${story.target?`<div class="mp-target">🗓 ${item(story.target)}</div>`:''}
  ${story.rows.length?`<div class="mp-story-head"><b>${escape(story.comparisonLabels?.[0]||'いまの状況')}</b><b>→ ${escape(story.comparisonLabels?.[1]||'これからの方針')}</b></div>`:''}
  ${story.rows.slice(0,2).map(r=>`<section class="mp-story-row"><h3>${escape(r.topic)}${r.headline?`｜${escape(r.headline)}`:''}</h3><div class="mp-comparison"><div>${item(r.current)}</div><div>${item(r.future)}</div></div></section>`).join('')}
- <section class="mp-areas"><h3>重点エリア</h3>${story.areas.length?story.areas.slice(0,3).map(x=>`<p>${item(x)}</p>`).join(''):'<p class="note">具体的な地区名を確認できませんでした。</p>'}</section>
- ${story.risks.length?`<section class="mp-cautions"><h3>課題・注意点</h3>${story.risks.slice(0,1).map(x=>`<p>${item(x)}</p>`).join('')}</section>`:''}
+ <section class="mp-areas"><h3>地域別の方針と期待される変化</h3>${story.areas.length?story.areas.slice(0,3).map(x=>`<p>${item(x)}</p>`).join(''):'<p class="note">具体的な地区名を確認できませんでした。</p>'}</section>
+ ${story.risks.length?`<section class="mp-cautions"><h3>地域の懸念点とその理由</h3>${story.risks.slice(0,2).map(x=>`<p>${item(x)}</p>`).join('')}</section>`:'<div class="mp-scope">地区別の懸念点は資料から特定できませんでした。</div>'}
  <div class="mp-status">${escape(story.statusText||'上記は構想・方針。個別事業の実施決定は未確認。')}</div>
  ${link}<div class="note">確認 ${escape(source.checkedAt)}｜${state.matchedDocuments?`公式資料${state.matchedDocuments}冊と照合済み`:`${pages}/${state.totalPages||pages}頁読取${state.blankPages?`・白紙${state.blankPages}頁`:``}（画像読取 ${state.ocrPages||0}頁）`}${failures.length||source.omitted?'・一部未読取':''}${state.local?'｜選択資料の自治体・版を要確認':''}</div>${state.semanticError?'<div class="note">'+(state.semanticError==='free_limit'?'本日の無料要約枠に達したため、原文抜粋を表示しています。':'自動要約を完了できなかったため、原文抜粋を表示しています。')+'</div>':''}${failures.length?`<details class="scronly"><summary>読取できなかった箇所（${failures.length}件）</summary>${failures.map(f=>`<p>${escape(f.title)} ${f.page||""}頁：${escape(f.reason)}</p>`).join("")}</details>`:""}${sourceControls()}</div>`;
 }
@@ -68,7 +75,7 @@ export async function load(m,onChange=()=>{},{force=false,sourceURL=null,localFi
  if(!workerMode&&typeof Worker!=='undefined'&&typeof OffscreenCanvas!=='undefined'){
   workers.get(k)?.terminate();
   return new Promise(resolve=>{
-   const w=new Worker(new URL('./report-masterplan-worker.mjs?v=15.43',import.meta.url),{type:'module'});workers.set(k,w);
+   const w=new Worker(new URL('./report-masterplan-worker.mjs?v=15.44',import.meta.url),{type:'module'});workers.set(k,w);
    w.onmessage=({data})=>{if(workers.get(k)!==w)return;if(data.state){Object.assign(state,data.state);attachQR(state);notify();}if(data.type==='complete'||data.type==='failed'){if(data.type==='failed'){Object.assign(state,{status:'error',message:'処理が中断しました。再取得で続きから再開できます。'});notify();}w.terminate();workers.delete(k);resolve(state);}};
    w.onerror=()=>{Object.assign(state,{status:'error',message:'処理が中断しました。再取得で続きから再開できます。'});notify();w.terminate();workers.delete(k);resolve(state);};
    w.postMessage({m,options:{force:true,sourceURL,localFiles}});
@@ -148,17 +155,16 @@ export async function load(m,onChange=()=>{},{force=false,sourceURL=null,localFi
   const review=reviewPlan(pages),summary=summarize(pages);
   const verified=localFiles?null:await fetchVerified(source,hashes);
   let semantic=null,semanticError=null;
-  const cachedStory=localFiles?null:await cacheGet(storyCacheKey(source,hashes));
+  const cachedStory=localFiles?null:await cacheGet(storyCacheKey(source,hashes,'v12'));
   if(cachedStory)semantic=cachedStory;
-  // v10 already used the audited, scope-aligned pipeline. Only its horizon needs
-  // re-extraction from the same freshly read source; never reuse older summaries.
-  if(!localFiles&&!cachedStory){
-   const previous=await cacheGet(storyCacheKey(source,hashes,'v10'));
-   if(previous)semantic={...previous,target:planningHorizon(pages)};
-  }
   if(!verified&&!localFiles&&!semantic){try{semantic=await synthesize(source,pages,progress=>{state.progress=progress;notify();});}catch(e){semanticError=e.message;}}
-  if(semantic&&!cachedStory)await cachePut(storyCacheKey(source,hashes),semantic);
-  const story=verified||semantic||buildStory(pages,review);if(!story.rows.length&&!story.areas.length)throw new Error('資料の本文を十分に読み取れませんでした。');
+  if(semantic&&!cachedStory)await cachePut(storyCacheKey(source,hashes,'v12'),semantic);
+  const story=verified||semantic||buildStory(pages,review);
+  if(semantic&&!story.risks.length&&review?.evidence){
+   const evidence=buildStory(pages,review).risks;
+   if(evidence.length)story.risks=evidence.filter(r=>!story.rows.some(row=>row.current?.display===r.display)).slice(0,1);
+  }
+  if(!story.rows.length&&!story.areas.length)throw new Error('資料の本文を十分に読み取れませんでした。');
   let qr='';if(typeof window!=='undefined'&&window.qrcode&&source.url){const q=window.qrcode(0,'M');q.addData(source.url);q.make();qr=q.createSvgTag({cellSize:2,margin:4,scalable:true});}
   Object.assign(state,{status:'ready',source,summary,story,review,verified:!!verified,semantic:!!semantic,semanticError,pages:readablePages,totalPages,ocrPages,blankPages,failures,qr,local:!!localFiles});
  }catch(e){if(states.get(k)===state)Object.assign(state,{status:'error',message:({plan_not_found:'自治体公式サイトで計画本文を特定できませんでした。',robots_disallowed:'公式サイトの自動取得制限があります。',official_host_required:'対象自治体の公式サイトのURLを指定してください。','資料の本文を十分に読み取れませんでした。':'本文を十分に読み取れませんでした。別の公式PDFを選択してください。'})[e.message]||'資料の取得・読取が中断されました。時間をおいて再取得してください。'});}
