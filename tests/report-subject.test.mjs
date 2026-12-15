@@ -24,7 +24,8 @@ function setup(){
     dist:(a,b,c,d)=>Math.hypot(a-c,b-d)*100000,collectCmp:()=>[],parkCmpEdit:()=>{},
     overpass:async()=>null,apiJson:async()=>structuredClone(fixture)};
   context.console={error:()=>{}};
-  context.ReportNetwork={fetch:(...args)=>context.fetch(...args)};
+  const net=vm.createContext({});vm.runInContext(fs.readFileSync(new URL('../report-network.js',import.meta.url),'utf8'),net);
+  context.ReportNetwork={...net.ReportNetwork,fetch:(...args)=>context.fetch(...args)};
   context.placeCmpEdit=()=>{};
   context.reportRunning=false;context.nearbyUnavailable=false;
   vm.createContext(context);

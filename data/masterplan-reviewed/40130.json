@@ -1,0 +1,71 @@
+{
+  "sourceURL": "https://www.city.fukuoka.lg.jp/jutaku-toshi/toshikeikaku/machi/toshikeikaku-mp.html",
+  "title": "福岡市都市計画マスタープランについて",
+  "reviewedAt": "2026-12-15",
+  "documents": [
+    {
+      "url": "https://www.city.fukuoka.lg.jp/jutaku-toshi/toshikeikaku/machi/documents/00_fukuoka_city_toshikeikaku_mp.pdf",
+      "sha256": "547293b15872ebc37af2864d340778b2c7c041e968b56e1d1c8c0135c6f51048"
+    }
+  ],
+  "story": {
+    "target": {
+      "page": 8,
+      "url": "https://www.city.fukuoka.lg.jp/jutaku-toshi/toshikeikaku/machi/documents/00_fukuoka_city_toshikeikaku_mp.pdf",
+      "display": "2034年度を目標に、都心と地域拠点を結ぶコンパクトなまちへ。"
+    },
+    "rows": [
+      {
+        "topic": "暮らし・住宅",
+        "current": {
+          "page": 12,
+          "url": "https://www.city.fukuoka.lg.jp/jutaku-toshi/toshikeikaku/machi/documents/00_fukuoka_city_toshikeikaku_mp.pdf",
+          "display": "2020年の高齢化率は22.1％。10年前より4.5ポイント上昇。"
+        },
+        "future": {
+          "page": 18,
+          "url": "https://www.city.fukuoka.lg.jp/jutaku-toshi/toshikeikaku/machi/documents/00_fukuoka_city_toshikeikaku_mp.pdf",
+          "display": "住宅地で買い物など日常生活に必要な機能を充実させる。"
+        }
+      },
+      {
+        "topic": "早良区の交通・商業",
+        "current": {
+          "page": 100,
+          "url": "https://www.city.fukuoka.lg.jp/jutaku-toshi/toshikeikaku/machi/documents/00_fukuoka_city_toshikeikaku_mp.pdf",
+          "display": "西新・藤崎に商業・行政機能が集まり、交通の結節点となっている。"
+        },
+        "future": {
+          "page": 101,
+          "url": "https://www.city.fukuoka.lg.jp/jutaku-toshi/toshikeikaku/machi/documents/00_fukuoka_city_toshikeikaku_mp.pdf",
+          "display": "商店街の活性化や交通の乗り継ぎ改善を図り、ももちとの行き来を促す。"
+        }
+      }
+    ],
+    "areas": [
+      {
+        "page": 100,
+        "url": "https://www.city.fukuoka.lg.jp/jutaku-toshi/toshikeikaku/machi/documents/00_fukuoka_city_toshikeikaku_mp.pdf",
+        "display": "野芥｜地下鉄七隈線と外環状道路を生かし、日常の買い物に便利な拠点を形成。"
+      },
+      {
+        "page": 100,
+        "url": "https://www.city.fukuoka.lg.jp/jutaku-toshi/toshikeikaku/machi/documents/00_fukuoka_city_toshikeikaku_mp.pdf",
+        "display": "シーサイドももち｜情報関連産業の集積と、文化施設を生かした観光・国際会議の拠点づくり。"
+      },
+      {
+        "page": 34,
+        "url": "https://www.city.fukuoka.lg.jp/jutaku-toshi/toshikeikaku/machi/documents/00_fukuoka_city_toshikeikaku_mp.pdf",
+        "display": "天神・渡辺通、博多駅周辺、ウォーターフロント｜地区間の連携を強める。"
+      }
+    ],
+    "risks": [
+      {
+        "page": 18,
+        "url": "https://www.city.fukuoka.lg.jp/jutaku-toshi/toshikeikaku/machi/documents/00_fukuoka_city_toshikeikaku_mp.pdf",
+        "display": "市街化調整区域や離島では人口減少と高齢化が進み、地域コミュニティの維持が課題。"
+      }
+    ],
+    "statusText": "市の方針。2034年度は計画の目標年次で、事業の完了期限ではありません。"
+  }
+}

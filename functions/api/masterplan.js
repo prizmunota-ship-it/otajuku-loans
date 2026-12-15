@@ -79,6 +79,16 @@ export function blocked(path,robots){
   const d=/^disallow:\s*(.+)/i.exec(l);if(applicable&&d){const pattern=d[1].trim().replace(/[.+?^{}()|[\]\\]/g,'\\$&').replace(/\*/g,'.*');try{if(new RegExp('^'+pattern).test(path))denied.push(pattern);}catch{}}}
  return denied.length>0;
 }
+// Keep the original split PDFs when there is no clear full-volume link.
+export function selectPlanFiles(files){
+ const uniq=[...new Map(files.map(x=>[x.url.split('#')[0],x])).values()];
+ const title=x=>x.title.normalize('NFKC').replace(/\s/g,'');
+ const main=uniq.filter(x=>!(/^(?:第\d+回)?(?:議事録|会議録|次第|議事次第|配布資料|審議会資料)|(?:^|_)(?:shidai|sidai|dai\d+kai_shiryou)\.pdf/i.test(title(x))||/_(?:shidai|sidai|dai\d+kai_shiryou)\.pdf$/i.test(x.url)));
+ const all=main.filter(x=>/^(?:[^()]*?)(?:都市計画マスタープラン|都市計画基本方針)(?:\((?:本編|全体版|一括版)\))?(?:\(PDF[^)]*\))?$/.test(title(x))&&!/案|概要|資料編|地域別|^第|参考/.test(title(x)));
+ const chapters=main.filter(x=>/^第[0-9一二三四五六七八九十]+章/.test(title(x)));
+ if(all.length===1&&chapters.length>=2&&!main.some(x=>/追補|正誤|変更箇所|別冊.+(?:構想|方針|計画)/.test(title(x))))return all;
+ return main.length?main:uniq;
+}
 export async function discover(m,fetcher=fetch,startURL=null){
  const rawFetch=fetcher;let requests=0;
  fetcher=(...args)=>{if(++requests>45)throw new Error('discovery_budget');return rawFetch(...args);};
@@ -145,6 +155,7 @@ export async function discover(m,fetcher=fetch,startURL=null){
  // Prefer original chapters to a duplicated overview; retain all source links for transparency.
  const full=p.pdfs.filter(x=>! /概要|gaiyou|summary/i.test(x.title+' '+x.url));
  let selected=full.length?full:p.pdfs;
+ selected=selectPlanFiles(selected);
  const complete=selected.filter(x=>/（本編）|本編一括|全体版|全文|一括版/.test(x.title));
  if(complete.length===1)selected=complete;
  // Do not read the same full text twice when chapter downloads are also available.
@@ -172,7 +183,7 @@ export async function onRequest({request,env}){
   }
   const start=u.searchParams.get('source');
   if(start&&!safeURL(start,m.host))return json({error:'official_host_required'},400);
-  const key='masterplan:v7:'+pref+city+(start?':'+start:'');
+  const key='masterplan:v8:'+pref+city+(start?':'+start:'');
   const cached=await env?.ZAIKO_KV?.get(key,'json');if(cached)return json(cached);
   const result=await discover(m,fetch,start);
   await env?.ZAIKO_KV?.put(key,JSON.stringify(result),{expirationTtl:86400});

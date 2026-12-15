@@ -22,5 +22,26 @@
       root.removeEventListener?.('pageshow',check);
     }
   }
-  root.ReportNetwork={fetch:boundedFetch};
+  // A timed-out batch must not discard successful buildings in other batches.
+  async function details(rows,request,progress=()=>{}){
+    const result=Array(rows.length).fill(null);
+    const jobs=[];
+    for(let i=0;i<rows.length;i+=5)jobs.push(rows.slice(i,i+5).map((_,j)=>i+j));
+    async function run(ids,retry){
+      let data;
+      try{data=await request(ids.map(i=>rows[i]));}catch{}
+      const missing=[];
+      ids.forEach((id,j)=>{
+        const item=data?.found&&data.items?.[j];
+        if(item&&item.name===rows[id].name&&item.addr===rows[id].addr)result[id]=item;
+        else missing.push(id);
+      });
+      progress(result.filter(Boolean).length);
+      if(retry)for(let i=0;i<missing.length;i+=2)await run(missing.slice(i,i+2),false);
+    }
+    async function drain(){while(jobs.length)await run(jobs.shift(),true);}
+    await Promise.all([drain(),drain(),drain()]);
+    return result;
+  }
+  root.ReportNetwork={fetch:boundedFetch,details};
 })(globalThis);

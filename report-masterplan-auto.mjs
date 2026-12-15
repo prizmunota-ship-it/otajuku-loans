@@ -93,13 +93,13 @@ export async function load(m,onChange=()=>{},{force=false,sourceURL=null,localFi
  if(!workerMode&&typeof Worker!=='undefined'&&typeof OffscreenCanvas!=='undefined'){
   workers.get(k)?.terminate();
   return new Promise(resolve=>{
-   const w=new Worker(new URL('./report-masterplan-worker.mjs?v=15.46',import.meta.url),{type:'module'});workers.set(k,w);
+   const w=new Worker(new URL('./report-masterplan-worker.mjs?v=15.53',import.meta.url),{type:'module'});workers.set(k,w);
    w.onmessage=({data})=>{if(workers.get(k)!==w)return;if(data.state){Object.assign(state,data.state);attachQR(state);notify();}if(data.type==='complete'||data.type==='failed'){if(data.type==='failed'){Object.assign(state,{status:'error',message:'処理が中断しました。再取得で続きから再開できます。'});notify();}w.terminate();workers.delete(k);resolve(state);}};
    w.onerror=()=>{Object.assign(state,{status:'error',message:'処理が中断しました。再取得で続きから再開できます。'});notify();w.terminate();workers.delete(k);resolve(state);};
    w.postMessage({m,options:{force:true,sourceURL,localFiles}});
   });
  }
- const params=new URLSearchParams({pref:m.pref,city:m.city,v:"7"});if(sourceURL)params.set('source',sourceURL);
+ const params=new URLSearchParams({pref:m.pref,city:m.city,v:"8"});if(sourceURL)params.set('source',sourceURL);
  let ocr=null;
  try{
   let source;
@@ -178,6 +178,13 @@ export async function load(m,onChange=()=>{},{force=false,sourceURL=null,localFi
   if(!verified&&!localFiles&&!semantic){try{semantic=await synthesize(source,pages,progress=>{state.progress=progress;notify();});}catch(e){semanticError=e.message;}}
   if(semantic&&!cachedStory)await cachePut(storyCacheKey(source,hashes,'v12'),semantic);
   const story=verified||semantic||buildStory(pages,review);
+  // An explicit district policy can stand alone when no reliable baseline pair exists.
+  if(!story.rows.length&&!story.areas.length){
+   story.areas=summary.areas.filter(x=>x.page>0&&x.text.length<=115&&
+    /[一-龥ァ-ヶ]{2,}(?:駅周辺|地区|駅前)/.test(x.text)&&
+    /を図ります|を進めます|を推進します|を目指します/.test(x.text)&&
+    !/意見|回答|要望|審議会|調査結果/.test(x.text)).map(x=>({...x,display:x.text}));
+  }
   if(semantic&&!story.risks.length&&review?.evidence){
    const evidence=buildStory(pages,review).risks;
    if(evidence.length)story.risks=evidence.filter(r=>!story.rows.some(row=>row.current?.display===r.display)).slice(0,1);

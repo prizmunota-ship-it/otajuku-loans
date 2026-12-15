@@ -247,7 +247,7 @@ table.lst tr.own td{background:#dcfce7;font-weight:800;}
 }
 </style></head><body>
 <div class="wrap">
-<div class="appbar"><div class="lg">🌻 太田塾</div><div class="tg">物件補足レポート</div><div class="tg" style="margin-left:auto;font-weight:800;color:#0f766e">v15.52</div></div>
+<div class="appbar"><div class="lg">🌻 太田塾</div><div class="tg">物件補足レポート</div><div class="tg" style="margin-left:auto;font-weight:800;color:#0f766e">v15.53</div></div>
 
 <div id="inappwarn" style="display:none;background:#fef2f2;border:1.5px solid #fca5a5;border-radius:10px;padding:10px 13px;margin-bottom:12px;font-size:12.5px;line-height:1.8;color:#991b1b;font-weight:700">
   ⚠️ いまLINEなどの<b>アプリ内ブラウザ</b>で開いています。このままだと<b>印刷・PDF保存ができません</b >。<br>
@@ -303,6 +303,7 @@ table.lst tr.own td{background:#dcfce7;font-weight:800;}
       <div class="fld"><label>間取り</label><input id="pmadori" placeholder="例：1LDK"></div>
       <div class="fld"><label>専有面積 ㎡</label><input id="pmens" type="number" step="0.01" placeholder="例：41.4"></div>
       <div class="fld"><label>種別・構造<span style="font-weight:400;color:#64748b">（自動取得が違うとき）</span></label><select id="pstruct"><option value="" selected>（自動取得を使う）</option><option value="wood">木造（アパート）</option><option value="lgs">軽量鉄骨（アパート）</option><option value="steel">鉄骨（マンション）</option><option value="rc">RC（マンション）</option><option value="src">SRC（マンション）</option></select></div>
+      <div class="fld"><label for="pactual">現行家賃（1戸・共益費込／円）</label><input id="pactual" type="number" min="1" step="1" placeholder="任意・駐車場代を除く"></div>
       <div class="fld"><label>想定月額賃料（1戸・円）</label><input id="prentmin" type="number" placeholder="例：63500"></div>
       <div class="fld" style="display:none"><input id="prentmax" type="number"></div>
     </div>
@@ -366,18 +367,18 @@ table.lst tr.own td{background:#dcfce7;font-weight:800;}
 </div>
 
 <script src="/report-comparison.js?v=15.14"></script>
-<script src="/report-network.js?v=1"></script>
+<script src="/report-network.js?v=2"></script>
 <script src="/report-municipalities.js?v=1"></script>
-<script src="/report-masterplan.js?v=5"></script>
+<script src="/report-masterplan.js?v=6"></script>
 <script src="/vendor/qrcode.js"></script>
-<script type="module" src="/report-masterplan-auto.mjs?v=15.52"></script>
+<script type="module" src="/report-masterplan-auto.mjs?v=15.53"></script>
 <script>
 /* ============ 共通 ============ */
 const STRUCT={wood:{name:"木造",rebuild:150000,useful:22},lgs:{name:"軽量鉄骨造",rebuild:150000,useful:27},steel:{name:"鉄骨造",rebuild:180000,useful:34},rc:{name:"RC",rebuild:200000,useful:47},src:{name:"SRC",rebuild:200000,useful:47}};
 const yen=n=>"¥"+Math.round(n).toLocaleString('ja-JP');
 const num=id=>{const v=parseFloat(document.getElementById(id).value);return isNaN(v)?0:v;};
 const val=id=>document.getElementById(id).value.trim();
-document.getElementById('paddr').addEventListener('input',()=>{document.getElementById('pcurrent').value='';});
+document.getElementById('paddr').addEventListener('input',()=>{document.getElementById('pcurrent').value='';document.getElementById('pactual').value='';});
 const WALK=80,ROAD=1.3; /* 徒歩=道路距離換算(直線×1.3)÷80m/分。駅・バス停はGoogle経路実測で上書き */
 function dist(a,b,c,d){const R=6371000,t=Math.PI/180,x=Math.sin((c-a)*t/2)**2+Math.cos(a*t)*Math.cos(c*t)*Math.sin((d-b)*t/2)**2;return 2*R*Math.asin(Math.sqrt(x));}
 const wmin=m=>Math.max(1,Math.round(m*ROAD/WALK));
@@ -877,22 +878,15 @@ async function suumoSearchCmp(city,pref,md,lat,lon,radius){
     const buildings=new Map();
     picked.forEach(c=>{const k=window.ReportComparison.buildingKey(c);if(!buildings.has(k))buildings.set(k,[]);buildings.get(k).push(c);});
     const groups=[...buildings.values()];
-    let checked=0;
-    for(let b=0;b<groups.length;b+=15){
-      const chunk=groups.slice(b,b+15),reps=chunk.map(g=>g[0]);
-      setStatus('🔎 候補'+picked.length+'室・'+groups.length+'棟の構造・所在地を確認中（'+checked+'棟確認済み）…');
-      try{
-        const r=await ReportNetwork.fetch('/api/chintai',{method:'POST',headers:{'content-type':'application/json'},
-          body:JSON.stringify({rows:reps.map(x=>({name:x.name,addr:x.addr,href:x.href,anon:!!x.anon}))})});
-        const e=await r.json();
-        if(e&&e.found)(e.items||[]).forEach((it,i)=>{
-          if(!chunk[i])return;
-          checked++;
-          chunk[i].forEach(t=>{t.park=it.park;t.parkFee=it.parkFee;t.addr2=it.addr2;t.bstruct=it.bstruct;t.hist=it.hist;});
-        });
-      }catch(err){}
-    }
-    window.CMP_CHECKED=checked;
+    const reps=groups.map(([x])=>({name:x.name,addr:x.addr,href:x.href,anon:!!x.anon}));
+    const detail=await ReportNetwork.details(reps,async rows=>{
+      const r=await ReportNetwork.fetch('/api/chintai',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({rows})},30000);
+      if(r.ok!==false)return r.json();
+    },n=>setStatus('🔎 候補'+picked.length+'室・'+groups.length+'棟の構造・所在地を確認中（'+n+'棟照会済み）…'));
+    detail.forEach((it,i)=>{if(it)groups[i].forEach(t=>{
+      for(const k of ['park','parkFee','addr2','bstruct','hist'])if(it[k]!=null)t[k]=it[k];
+    });});
+    window.CMP_CHECKED=detail.filter(Boolean).length;
     window.CMP_BUILDINGS=groups.length;
     // Parking is sampled once per building, across all checked batches.
     const fees=groups.map(g=>g[0].parkFee).filter(n=>n>0).sort((a,b)=>a-b);
@@ -1166,6 +1160,9 @@ function ownAgeNow(){
 }
 function buildCompPaper(cmp,own,appeal,stationTxt,age,addr,opts){
   opts=opts||{};
+  const actual=num('pactual');
+  if(Number.isSafeInteger(actual)&&actual>0)own={min:actual,max:actual,men:own?.men||num('pmens')};
+  let appliedAge=ageTol();
   const hasOwn=!!(own&&own.min>0); /* 本物件の賃料が未入力でも募集事例だけは表示する */
   own=own||{min:0,max:0,men:0};
   const today=new Date();
@@ -1284,12 +1281,22 @@ function buildCompPaper(cmp,own,appeal,stationTxt,age,addr,opts){
       seenB.add(k);seenB.add(p);arr.push(c);
     });
     dedupe(kept,uniq);
+    // Only relax age. Never relax radius, area, layout or known structure.
+    const tried=new Set();
+    for(const limit of [7,10]){
+      if(ownAge==null||AGE_TOL>=limit||Comp.independent(uniq).length>=3)continue;
+      const extra=soft.filter(c=>!tried.has(c)&&c._soft.startsWith('築年数')&&
+        Math.abs(c.age-ownAge)<=limit&&c.men>0&&c.total>0&&(!opts.md||c.md)&&
+        (crossStructure||!ownCat||!structCat(c.struct||'')||structCat(c.struct)===ownCat))
+        .sort((a,b)=>a._sc-b._sc||a.d-b.d);
+      for(const c of extra){tried.add(c);c._relaxed='築年差±'+limit+'年';}
+      const before=uniq.length;dedupe(extra,uniq);
+      if(uniq.length>before)appliedAge=limit;
+    }
     structurePool=uniq.slice();
     window.CMP_MATCHED=uniq.length;
-    /* 条件外の物件を件数合わせで補充しない。少ない場合は実数を示し、
-       利用者が範囲・築年条件を変更したときだけ条件を広げる。 */
     const CAP=10;
-    soft.forEach(c=>window.CMP_EXCLUDED.push({name:c.name,reason:c._soft}));
+    soft.filter(c=>!tried.has(c)).forEach(c=>window.CMP_EXCLUDED.push({name:c.name,reason:c._soft}));
     outCnt=window.CMP_EXCLUDED.length;
     /* ★★2026-08-30＝賃料引き直しの母数を広げる。
        表に載る10件だけだと、査定システムの100戸に対してサンプルが少なすぎる
@@ -1447,7 +1454,8 @@ function buildCompPaper(cmp,own,appeal,stationTxt,age,addr,opts){
        やむなく全掲載事例で出す（その場合は下の basis で「掲載事例」と明示される）。 */
     const eligible=c=>c.men>0&&c.total>0&&(!crossStructure||c._structAdj!=null);
     const strictU=cmp.filter(c=>eligible(c)&&!c._relaxed);
-    const withU=Comp.independent(strictU.length>=3?strictU:cmp.filter(eligible));
+    const strictBuildings=Comp.independent(strictU);
+    const withU=strictBuildings.length>=3?strictBuildings:Comp.independent(cmp.filter(eligible));
     if(withU.length<3)return null;
     /* ①補正が効く場合＝各事例を本物件の条件に引き直した金額の中央値をそのまま採用する。
        補正で面積・築年・駅距離の差を吸収しているので、築年の近い事例だけに絞る必要はない
@@ -1474,7 +1482,7 @@ function buildCompPaper(cmp,own,appeal,stationTxt,age,addr,opts){
     return {med:Math.round(med),est:r(med),lo:r(q(0.25)),hi:r(q(0.75)),n:use.length,
       basis:near.length>=3?'築'+Math.max(0,ownAge-ageTol())+'〜'+(ownAge+ageTol())+'年の事例':'掲載事例'};
   })();
-  const derivedTxt=opts.derived?`満室想定年収入${opts.units>0?'÷12ヶ月÷'+opts.units+'戸':'÷12ヶ月'}から自動算出`:'入力値';
+  const derivedTxt=actual>0?'入力値・共益費込':opts.derived?`満室想定年収入${opts.units>0?'÷12ヶ月÷'+opts.units+'戸':'÷12ヶ月'}から自動算出`:'入力値';
   /* 検索した物件そのものの概要を同じページに置き、比較の基準を明示する（下原提出資料の型）。
      ★v6.4 最重要ルール（太田指摘「相違情報を載せるな」）：
        この表に出してよいのは「出所のある値」だけ。フォームの初期値（構造=RC・築年数=0）は
@@ -1535,7 +1543,7 @@ function buildCompPaper(cmp,own,appeal,stationTxt,age,addr,opts){
   const mdTxt=[srcOf('pmadori')?opts.md:'',(srcOf('pmens')&&own.men>0)?own.men.toFixed(2)+'㎡':''].filter(Boolean).join('／');
   const srcName=k=>k==='suumo'?SRC_SUUMO:(k==='homes'?((SP&&SP.src)||"LIFULL HOME'S 建物情報"):(k==='homes-hist'?"LIFULL HOME'S 賃貸掲載履歴":'作成者の入力値'));
   const mdSrc=mdTxt?srcName(srcOf('pmadori')==='input'?(srcOf('pmens')||'input'):srcOf('pmadori')):'';
-  const rentKey=srcOf('prentmin');
+  const rentKey=Number.isSafeInteger(actual)&&actual>0?'actual':srcOf('prentmin');
   const rentPeriod=(S&&S.rentPeriod)||'';
   const specTbl=`<div class="bandttl" style="margin-top:0">本物件の概要（比較の基準）</div>
     <table class="calc cmpspec" style="margin-bottom:6px">
@@ -1548,7 +1556,7 @@ function buildCompPaper(cmp,own,appeal,stationTxt,age,addr,opts){
       ${hasOwn?`<tr class="sum"><td>${/* ★賃料の見出し・出典は「賃料をどこから取ったか（rentKey）」で決める。
              SUUMO物件ライブラリーで建物が見つかっただけで「SUUMO掲載の募集中賃料」と書くと、
              実際はHOME'Sの掲載履歴（過去の募集実績）なのに現在の募集賃料に見えてしまう
-             ＝満室物件で必ず起きる誤表示だった（プライマリー糸島中央で実測 2026-08-15）。 */''}${rentKey==='suumo'?'募集中の賃料（月額総額）':(rentKey==='homes-hist'?'直近の募集賃料（実績）':'想定月額総額（1戸）')}</td><td class="r" style="text-align:left">${ownRent}<span style="font-weight:400;color:#64748b;font-size:10.5px">（${rentKey==='suumo'?'SUUMO掲載':(rentKey==='homes-hist'?"LIFULL HOME'S 掲載履歴"+(rentPeriod?'・'+rentPeriod+'時点':''):derivedTxt)}）</span></td>
+             ＝満室物件で必ず起きる誤表示だった（プライマリー糸島中央で実測 2026-08-15）。 */''}${rentKey==='suumo'?'募集中の賃料（月額総額）':(rentKey==='homes-hist'?'過去の募集賃料':rentKey==='actual'?'現行家賃（1戸）':'想定月額総額（1戸）')}</td><td class="r" style="text-align:left">${ownRent}<span style="font-weight:400;color:#64748b;font-size:10.5px">（${rentKey==='suumo'?'SUUMO掲載':(rentKey==='homes-hist'?"LIFULL HOME'S 掲載履歴"+(rentPeriod?'・'+rentPeriod+'時点':''):derivedTxt)}）</span></td>
           <td>㎡単価</td><td class="r" style="text-align:left">${ownUnit>0?ownUnit.toLocaleString()+'円/㎡':'—'}</td></tr>`:''}
     </table>
     ${(()=>{
@@ -1578,7 +1586,7 @@ function buildCompPaper(cmp,own,appeal,stationTxt,age,addr,opts){
     /* 比較物件が無くても本物件情報は自動表示 */
     tbl=`<div class="subttl">周辺の募集事例</div>
       <div class="phase" style="font-size:12px;line-height:1.85">調査対象範囲内に、比較できる募集中の物件が見つかりませんでした。</div>${window.CHINTAI?nearbyReference(addr):''}
-      <div class="note scronly" style="border:1px dashed #cbd5e1;padding:7px 9px;margin:6px 0 0;background:#f8fafc;color:#334155">🛠️ <b>作成者向けメモ（印刷されません）</b><br>調査範囲を広げるか、築年の条件を広げて取り直してください：
+      <div class="note scronly" style="border:1px dashed #cbd5e1;padding:7px 9px;margin:6px 0 0;background:#f8fafc;color:#334155">🛠️ <b>作成者向けメモ（印刷されません）</b>${rentKey!=='actual'?'　現行家賃との差額は「条件の変更や追加」から現行家賃を入力して更新。':''}<br>調査範囲を広げるか、築年の条件を広げて取り直してください：
         <button class="addrow" style="margin:4px 4px 0 0;padding:4px 10px;font-size:12px" onclick="widenAge(10)">±10年</button>
         <button class="addrow" style="margin:4px 4px 0 0;padding:4px 10px;font-size:12px" onclick="widenAge(99)">築年を問わない</button>
         <div id="cmpeditSlot" style="margin-top:8px"></div></div>`;
@@ -1627,7 +1635,7 @@ function buildCompPaper(cmp,own,appeal,stationTxt,age,addr,opts){
         <span class="tt">【本物件の募集中の部屋】</span>${S.rooms.length}戸（月額総額）　${S.rooms.map(r=>`<b>${r.md} ${r.men}㎡ ${(r.total||r.rent).toLocaleString()}円</b>`).join('　／　')}
       </div>`;
     }
-    tbl=mapHtml+selfBox+`<div class="bandttl">${hasOwn?'同賃料帯の募集実例':(noOwnSpec?'周辺で募集中の賃貸物件（距離順）':'周辺で募集中の類似物件')}</div>${areaWarn}${specWarn}
+    tbl=mapHtml+selfBox+`<div class="bandttl">${hasOwn?'周辺の募集実例':(noOwnSpec?'周辺で募集中の賃貸物件（距離順）':'周辺で募集中の類似物件')}${appliedAge>ageTol()?'（築年差を±'+appliedAge+'年に拡大）':''}</div>${areaWarn}${specWarn}
       <table class="lst cmp"><colgroup>${[26,122,110,48,48,64,58,72,72,70].map(w=>`<col style="width:${w/690*100}%">`).join('')}</colgroup><tr><th>No</th><th>物件名</th><th>所在地</th><th>本物件<br>から</th><th>築年</th><th>${crossStructure?'構造<br>参考補正':'構造'}</th><th>面積</th><th>月額総額</th><th>${hasAdj?'参考補正後<div style="font-size:8.5px;font-weight:400;color:#94a3b8">本物件条件</div>':'㎡単価'}</th><th>駐車場</th></tr>${rows}</table>`
       /* ⚠️注記は固定文にしない。実際に補正に使えた項目だけを書く（本物件の築年が未取得なら
          「築年数の差で引き直した」は嘘になる。2026-09-16 実測で修正） */
@@ -1640,11 +1648,12 @@ function buildCompPaper(cmp,own,appeal,stationTxt,age,addr,opts){
       +(crossStructure?`<div class="note" style="margin:4px 0 0;font-size:9.5px;color:#475569">構造補正＝本物件の構造（${Comp.structure(ownStructTxt)||'未取得'}）へ合わせる加減額。近接・同間取り・面積差15%以内・築年差5年以内の独立した5組以上から推定。設備等の差も残る参考値です。未算定の事例は賃料目安の集計から除外します。</div>`:'')
       /* ★駐車場の相場（太田要望 2026-08-13）＝周辺の募集情報に書かれた駐車場代の中央値。
          「相場データベース」は公的に存在しないので、実際の募集から集計するのが唯一の実データ。 */
+      +(!reset&&rentKey==='actual'&&cmp.length?`<div class="note">独立した比較事例が3棟未満のため査定は保留。各募集総額と現行家賃の差（月額）：${cmp.map((c,i)=>'No.'+(i+1)+' '+(c.total>=actual?'＋':'−')+Math.abs(c.total-actual).toLocaleString()+'円').join(' ／ ')}</div>`:'')
       +(reset?`<div style="display:flex;align-items:center;gap:9px;margin:6px 0 0;padding:6px 11px;background:#f0fdf4;border:1px solid #86efac;border-left:5px solid #16a34a;border-radius:6px;flex-wrap:wrap;row-gap:2px">
         <span style="font-size:12px;font-weight:800;color:#166534;white-space:nowrap">📈 賃料引き直しの目安</span>
         <span style="font-size:19px;font-weight:900;color:#15803d;line-height:1">月額 ${reset.est.toLocaleString()}円</span>
         <span style="font-size:11px;color:#166534">（${reset.lo.toLocaleString()}〜${reset.hi.toLocaleString()}円）</span>
-        ${hasOwn&&rentKey==='homes-hist'?`<span style="font-size:11.5px;color:#64748b">参考：${rentPeriod||'過去'}の掲載賃料 ${own.min.toLocaleString()}円（現在の賃料・管理費は未確認）</span>`:hasOwn?`<span style="font-size:11.5px;font-weight:800;color:${reset.est>=own.min?'#15803d':'#9a3412'}">現在 ${own.min.toLocaleString()}円 → ${reset.est>=own.min?'＋':'△'}${Math.abs(reset.est-own.min).toLocaleString()}円/月（年 ${reset.est>=own.min?'＋':'△'}${(Math.abs(reset.est-own.min)*12).toLocaleString()}円）</span>`:''}
+        ${hasOwn&&rentKey==='homes-hist'?`<span style="font-size:11.5px;color:#64748b">参考：${rentPeriod||'過去'}の掲載賃料 ${own.min.toLocaleString()}円（現在の賃料・管理費は未確認）</span>`:hasOwn?`<span style="font-size:11.5px;font-weight:800;color:${reset.est>=own.min?'#15803d':'#9a3412'}">${rentKey==='actual'?'現行家賃':rentKey==='suumo'?'募集額':'想定額'} ${own.min.toLocaleString()}円 → 差額  ${reset.est>=own.min?'＋':'△'}${Math.abs(reset.est-own.min).toLocaleString()}円/月（年 ${reset.est>=own.min?'＋':'△'}${(Math.abs(reset.est-own.min)*12).toLocaleString()}円）</span>`:''}
         <span style="font-size:9.5px;color:#166534;flex-basis:100%;line-height:1.4">${reset.mode==='adj'
           ?`周辺${reset.wide?`半径${(window.CMP_WIDE_R||0).toLocaleString()}m以内の`:''}${reset.basis}${reset.n}件を、本物件の${reset.kinds}の差で補正した金額の中央値（${reset.med.toLocaleString()}円/㎡相当）。補正額＝専有面積1㎡あたり500円・築年1年あたり500円・駅徒歩1分あたり300円（募集条件・室内状況により変動）`
           :`周辺${reset.basis}${reset.n}件の㎡単価 中央値${reset.med.toLocaleString()}円/㎡ × ${own.men.toFixed(2)}㎡ による試算（募集条件・室内状況により変動）`}</span>
@@ -1669,14 +1678,14 @@ function buildCompPaper(cmp,own,appeal,stationTxt,age,addr,opts){
           +(crossStructure?'／木造・軽量鉄骨・鉄骨・RC・SRCを含む（構造は除外条件にしない）':'')
           +((!window.CMP_FROM_ASSESS&&!crossStructure&&ownCat)?'／構造系統が同じ（'+(ownCat==='A'?'木造・軽量鉄骨':'鉄骨・RC・SRC')+'）':'')
           +((!window.CMP_FROM_ASSESS&&ownAge!=null&&ageTol()<50)?'／築年数 '+Math.max(0,ownAge-ageTol())+'〜'+(ownAge+ageTol())+'年（本物件±'+ageTol()+'年）':'');
-        return `<div class="note scronly" style="border:1px dashed #cbd5e1;padding:7px 9px;margin:6px 0 0;background:#f8fafc;color:#334155">🛠️ <b>作成者向けメモ（印刷されません）</b><br>${cond}<br>`
+        return `<div class="note scronly" style="border:1px dashed #cbd5e1;padding:7px 9px;margin:6px 0 0;background:#f8fafc;color:#334155">🛠️ <b>作成者向けメモ（印刷されません）</b>${rentKey!=='actual'?'　現行家賃との差額は「条件の変更や追加」から現行家賃を入力して更新。':''}<br>${cond}<br>`
           +(window.CMP_POOL_N>0?`取得した建物名判明・重複整理後の募集 ${(window.CMP_FETCHED||0).toLocaleString()}室 → 近隣候補 ${(window.CMP_POOL_ALL||0).toLocaleString()}室 → 条件順に ${window.CMP_POOL_N}室を確認対象（${window.CMP_CHECKED||0}/${window.CMP_BUILDINGS||0}棟の詳細照会が完了） → 条件適合 ${window.CMP_MATCHED||0}室 → A4掲載 ${cmp.length}室。${crossStructure?'同一建物の別条件の部屋も掲載。賃料目安は1棟1例で集計。':'掲載は1棟1例。'}<br>`:'')
           +(window.CMP_REGIONAL&&window.CMP_REGIONAL.length?'町名を絞った追加検索：'+window.CMP_REGIONAL.map(esc).join('・')+'。<br>':'')
           /* ⚠️築年が未取得なら築年の条件は一切効いていない。効いていない条件を効いたように書かない */
           +(cmp.length<5?`調査対象範囲（半径${(opts.radius||2000).toLocaleString()}m）内の取得済み候補から、掲載できた募集事例は${cmp.length}件です（地域内の全募集件数ではありません）。`
             :(ownAge!=null&&ageTol()<50?`築年±${ageTol()}年の自動条件で${cmp.length}件です。`
               :(noOwnSpec?`本物件のスペックが未取得のため条件を絞れていません（距離の近い順に${cmp.length}件）。`:`${cmp.length}件です。`)))
-          +(relaxN>0?`このうち<b>${relaxN}件</b>は、件数を確保するため<b>築年数・面積・間取りの条件を緩めて</b>掲載しています（${cmp.filter(c=>c._relaxed).map(c=>c.name+'＝'+c._relaxed).join('／')}）。`:'')
+          +(relaxN>0?`このうち<b>${relaxN}件</b>は、件数を確保するため<b>築年差のみ広げて</b>掲載しています（${cmp.filter(c=>c._relaxed).map(c=>c.name+'＝'+c._relaxed).join('／')}）。`:'')
           +(ageTol()<99?`<br><b>築年の条件を広げて取り直す：</b>`
             +[7,10,99].filter(n=>n>ageTol()).map(n=>`<button class="addrow" style="margin:4px 4px 0 0;padding:4px 10px;font-size:12px" onclick="widenAge(${n})">${n===99?'築年を問わない':'±'+n+'年'}</button>`).join(''):'')
           +(crossStructure?`<details style="margin-top:8px"><summary style="cursor:pointer;font-weight:700">構造補正の算定根拠</summary><div style="margin:6px 0">同じ間取りで、建物間500m以内・面積差15%以内・築年差5年以内の組み合わせを比較。面積・築年・駅徒歩を既存係数で揃えてから、1棟を1組だけに使い、5組以上の差額の中央値を100円単位に丸めます。金額の向きが揃わない場合は未算定です。構造以外の設備・改装状態などの差も含む参考推計です。</div>`
@@ -2408,7 +2417,7 @@ function histSnap(){
     lat:PENDING.lat,lon:PENDING.lon,title:PENDING.title,name:PENDING.name,moved:!!PENDING.moved,
     current:val('pcurrent'),alias:val('palias'),author:val('pauthor'),radius:document.getElementById('pradius').value,
     opts:['opt_edu','opt_pop','opt_flood','opt_dosha','opt_quake','opt_snow','opt_masterplan'].reduce((o,id)=>{o[id]=document.getElementById(id).checked;return o;},{}),
-    madori:val('pmadori'),mens:val('pmens'),rentmin:val('prentmin'),appeal:val('pappeal'),
+    madori:val('pmadori'),mens:val('pmens'),rentmin:val('prentmin'),actual:val('pactual'),rentSrc:srcOf('prentmin'),rentmax:val('prentmax'),appeal:val('pappeal'),
     ageTol:isFinite(window.__ageTol)?window.__ageTol:null,
     /* 類似物件の行は空欄行を除いて生の値のまま（作成者の手修正を残す） */
     cmp:[...document.querySelectorAll('#cmpRows .cmprow')].map(r=>[...r.querySelectorAll('input')].map(x=>x.value)).filter(v=>v.some(x=>String(x).trim())),
@@ -2468,7 +2477,11 @@ async function histPick(i){
   for(const k in (e.opts||{})){const c=document.getElementById(k);if(c)c.checked=!!e.opts[k];}
   document.getElementById('pmadori').value=e.madori||'';
   document.getElementById('pmens').value=e.mens||'';
-  document.getElementById('prentmin').value=e.rentmin||'';
+  document.getElementById('pactual').value=e.actual||'';
+  for(const [id,v] of [['prentmin',e.rentmin],['prentmax',e.rentmax]]){
+    const el=document.getElementById(id);delete el.dataset.t;delete el.dataset.src;
+    el.value=v||'';if(v&&e.rentSrc==='input')el.dataset.t='1';else if(v)el.dataset.src=e.rentSrc||'homes-hist';
+  }
   document.getElementById('pappeal').value=e.appeal||'';
   window.__ageTol=(e.ageTol==null?undefined:e.ageTol);
   if(!(e.lat&&e.lon)){el.focus();return;} /* 位置未保存（v7.0形式）は入力だけ入れる */
@@ -2518,7 +2531,17 @@ function histRender(){
 }
 
 async function locate(){
-  const query=val('paddr');
+  let query=val('paddr');
+  const parts=query.normalize('NFKC').split(/\s+/);
+  // When a building name precedes a complete address, geocode the address alone.
+  for(let i=1;i<parts.length;i++){
+    const addr=parts.slice(i).join('');
+    const m=window.ReportMasterPlan?.municipality(addr);
+    if(!m||!RE_BANTI.test(addr)||!(addr.startsWith(m.pref)||addr.startsWith(m.name)))continue;
+    if(!val('pcurrent'))document.getElementById('pcurrent').value=query.split(/\s+/).slice(0,i).join(' ');
+    query=addr.startsWith(m.pref)?addr:m.pref+addr;
+    document.getElementById('paddr').value=query;break;
+  }
   if(!query){setStatus('🙏 物件名または住所を入力してください',true);return;}
   if(document.getElementById('go').disabled)return;
   if(location.protocol==='file:'){
@@ -3076,7 +3099,7 @@ async function buildReportContent(g){
     rmin=Math.round(per/100)*100;rmax=rmin;derivedRent=true;
   }
   if(ownMen<=0&&bldg>0&&units>0)ownMen=Math.round(bldg/units*100)/100;
-  if(rmin>0){
+  if(rmin>0||num('pactual')>0){
     compHtml=buildCompPaper(cmp,{min:rmin,max:rmax>0?rmax:rmin,men:ownMen},val('pappeal'),stationTxt,userNum('page'),g.title,
       {derived:derivedRent,units:units,center:[g.lat,g.lon],radius:radius,city:cityOf(g.title),md:userVal("pmadori"),name:query,struct:structIn(),station:st0});
   }else if(cmp.length>0){

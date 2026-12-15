@@ -52,7 +52,12 @@
     const a=String(address||'').replace(/[\s　]/g,'');
     const rows=root.ReportMunicipalities||[];
     const pref=[...new Set(rows.map(r=>r[0]))].find(p=>a.includes(p));
-    if(!pref)return null;
+    if(!pref){
+      if(!/[0-9０-９丁目番地]/.test(a))return null;
+      const hits=rows.filter(r=>a.startsWith(r[1])).sort((x,y)=>y[1].length-x[1].length);
+      const r=hits[0];if(!r||hits.some(x=>x[1]===r[1]&&x[0]!==r[0]))return null;
+      return {pref:r[0],name:r[1],city:r[2],host:r[3]};
+    }
     let tail=a.slice(a.indexOf(pref)+pref.length);
     const candidates=rows.filter(r=>r[0]===pref).sort((a,b)=>b[1].length-a[1].length);
     let r=candidates.find(r=>tail.startsWith(r[1]));
