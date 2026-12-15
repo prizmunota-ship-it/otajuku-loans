@@ -16,3 +16,16 @@ assert.match(output,/<td class="fut">50<\/td>/);
 assert.match(output,/薄字：未確定/);
 ctx.ASSETS.monthlyBook=[{l:'物件',v:Array(12).fill(50)}];assert.match(ctx.monthlyBookHtml(),/<td class="fut ">50/);
 console.log('PASS: syntax, verified cell, unknown cell, changed amount, month boundary, incomplete total');
+
+const checkOrder=(types,expected,render)=>{
+ const rows=types.map(([t,l],i)=>({t,l,v:Array(12).fill(i+1)}));
+ const original=JSON.stringify(rows);
+ const labels=[...render(rows).matchAll(/<td class="it">([^<]+)</g)].map(m=>m[1]);
+ assert.deepEqual(labels,expected);
+ assert.equal(JSON.stringify(rows),original);
+};
+checkOrder([['out','費用'],['net','差引収支'],['in','家賃'],['total','支出合計'],['total','収入合計'],['in','売電']],
+ ['家賃','売電','収入合計','費用','支出合計','差引収支'],detail=>ctx.pDetailTable({detail}));
+checkOrder([[undefined,'旧物件'],['other','返済'],['income','会費'],['total','総収支合計'],['prop','物件'],['income','返戻金']],
+ ['会費','返戻金','返済','旧物件','物件','総収支合計'],rows=>{ctx.ASSETS.monthlyBook=rows;return ctx.monthlyBookHtml();});
+console.log('PASS: stable display order, unchanged source rows');
