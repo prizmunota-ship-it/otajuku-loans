@@ -1,0 +1,60 @@
+{
+  "sourceURL": "https://www.city.koga.fukuoka.jp/cityhall/work/toshikeikaku/044.php",
+  "title": "古賀市都市計画マスタープラン",
+  "documents": [
+    {
+      "url": "https://www.city.koga.fukuoka.jp/uploads/source/toshikeikaku/toshimasuzenpen.pdf",
+      "sha256": "0123ee7aa84390772b32608ab2c9f33e6edcd46c4928db343a5f4192f00226fb"
+    }
+  ],
+  "story": {
+    "rows": [
+      {
+        "topic": "JR古賀駅東口",
+        "current": {
+          "display": "駅東側の大部分を工業用地が占める。",
+          "page": 18,
+          "url": "https://www.city.koga.fukuoka.jp/uploads/source/toshikeikaku/toshimasuzenpen.pdf"
+        },
+        "future": {
+          "display": "土地利用の転換に合わせ、東口の道路を拡幅する方針。",
+          "page": 44,
+          "url": "https://www.city.koga.fukuoka.jp/uploads/source/toshikeikaku/toshimasuzenpen.pdf"
+        }
+      },
+      {
+        "topic": "駅周辺の暮らし",
+        "current": {
+          "display": "駅周辺にも十分に活用されていない土地が目立つ。",
+          "page": 36,
+          "url": "https://www.city.koga.fukuoka.jp/uploads/source/toshikeikaku/toshimasuzenpen.pdf"
+        },
+        "future": {
+          "display": "集合住宅を適切に誘導し、市街地の人口密度を維持する。",
+          "page": 37,
+          "url": "https://www.city.koga.fukuoka.jp/uploads/source/toshikeikaku/toshimasuzenpen.pdf"
+        }
+      }
+    ],
+    "areas": [
+      {
+        "display": "JR古賀駅周辺は、歩いて巡れる商業地と憩いの場づくりを目指す。",
+        "page": 52,
+        "url": "https://www.city.koga.fukuoka.jp/uploads/source/toshikeikaku/toshimasuzenpen.pdf"
+      },
+      {
+        "display": "JR千鳥駅・ししぶ駅も拠点とし、駅へのアクセスを改善する方針。",
+        "page": 35,
+        "url": "https://www.city.koga.fukuoka.jp/uploads/source/toshikeikaku/toshimasuzenpen.pdf"
+      }
+    ],
+    "risks": [
+      {
+        "display": "洪水時の浸水想定区域は市の図で確認。",
+        "page": 27,
+        "url": "https://www.city.koga.fukuoka.jp/uploads/source/toshikeikaku/toshimasuzenpen.pdf"
+      }
+    ],
+    "statusText": "令和7年7月・第3版の方針。個別事業の実施時期は未確認。"
+  }
+}

@@ -30,7 +30,7 @@ test('default on, persisted selection, old histories reset off, report hook',()=
  assert.match(checkbox,/onchange="syncMasterPlanSection/);
  assert.match(html,/'opt_snow','opt_masterplan'\]\.reduce/);
  assert.match(html,/checked=!!\(e.opts&&e.opts.opt_masterplan\)/);
- assert.match(html,/dataset.masterplanAddress=g.title;\s+if\(typeof syncMasterPlanSection/);
+ assert.match(html,/dataset\.masterplanAddress=locationPlan\?locationPlan\.pref\+locationPlan\.name:g\.title;\s+if\(typeof syncMasterPlanSection/);
 });
 test('nationwide coverage resolves municipality and scoped official search without street data',()=>{
  const a=api();

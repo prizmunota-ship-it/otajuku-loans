@@ -189,9 +189,17 @@ table.lst tr.own td{background:#dcfce7;font-weight:800;}
 .mp-auto .mp-cautions{padding:10px 12px}.mp-auto .mp-cautions h3{font-size:15px}
 @media screen and (max-width:600px){.masterplan-paper.mp-auto{width:100%!important;max-width:100%;transform:none!important;zoom:1!important;padding:16px;box-sizing:border-box}.mp-auto .mp-comparison{grid-template-columns:1fr}.mp-auto .mp-story-row .mp-comparison>div:before{font-size:14px}.mp-auto .mp-comparison>div{padding:8px}.mp-auto .mp-source-print{display:none}.mp-auto h2{font-size:22px}}
 @media print{.masterplan-paper.mp-auto{font-size:17px;zoom:var(--print-scale,1)!important}.mp-auto .mp-story-row .mp-comparison,.mp-auto .mp-areas p,.mp-auto .mp-cautions p{font-size:17px}.mp-auto .mp-story-row{padding:8px 0}.mp-auto .mp-target{font-size:18px}.mp-auto .mp-areas{margin:10px 0}.mp-auto .mp-source-print{margin-top:10px}.mp-auto .mp-source-print svg{width:58px;height:58px}.mp-auto .mp-scope,.mp-auto .mp-status{font-size:10px}}
+.mp-pop{background:#eef7f6;color:#104c51;padding:9px 12px;margin:8px 0;border-left:4px solid #198581}
+.mp-pop>div,.mp-cites{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.mp-pop small,.mp-pop strong,.mp-cite small{display:block}.mp-pop small{font-size:13px}.mp-pop strong{font-size:17px}
+.mp-cites{grid-template-columns:1fr 1fr;gap:10px;margin:8px 0}
+.masterplan-paper a.mp-cite{display:flex;align-items:center;min-width:0;gap:6px;color:#155867!important;font-size:13px;line-height:1.35}
+.mp-cite svg{width:86px;height:86px;flex:none}.mp-cite span{min-width:0;overflow-wrap:anywhere}.mp-cite small{font-size:11px}
+@media screen and (max-width:600px){.mp-pop>div{grid-template-columns:1fr 1fr}.mp-cites{grid-template-columns:1fr}.masterplan-paper a.mp-cite{font-size:15px}}
+@media print{.mp-cite:after{display:none!important}.mp-cites{break-inside:avoid}.mp-auto .mp-areas p{margin:4px 0}.mp-auto .mp-story-row{padding:5px 0}}
 </style></head><body>
 <div class="wrap">
-<div class="appbar"><div class="lg">🌻 太田塾</div><div class="tg">物件補足レポート</div><div class="tg" style="margin-left:auto;font-weight:800;color:#0f766e">v15.42</div></div>
+<div class="appbar"><div class="lg">🌻 太田塾</div><div class="tg">物件補足レポート</div><div class="tg" style="margin-left:auto;font-weight:800;color:#0f766e">v15.43</div></div>
 
 <div id="inappwarn" style="display:none;background:#fef2f2;border:1.5px solid #fca5a5;border-radius:10px;padding:10px 13px;margin-bottom:12px;font-size:12.5px;line-height:1.8;color:#991b1b;font-weight:700">
   ⚠️ いまLINEなどの<b>アプリ内ブラウザ</b>で開いています。このままだと<b>印刷・PDF保存ができません</b >。<br>
@@ -223,7 +231,7 @@ table.lst tr.own td{background:#dcfce7;font-weight:800;}
     <label><input type="checkbox" id="opt_flood" checked>浸水想定区域</label>
     <label><input type="checkbox" id="opt_dosha" checked>土砂災害警戒区域</label>
     <label><input type="checkbox" id="opt_quake" checked>地震（揺れやすさ・発生確率）</label>
-    <label><input type="checkbox" id="opt_masterplan" checked onchange="syncMasterPlanSection()">都市計画マスタープランを掲載する</label>
+    <label><input type="checkbox" id="opt_masterplan" checked onchange="syncMasterPlanSection()">都市計画マスタープラン・将来人口を掲載する</label>
     <label><input type="checkbox" id="opt_snow" checked>豪雪地帯</label>
   </div>
   <!-- 収益・積算評価の入力は廃止（太田指示 2026-08-14「自動で算定できないなら削除」）。
@@ -311,7 +319,7 @@ table.lst tr.own td{background:#dcfce7;font-weight:800;}
 <script src="/report-municipalities.js?v=1"></script>
 <script src="/report-masterplan.js?v=5"></script>
 <script src="/vendor/qrcode.js"></script>
-<script type="module" src="/report-masterplan-auto.mjs?v=15.42"></script>
+<script type="module" src="/report-masterplan-auto.mjs?v=15.43"></script>
 <script>
 /* ============ 共通 ============ */
 const STRUCT={wood:{name:"木造",rebuild:150000,useful:22},lgs:{name:"軽量鉄骨造",rebuild:150000,useful:27},steel:{name:"鉄骨造",rebuild:180000,useful:34},rc:{name:"RC",rebuild:200000,useful:47},src:{name:"SRC",rebuild:200000,useful:47}};
@@ -416,7 +424,7 @@ async function gasByName(name){
 }
 /* 自前API（Cloudflare Functions）呼び出し。デプロイ切替の一瞬など、まれにJSONでない応答が返るので1回だけ取り直す。
    ⚠️応答は24時間キャッシュされるため、APIの返す項目を増やしたらAPIVを上げること（古い形のJSONを掴み続ける） */
-const APIV='30'; /* v15.11：住所照合→建物情報の引き継ぎ→比較検索の順序を統一 */
+const APIV='31'; /* v15.11：住所照合→建物情報の引き継ぎ→比較検索の順序を統一 */
 function withinTime(task,ms){
   return new Promise(resolve=>{
     const timer=setTimeout(()=>resolve(null),Math.max(0,ms));
@@ -707,12 +715,26 @@ async function gsiGeocode(q){
   if(v){try{localStorage.setItem('gsi:'+q,JSON.stringify(v));}catch(e){}} /* 失敗はキャッシュしない（一時的な詰まりを固定化させない） */
   return v;
 }
+function nearbyReference(address){
+ const town=a=>String(a||'').normalize('NFKC').replace(/^日本、?/,'').replace(/〒\s*\d{3}-\d{4}/,'').replace(/\s/g,'').split(/\d/)[0];
+ const key=town(address),own=selfNames().map(nmBase),seen=new Set();
+ if(!key||!window.ReportMasterPlan?.municipality(key)||/[市区町村郡]$/.test(key))return '';
+ const refs=(window.CHINTAI?.items||[]).filter(x=>{
+  const k=nmBase(x.name);
+  if(!k||x.anon||seen.has(k)||own.includes(k)||town(x.addr)!==key||!(x.total>0&&x.men>0)||!/^\/chintai\/jnc_/.test(x.href))return false;
+  seen.add(k);return true;
+ }).slice(0,3);
+ return refs.length?`<div class="subttl">同じ町名の募集例（比較・集計対象外）</div>${refs.map(x=>`<p><a href="https://suumo.jp${esc(x.href)}" target="_blank" rel="noopener">${esc(x.name)} ↗</a>　${esc(x.addr)}　${esc(x.md)}・${esc(x.men)}㎡　月額${esc(x.total.toLocaleString())}円</p>`).join('')}`:'';
+}
 async function suumoSearchCmp(city,pref,md,lat,lon,radius){
   try{
     /* 一覧だけ先に取る（駐車場・番地は距離で絞ってから後追いで取りに行く） */
-    const j=await apiJson('/api/chintai?pref='+encodeURIComponent(pref||'')+'&city='+encodeURIComponent(city)
-      +(md?'&md='+encodeURIComponent(mdGroup(md).join(',')):'')+'&pages=15&detail=0&addr=0');
-    if(!j||!j.found||!(j.items||[]).length)return 0;
+    const base='/api/chintai?pref='+encodeURIComponent(pref||'')+'&city='+encodeURIComponent(city)+'&detail=0&addr=0';
+    const filter=md?'&md='+encodeURIComponent(mdGroup(md).join(',')):'';
+    const requestListings=suffix=>apiJson(base+suffix,{timeoutMs:15000,attempts:1}).catch(()=>null);
+    let j=await requestListings(filter+'&pages=15');
+    if(!j?.items?.length)j=await requestListings('&pages=2');
+    if(!j?.items?.length)return 0;
     window.CMP_FROM_ASSESS=false;
     window.CHINTAI=j;
     /* ★SUUMOは名称非公開の物件に「西鉄天神大牟田線 西鉄久留米駅 2階建」を物件名として出す。
@@ -746,7 +768,7 @@ async function suumoSearchCmp(city,pref,md,lat,lon,radius){
       if(towns.length){
         setStatus('🔎 本物件周辺の町名から募集を追加検索中…');
         const regional=await apiJson('/api/chintai?pref='+encodeURIComponent(pref||'')+'&city='+encodeURIComponent(city)
-          +(md?'&md='+encodeURIComponent(mdGroup(md).join(',')):'')+'&pages=15&detail=0&addr=0&towns='+encodeURIComponent(towns.join(',')));
+          +(md?'&md='+encodeURIComponent(mdGroup(md).join(',')):'')+'&pages=15&detail=0&addr=0&towns='+encodeURIComponent(towns.join(','))).catch(()=>null);
         if(regional&&regional.found){
           window.CMP_REGIONAL=regional.selectedTowns||[];
           j.items=window.ReportComparison.uniqueRooms([...j.items,...(regional.items||[])]);
@@ -818,6 +840,7 @@ async function suumoSearchCmp(city,pref,md,lat,lon,radius){
       if(it.hist&&it.hist.length)window.CMPHIST.set(nzName(it.name),it.hist);
     });
     let n=0;
+    if(picked.length)clearCmpRows();
     for(const it of picked){
       /* addr2＝HOME'Sの建物ページから取れた番地までの住所。あればそちらを使う（ピンが正確になる） */
       addCmpRow([it.name,it.addr2||it.addr||'',it.age==null?'':it.age,it.men||'',it.total],{md:it.md,struct:it.bstruct||'',href:it.href||'',floor:it.floor||''});n++;
@@ -1489,7 +1512,7 @@ function buildCompPaper(cmp,own,appeal,stationTxt,age,addr,opts){
   if(cmp.length===0){
     /* 比較物件が無くても本物件情報は自動表示 */
     tbl=`<div class="subttl">周辺の募集事例</div>
-      <div class="phase" style="font-size:12px;line-height:1.85">調査対象範囲内に、比較できる募集中の物件が見つかりませんでした。</div>
+      <div class="phase" style="font-size:12px;line-height:1.85">調査対象範囲内に、比較できる募集中の物件が見つかりませんでした。</div>${window.CHINTAI?nearbyReference(addr):''}
       <div class="note scronly" style="border:1px dashed #cbd5e1;padding:7px 9px;margin:6px 0 0;background:#f8fafc;color:#334155">🛠️ <b>作成者向けメモ（印刷されません）</b><br>調査範囲を広げるか、築年の条件を広げて取り直してください：
         <button class="addrow" style="margin:4px 4px 0 0;padding:4px 10px;font-size:12px" onclick="widenAge(10)">±10年</button>
         <button class="addrow" style="margin:4px 4px 0 0;padding:4px 10px;font-size:12px" onclick="widenAge(99)">築年を問わない</button>
@@ -2644,7 +2667,7 @@ function syncMasterPlanSection(){
     const content=auto&&municipality?auto.render(municipality,auto.getState(municipality)):window.ReportMasterPlan?window.ReportMasterPlan.render(address):'<div class="paper masterplan-paper"><h2>都市計画マスタープラン</h2><p>資料を読み込めませんでした。再読み込みしてください。</p></div>';
     const snow=[...report.children].find(e=>e.querySelector('h2')?.textContent==='豪雪地帯の指定');
     if(snow)snow.insertAdjacentHTML('beforebegin',content);else report.insertAdjacentHTML('beforeend',content);
-    if(toc){const li=document.createElement('li');li.dataset.masterplan='1';li.innerHTML='<b>'+String(toc.children.length+1).padStart(2,'0')+'</b>都市計画マスタープラン';const snowItem=[...toc.children].find(e=>e.textContent.includes('豪雪地帯の指定'));toc.insertBefore(li,snowItem||null);}
+    if(toc){const li=document.createElement('li');li.dataset.masterplan='1';li.innerHTML='<b>'+String(toc.children.length+1).padStart(2,'0')+'</b>都市計画マスタープラン・将来人口';const snowItem=[...toc.children].find(e=>e.textContent.includes('豪雪地帯の指定'));toc.insertBefore(li,snowItem||null);}
   }
   if(toc)[...toc.children].forEach((e,i)=>{const b=e.querySelector('b');if(b)b.textContent=String(i+1).padStart(2,'0');});
   const heading=report.querySelector('.toc .h');
@@ -2677,6 +2700,16 @@ async function buildReportContent(g){
   if(!cityA){
     const rev=await reverseGeocode(g.lat,g.lon);
     if(rev){g.title=g.title&&g.title.indexOf(rev)<0?g.title+'　'+rev:rev;cityA=cityOf(rev);}
+  }
+  const locationPlan=window.ReportMasterPlan?.municipality(g.title)||window.ReportMasterPlan?.municipality(val('paddr'));
+  if(locationPlan){
+    cityA=locationPlan.name;
+    const auto=window.ReportMasterPlanAuto;
+    if(auto&&document.getElementById('opt_masterplan').checked&&!auto.getState(locationPlan)){
+      auto.load(locationPlan,()=>{
+        if(document.getElementById('report').dataset.masterplanAddress===locationPlan.pref+locationPlan.name)syncMasterPlanSection();
+      });
+    }
   }
   const needAuto=collectCmp().length===0;
   /* 住所入力は、先に番地から建物を確定する。Googleの住所末尾の名前を
@@ -2762,7 +2795,7 @@ async function buildReportContent(g){
      （suumoSearchCmp の中で selfFromChintai を呼んでいる）。 */
   if(needAuto&&cityA){
     setStatus('🔎 '+cityA+'の募集中の類似物件を自動検索中…');
-    const got=await suumoSearchCmp(cityA,prefOf(g.title),val('pmadori')||'',g.lat,g.lon,radius);
+    const got=await suumoSearchCmp(cityA,locationPlan?.pref||prefOf(g.title),val('pmadori')||'',g.lat,g.lon,radius);
     if(!got){
       let n=await gasSearchCmp(cityA,val('pmadori')||'');
       if(n===0){await gasSearchCmp(cityA,val('pmadori')||'');}
@@ -2778,7 +2811,7 @@ async function buildReportContent(g){
       try{ok=!!(await selfByAddr(g,cityA));}catch(e){}
       if(ok&&val('pmadori')&&num('pmens')>0){
         setStatus('🔁 本物件の間取り・面積が確定したので、類似物件を条件付きで取り直しています…');
-        try{clearCmpRows();await suumoSearchCmp(cityA,prefOf(g.title),val('pmadori'),g.lat,g.lon,radius);}catch(e){}
+        try{await suumoSearchCmp(cityA,locationPlan?.pref||prefOf(g.title),val('pmadori'),g.lat,g.lon,radius);}catch(e){}
       }
     }
   }else if(!addrLookupDone&&(selfNeed()||selfNeedsBuilding())){
@@ -2964,7 +2997,7 @@ async function buildReportContent(g){
         入力後は<b>「情報を更新（変更を反映）」</b>を押してください。<br>
         比較する募集情報は、検索先の情報を「まとめて貼り付け」または「比較物件の行を追加」から追加できます。
       </div>
-      ${emptyCmpEditorSlot()}
+      ${nearbyReference(g.title)}${emptyCmpEditorSlot()}
       <div style="margin-top:8px">
         ${city?`<a class="gbtn" target="_blank" rel="noopener" href="https://www.google.com/search?q=${encodeURIComponent(city+' '+md+' 賃貸')}+site%3Asuumo.jp">🔍 SUUMOで${city}の${md}を探す ↗</a>
         <a class="gbtn" target="_blank" rel="noopener" href="https://www.google.com/search?q=${encodeURIComponent(city+' '+md+' 賃貸')}+site%3Aathome.co.jp">🔍 アットホームで探す ↗</a>
@@ -3161,7 +3194,7 @@ async function buildReportContent(g){
 
   document.getElementById('report').innerHTML=h;
   window._lastTitle=g.title;
-  document.getElementById('report').dataset.masterplanAddress=g.title;
+  document.getElementById('report').dataset.masterplanAddress=locationPlan?locationPlan.pref+locationPlan.name:g.title;
   if(typeof syncMasterPlanSection==='function')syncMasterPlanSection();
   document.getElementById('report').style.display='block';
   document.getElementById('toolbar').style.display='block';

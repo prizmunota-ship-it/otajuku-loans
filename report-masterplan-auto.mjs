@@ -1,7 +1,8 @@
+import projections from './report-ipss.mjs';
 import {cacheGet,cachePut,pageCacheKey,storyCacheKey} from './report-masterplan-cache.mjs';
 import {synthesize,planningHorizon} from './report-masterplan-semantic.mjs';
 import {fetchVerified,fetchReviewPack,selectVerified,fingerprint} from './report-masterplan-verified.mjs';
-import {buildStory} from './report-masterplan-story.mjs?v=15.42';
+import {buildStory} from './report-masterplan-story.mjs?v=15.43';
 import {reviewPlan} from './report-masterplan-review.mjs';
 import {needsOCR,createReader} from './report-masterplan-ocr.mjs';
 // Extractive summaries: every displayed statement retains its official PDF/page.
@@ -26,19 +27,37 @@ function attachQR(state){if(state?.status==='ready'&&typeof window!=='undefined'
 const key=m=>m.pref+m.city;
 export function getState(m){return states.get(key(m));}
 const sourceControls=()=>`<details class="mp-tools scronly"><summary>資料の変更・読み込み</summary><label>自治体公式ページのURL <input id="mp-source-url" type="url" placeholder="https://…"></label><button type="button" onclick="window.useMasterPlanURL()">この資料で作成</button><label>公式PDFを選択（複数可）<input type="file" accept="application/pdf" multiple onchange="window.useMasterPlanFiles(this.files)"></label><small>端末内で読取。対象自治体の最新資料を選んでください。</small></details>`;
+
+const ipssURL='https://www.ipss.go.jp/pp-shicyoson/j/shicyoson23/t-page.asp';
+export function population(m){
+ const region=m.pref==='福島県'&&'いわき市 相馬市 南相馬市 広野町 楢葉町 富岡町 川内村 大熊町 双葉町 浪江町 葛尾村 新地町 飯舘村'.split(' ').includes(m.city);
+ const id=m.pref+(region?'浜通り地域':m.city);
+ const values=projections[id]||projections[id.replace('七ケ宿','七ヶ宿').replace('梼原','檮原')];
+ if(!values)return '<p>社人研の自治体別推計なし</p>';
+ const change=(values[3]/values[0]-1)*100;
+ return `<section class="mp-pop"><b>${escape(region?'浜通り地域全体（13市町村）':m.city+'全体')}の人口｜30年間で${change>0?'+':''}${change.toFixed(1)}％</b><div>${values.map((n,i)=>`<span><small>${2020+i*10}年${i?'推計':'国勢調査'}</small><strong>${n.toLocaleString('ja-JP')}人</strong></span>`).join('')}</div></section>`;
+}
+function citation(label,url){
+ let svg='';
+ if(globalThis.window?.qrcode){
+  const q=window.qrcode(0,'M');q.addData(url);q.make();svg=q.createSvgTag({cellSize:2,margin:8,scalable:true});
+ }
+ return `<a class="mp-cite" href="${escape(url)}" target="_blank" rel="noopener">${svg}<span><b>${label} ↗</b><small>${escape(url)}</small></span></a>`;
+}
+const ipssLink=()=>citation('社人研・令和5年推計（結果表1を加工）',ipssURL);
 export function render(m,state){
  if(!state||state.status==='loading')return `<div class="paper masterplan-paper"><h2>都市計画マスタープラン</h2><div class="lead">${escape(m.city)}</div><p role="status">${escape(state?.progress||'公式資料を取得中…')}</p><p class="note">別タブで作業しても処理を続けます。閉じた場合は検索履歴から再開できます。</p><button type="button" onclick="window.cancelMasterPlan()">中止</button></div>`;
- if(state.status==='error')return `<div class="paper masterplan-paper"><h2>都市計画マスタープラン</h2><div class="lead">${escape(m.city)}</div><p>${escape(state.message)}</p><button type="button" onclick="window.retryMasterPlan()">再取得</button><p><a href="${escape(window.ReportMasterPlan.searchUrl(m))}" target="_blank" rel="noopener">公式資料を探す ↗</a></p>${sourceControls()}</div>`;
+ if(state.status==='error')return `<div class="paper masterplan-paper"><h2>都市計画マスタープラン</h2><div class="lead">${escape(m.city)}</div>${population(m)}${ipssLink()}<p>都市計画は未取得です。${escape(state.message)}</p><button type="button" onclick="window.retryMasterPlan()">再取得</button><p><a href="${escape(window.ReportMasterPlan.searchUrl(m))}" target="_blank" rel="noopener">公式資料を探す ↗</a></p>${sourceControls()}</div>`;
  const {source,story,pages,failures}=state;
  const item=x=>x?`<span>${escape(x.display)}</span>${x.url?` <a class="mp-ref" href="${escape(x.url)}#page=${x.page}" target="_blank" rel="noopener">${x.page?'p.'+x.page:'原文'}↗</a>`:''}`:'<span class="note">現状の数値は未確認</span>';
- const link=source.url?`<a class="gbtn" href="${escape(source.url)}" target="_blank" rel="noopener">実際のマスタープランはこちら ↗</a><div class="mp-source-print">${state.qr||''}<span>${escape(source.url)}</span></div>`:'<p class="note">原資料：端末で選択したPDF</p>';
- return `<div class="paper masterplan-paper mp-auto"><h2>${escape(m.city)}｜これからのまちづくり</h2><div class="lead">${escape(source.title)}</div>
- <div class="mp-scope">${source.planKind==='regional'?'都市計画区域全体の方針（市単独の計画ではありません）。':'市町村全体の方針。'}個別物件への該当は原図で確認。</div>
+ const link=`<div class="mp-cites">${source.url?citation('都市計画マスタープラン',source.url):'端末で選択したPDF'}${ipssLink()}</div>`;
+ return `<div class="paper masterplan-paper mp-auto"><h2>${escape(m.city)}｜まちづくりと将来人口</h2><div class="lead">${escape(source.title)}</div>
+ ${population(m)}<div class="mp-scope">${source.planKind==='regional'?'都市計画区域全体の方針（市単独の計画ではありません）。':'市町村全体の方針。'}個別物件への該当は原図で確認。</div>
  ${story.target?`<div class="mp-target">🗓 ${item(story.target)}</div>`:''}
  ${story.rows.length?`<div class="mp-story-head"><b>${escape(story.comparisonLabels?.[0]||'いまの状況')}</b><b>→ ${escape(story.comparisonLabels?.[1]||'これからの方針')}</b></div>`:''}
- ${story.rows.map(r=>`<section class="mp-story-row"><h3>${escape(r.topic)}${r.headline?`｜${escape(r.headline)}`:''}</h3><div class="mp-comparison"><div>${item(r.current)}</div><div>${item(r.future)}</div></div></section>`).join('')}
- <section class="mp-areas"><h3>重点エリア</h3>${story.areas.length?story.areas.map(x=>`<p>${item(x)}</p>`).join(''):'<p class="note">具体的な地区名を確認できませんでした。</p>'}</section>
- ${story.risks.length?`<section class="mp-cautions"><h3>課題・注意点</h3>${story.risks.map(x=>`<p>${item(x)}</p>`).join('')}</section>`:''}
+ ${story.rows.slice(0,2).map(r=>`<section class="mp-story-row"><h3>${escape(r.topic)}${r.headline?`｜${escape(r.headline)}`:''}</h3><div class="mp-comparison"><div>${item(r.current)}</div><div>${item(r.future)}</div></div></section>`).join('')}
+ <section class="mp-areas"><h3>重点エリア</h3>${story.areas.length?story.areas.slice(0,3).map(x=>`<p>${item(x)}</p>`).join(''):'<p class="note">具体的な地区名を確認できませんでした。</p>'}</section>
+ ${story.risks.length?`<section class="mp-cautions"><h3>課題・注意点</h3>${story.risks.slice(0,1).map(x=>`<p>${item(x)}</p>`).join('')}</section>`:''}
  <div class="mp-status">${escape(story.statusText||'上記は構想・方針。個別事業の実施決定は未確認。')}</div>
  ${link}<div class="note">確認 ${escape(source.checkedAt)}｜${state.matchedDocuments?`公式資料${state.matchedDocuments}冊と照合済み`:`${pages}/${state.totalPages||pages}頁読取${state.blankPages?`・白紙${state.blankPages}頁`:``}（画像読取 ${state.ocrPages||0}頁）`}${failures.length||source.omitted?'・一部未読取':''}${state.local?'｜選択資料の自治体・版を要確認':''}</div>${state.semanticError?'<div class="note">'+(state.semanticError==='free_limit'?'本日の無料要約枠に達したため、原文抜粋を表示しています。':'自動要約を完了できなかったため、原文抜粋を表示しています。')+'</div>':''}${failures.length?`<details class="scronly"><summary>読取できなかった箇所（${failures.length}件）</summary>${failures.map(f=>`<p>${escape(f.title)} ${f.page||""}頁：${escape(f.reason)}</p>`).join("")}</details>`:""}${sourceControls()}</div>`;
 }
@@ -49,13 +68,13 @@ export async function load(m,onChange=()=>{},{force=false,sourceURL=null,localFi
  if(!workerMode&&typeof Worker!=='undefined'&&typeof OffscreenCanvas!=='undefined'){
   workers.get(k)?.terminate();
   return new Promise(resolve=>{
-   const w=new Worker(new URL('./report-masterplan-worker.mjs?v=15.42',import.meta.url),{type:'module'});workers.set(k,w);
+   const w=new Worker(new URL('./report-masterplan-worker.mjs?v=15.43',import.meta.url),{type:'module'});workers.set(k,w);
    w.onmessage=({data})=>{if(workers.get(k)!==w)return;if(data.state){Object.assign(state,data.state);attachQR(state);notify();}if(data.type==='complete'||data.type==='failed'){if(data.type==='failed'){Object.assign(state,{status:'error',message:'処理が中断しました。再取得で続きから再開できます。'});notify();}w.terminate();workers.delete(k);resolve(state);}};
    w.onerror=()=>{Object.assign(state,{status:'error',message:'処理が中断しました。再取得で続きから再開できます。'});notify();w.terminate();workers.delete(k);resolve(state);};
    w.postMessage({m,options:{force:true,sourceURL,localFiles}});
   });
  }
- const params=new URLSearchParams({pref:m.pref,city:m.city});if(sourceURL)params.set('source',sourceURL);
+ const params=new URLSearchParams({pref:m.pref,city:m.city,v:"6"});if(sourceURL)params.set('source',sourceURL);
  let ocr=null;
  try{
   let source;

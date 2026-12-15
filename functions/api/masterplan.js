@@ -2,6 +2,7 @@
 import '../../report-municipalities.js';
 const rows=globalThis.ReportMunicipalities;
 const seeds={
+ '福岡県古賀市':'https://www.city.koga.fukuoka.jp/cityhall/work/toshikeikaku/044.php',
  '大阪府大阪市':'https://www.city.osaka.lg.jp/toshikeikaku/page/0000611512.html',
  '北海道札幌市':'https://www.city.sapporo.jp/s360/11546.html',
  '福岡県北九州市':'https://www.city.kitakyushu.lg.jp/contents/07900278.html',
@@ -108,6 +109,15 @@ export async function discover(m,fetcher=fetch,startURL=null){
   const titles=[...page.html.matchAll(/<h1\b[^>]*>([\s\S]*?)<\/h1>/gi)].map(x=>plain(x[1])).filter(Boolean);
   const title=titles.find(x=>plan.test(x)||regional.test(x))||titles[0]||plain(/<title>([\s\S]*?)<\/title>/i.exec(page.html)?.[1]||'');
   const all=links(page.html,page.url,m.host);
+  // An urban planning portal may host several unrelated plans. Select only an unambiguous full plan.
+  if(!plan.test(title)&&!regional.test(title)&&!/旧版|過去|審議会|素案|策定経過/.test(title)){
+   const plans=all.filter(x=>plan.test(x.title)&&!regional.test(x.title)&&/全編|全体版|全文|一括/.test(x.title)&&/\.pdf(?:\?|$)/i.test(x.url)
+    &&!/(?:旧|概要|案）|案\)|素案|原案|改定案|改訂案|地域別|資料編|意見|議案|策定案|計画案)/.test(x.title)&&!blocked(new URL(x.url).pathname,robots));
+   if(plans.length===1){
+    candidates.push({url:page.url,title:m.city+'都市計画マスタープラン',planKind:'municipal',text:plans[0].title,pdfs:plans});
+    if(page.url===seeds[m.pref+m.city])break;
+   }
+  }
   if((plan.test(title)||regional.test(title))&&!/策定経過|策定過程|検討委員|審議会/.test(title)&&!(m.city.endsWith('市')&&/区プラン|区まちづくり|地区別/.test(title))&&priority({title,url:page.url})>50){
    const body=(/<main\b[^>]*>([\s\S]*?)<\/main>/i.exec(page.html)||/<!--\s*本文[^>]*-->([\s\S]*?)<!--/i.exec(page.html))?.[1]||page.html;
    const pdfs=links(body,page.url,m.host).filter(x=>(/\.pdf(?:\?|$)/i.test(x.url)||/PDF|ＰＤＦ/.test(x.title))&&!blocked(new URL(x.url).pathname,robots)&&! /議事|議案|委員|名簿|要綱|意見|パブリック|素案|原案|新旧対照|アンケート|旧計画|前計画|旧版/.test(x.title));
@@ -151,7 +161,7 @@ export async function onRequest({request,env}){
   }
   const start=u.searchParams.get('source');
   if(start&&!safeURL(start,m.host))return json({error:'official_host_required'},400);
-  const key='masterplan:v5:'+pref+city+(start?':'+start:'');
+  const key='masterplan:v6:'+pref+city+(start?':'+start:'');
   const cached=await env?.ZAIKO_KV?.get(key,'json');if(cached)return json(cached);
   const result=await discover(m,fetch,start);
   await env?.ZAIKO_KV?.put(key,JSON.stringify(result),{expirationTtl:86400});

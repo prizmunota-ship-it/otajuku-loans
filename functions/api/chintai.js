@@ -109,7 +109,8 @@ export async function onRequest(context) {
     let total = 0;
     for (let p = 1; p <= pages; p++) {
       const url = base + '&page=' + p;
-      const html = await get(url);
+      let html = await get(url).catch(()=>null);
+      if (!html && p===1) html=await get(base);
       if (!html) break;
       if (p === 1) {
         const t = html.match(/pagination_set-hit[^>]*>\s*([\d,]+)\s*(?:<span[^>]*>)?件/);
