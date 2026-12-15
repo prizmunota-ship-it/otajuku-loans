@@ -17,7 +17,7 @@
           "url": "https://www.city.koga.fukuoka.jp/uploads/source/toshikeikaku/toshimasuzenpen.pdf"
         },
         "future": {
-          "display": "土地利用の転換に合わせ、道路拡幅などで車の流れを改善する方針。",
+          "display": "土地利用の転換に合わせて道路を広げ、車の流れを改善。",
           "page": 44,
           "url": "https://www.city.koga.fukuoka.jp/uploads/source/toshikeikaku/toshimasuzenpen.pdf"
         }
@@ -25,7 +25,7 @@
       {
         "topic": "駅周辺の暮らし",
         "current": {
-          "display": "駅周辺にも十分に活用されていない土地が目立つ。",
+          "display": "駅周辺には未利用や低利用の土地が目立つ。",
           "page": 36,
           "url": "https://www.city.koga.fukuoka.jp/uploads/source/toshikeikaku/toshimasuzenpen.pdf"
         },
@@ -38,12 +38,12 @@
     ],
     "areas": [
       {
-        "display": "JR古賀駅周辺では、商業地を歩いて巡り、途中で休める空間づくりを目指す。",
+        "display": "JR古賀駅前は、歩いて巡れる商業地と休憩空間を整備する方針。",
         "page": 52,
         "url": "https://www.city.koga.fukuoka.jp/uploads/source/toshikeikaku/toshimasuzenpen.pdf"
       },
       {
-        "display": "千鳥駅・ししぶ駅では、接続道路などを整え、駅への移動を便利にする方針。",
+        "display": "千鳥駅・ししぶ駅は接続道路を整え、駅に行きやすくする方針。",
         "page": 35,
         "url": "https://www.city.koga.fukuoka.jp/uploads/source/toshikeikaku/toshimasuzenpen.pdf"
       }
@@ -55,7 +55,7 @@
         "url": "https://www.city.koga.fukuoka.jp/uploads/source/toshikeikaku/toshimasuzenpen.pdf"
       },
       {
-        "display": "郊外や一部の市街地では、人口密度が下がると、身近な店の撤退や公共交通の利便性低下が懸念される。",
+        "display": "郊外や一部の市街地では、人口密度の低下で店舗の撤退や公共交通の利便性低下が懸念される。",
         "page": 32,
         "url": "https://www.city.koga.fukuoka.jp/uploads/source/toshikeikaku/toshimasuzenpen.pdf"
       }
