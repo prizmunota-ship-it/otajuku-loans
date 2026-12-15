@@ -45,3 +45,21 @@ test('integrated city vision uses the linked current book, not an archive',async
  const source=await discover({...m,city:'試験市',host:'example.jp'},async u=>new Response(u.endsWith('/')?'<h1>都市ビジョン</h1>都市計画マスタープランを統合<a href="/vision.pdf"><img alt="【本編】都市ビジョン"></a><a href="/old.pdf">旧都市計画マスタープラン（全編）</a>':''));
  assert.deepEqual(source.pdfs.map(p=>p.url),['https://example.jp/vision.pdf']);
 });
+
+import {comparison} from '../report-masterplan-auto.mjs';
+test('all prefectures compare the same 2020–2050 period',()=>{
+ const prefs=new Set();
+ for(const [pref,,city] of ReportMunicipalities){
+  prefs.add(pref);
+  const h=population({pref,city});
+  if(h.includes('国勢調査'))assert.ok(h.includes('mp-rates')&&h.includes(pref),city);
+ }
+ assert.equal(prefs.size,47);
+ assert.match(population({pref:'北海道',city:'札幌市'}),/-17.0％.*-26.9％.*-11.5％.*緩やか/);
+ assert.match(population({pref:'福岡県',city:'糸島市'}),/-12.8％.*-11.0％/);
+ assert.match(comparison('北海道','市',-20),/北海道より緩やか/);
+ assert.match(comparison('東京都','区',1),/増加率が小さい/);
+ assert.match(comparison('北海道','市',-17.01),/全国と同じ/);
+ assert.match(comparison('北海道','市',-30),/減少率が大きい/);
+ assert.match(comparison('福岡県','市',0),/横ばい/);
+});

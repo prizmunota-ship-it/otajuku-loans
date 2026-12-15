@@ -29,6 +29,29 @@ export function getState(m){return states.get(key(m));}
 const sourceControls=()=>`<details class="mp-tools scronly"><summary>資料の変更・読み込み</summary><label>自治体公式ページのURL <input id="mp-source-url" type="url" placeholder="https://…"></label><button type="button" onclick="window.useMasterPlanURL()">この資料で作成</button><label>公式PDFを選択（複数可）<input type="file" accept="application/pdf" multiple onchange="window.useMasterPlanFiles(this.files)"></label><small>端末内で読取。対象自治体の最新資料を選んでください。</small></details>`;
 
 const ipssURL='https://www.ipss.go.jp/pp-shicyoson/j/shicyoson23/t-page.asp';
+// 社人研 令和5年推計 表II-1 2050年指数（2020年=100）
+// https://www.ipss.go.jp/pp-shicyoson/j/shicyoson23/1kouhyo/gaiyo.pdf#page=19
+const index2050={"全国":83,"北海道":73.1,"青森県":61,"岩手県":64.7,"宮城県":79.5,"秋田県":58.4,"山形県":66.6,"福島県":68,"茨城県":78.3,"栃木県":77.7,"群馬県":78.4,"埼玉県":90.3,"千葉県":90.5,"東京都":102.5,"神奈川県":92.3,"新潟県":69.3,"富山県":73.6,"石川県":79.2,"福井県":74.7,"山梨県":75.5,"長野県":77.2,"岐阜県":74.2,"静岡県":77.9,"愛知県":88.5,"三重県":76.1,"滋賀県":86.5,"京都府":80.5,"大阪府":82.2,"兵庫県":79.7,"奈良県":71.8,"和歌山県":68.5,"鳥取県":73.3,"島根県":74.1,"岡山県":80,"広島県":79.6,"山口県":69,"徳島県":66.8,"香川県":76.2,"愛媛県":70.8,"高知県":65.2,"福岡県":87.2,"佐賀県":76.5,"長崎県":66.2,"熊本県":78,"大分県":74.9,"宮崎県":74.5,"鹿児島県":73.7,"沖縄県":94.8};
+export function comparison(pref,label,change){
+ if(!Object.hasOwn(index2050,pref))return '';
+ const rates=[['全国',index2050.全国],[pref,index2050[pref]]].map(([k,x])=>[k,Math.round(x*10)-1000]);
+ const local=Math.round(Math.abs(change)*10)*Math.sign(change);
+ const rate=n=>(n>0?'+':'')+(n/10).toFixed(1)+'％';
+ const cards=[...rates,[label,local]].map(([k,n])=>`<span>${escape(k)} <b>${rate(n)}</b></span>`).join('');
+ const [a,b]=rates.map(x=>x[1]);
+ const better=local>Math.max(a,b), worse=local<Math.min(a,b);
+ const both='全国・'+pref;
+ let note;
+ if(local===0)note='人口はほぼ横ばいの見込みです。';
+ else if(better&&local<0)note=both+'と比べて、人口減少は緩やかです。';
+ else if(worse&&local<0)note=both+'より人口の減少率が大きい見込みです。';
+ else if(local>0&&b<0)note=both+'で人口が減る一方、人口が増える見込みです。';
+ else if(a===local||b===local)note=(a===b?both:a===local?'全国':pref)+'と同じ人口増減率です。';
+ else if(local>0)note=pref+'より人口の増加率が'+(local>b?'大きい':'小さい')+'見込みです。';
+ else if(b>=0)note=pref+'全体と異なり、人口は減少しますが、全国より緩やかです。';
+ else note='人口減少は'+(a<local?'全国':pref)+'より緩やかで、'+(a<local?pref:'全国')+'より大きい見込みです。';
+ return `<aside class="mp-rates">${cards}</aside><p class="mp-verdict${better?' mp-favorable':''}">${escape(note)}</p>`;
+}
 export function population(m){
  const region=m.pref==='福島県'&&'いわき市 相馬市 南相馬市 広野町 楢葉町 富岡町 川内村 大熊町 双葉町 浪江町 葛尾村 新地町 飯舘村'.split(' ').includes(m.city);
  const id=m.pref+(region?'浜通り地域':m.city);
@@ -42,7 +65,7 @@ export function population(m){
  const diff=values[6]-values[1];
  const outlook=`2025〜2050年の推計は${diff===0?'増減なし':Math.abs(diff).toLocaleString('ja-JP')+'人'+(diff<0?'減':'増')}`;
 
- return `<section class="mp-pop"><b>${escape(region?'浜通り地域全体（13市町村）':m.city+'全体')}の人口｜30年間で${change>0?'+':''}${change.toFixed(1)}％</b><div>${values.filter((_,i)=>i%2===0).map((n,i)=>`<span><small>${2020+i*10}年${i?'推計':'国勢調査'}</small><strong>${n.toLocaleString('ja-JP')}人</strong></span>`).join('')}</div><footer>${outlook}${trend?'。'+trend:''}</footer></section>`;
+ return `<section class="mp-pop"><b>${escape(region?'浜通り地域全体（13市町村）':m.city+'全体')}の人口｜2020年 → 2050年</b><div>${values.filter((_,i)=>i%2===0).map((n,i)=>`<span><small>${2020+i*10}年${i?'推計':'国勢調査'}</small><strong>${n.toLocaleString('ja-JP')}人</strong></span>`).join('')}</div>${comparison(m.pref,region?'浜通り地域':m.city,change)}<footer>${outlook}${trend?'。'+trend:''}</footer></section>`;
 }
 function citation(label,url){
  let svg='';
@@ -51,7 +74,7 @@ function citation(label,url){
  }
  return `<a class="mp-cite" href="${escape(url)}" target="_blank" rel="noopener">${svg}<span><b>${label} ↗</b><small>${escape(url)}</small></span></a>`;
 }
-const ipssLink=()=>citation('社人研・令和5年推計（結果表1を加工）',ipssURL);
+const ipssLink=()=>citation('社人研・令和5年推計（結果表1・表Ⅱ-1を加工）',ipssURL);
 export function render(m,state){
  if(!state||state.status==='loading')return `<div class="paper masterplan-paper"><h2>都市計画マスタープラン</h2><div class="lead">${escape(m.city)}</div><p role="status">${escape(state?.progress||'公式資料を取得中…')}</p><p class="note">別タブで作業しても処理を続けます。閉じた場合は検索履歴から再開できます。</p><button type="button" onclick="window.cancelMasterPlan()">中止</button></div>`;
  if(state.status==='error')return `<div class="paper masterplan-paper"><h2>都市計画マスタープラン</h2><div class="lead">${escape(m.city)}</div>${population(m)}${ipssLink()}<p>都市計画は未取得です。${escape(state.message)}</p><button type="button" onclick="window.retryMasterPlan()">再取得</button><p><a href="${escape(window.ReportMasterPlan.searchUrl(m))}" target="_blank" rel="noopener">公式資料を探す ↗</a></p>${sourceControls()}</div>`;
