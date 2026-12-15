@@ -29,3 +29,13 @@ checkOrder([['out','費用'],['net','差引収支'],['in','家賃'],['total','�
 checkOrder([[undefined,'旧物件'],['other','返済'],['income','会費'],['total','総収支合計'],['prop','物件'],['income','返戻金']],
  ['会費','返戻金','返済','旧物件','物件','総収支合計'],rows=>{ctx.ASSETS.monthlyBook=rows;return ctx.monthlyBookHtml();});
 console.log('PASS: stable display order, unchanged source rows');
+
+ctx.ASSETS.asof='令和8年12月末現在';
+const loan={detail:[{l:'元本',t:'out',v:Array(12).fill(0),o:0}],repaymentSchedule:{schedule:[
+ {date:'2026-12-25',principal:0,interest:281750,payment:281750},
+ {date:'2027-01-25',principal:0,interest:281750,payment:281750},
+ {date:'2026-11-25',interest:281750,payment:281750}
+]}};
+const table=ctx.pDetailTable(loan);
+assert.equal((table.match(/>0<\/td>/g)||[]).length,2);
+assert.match(table,/<td class="fut">0<\/td><td class="yr">0<\/td>/);

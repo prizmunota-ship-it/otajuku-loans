@@ -1428,16 +1428,23 @@ body.editing .editbtn.on{box-shadow:0 2px 10px rgba(14,124,107,.4);}
    return '<div class="mc2"><div class="mc2-h"><span>'+cap+'<small>単位：万円'+(der?'・入力から自動計算':'')+'</small></span><span class="mc2-s">'+(der?'年間 差引':('1〜'+cm+'月 差引'))+' <b class="num">¥'+yen(net)+'</b></span></div>'+achart(m.net,cm)+'</div>';}
   function pDetailTable(p){const det=(p.detail&&p.detail.length)?p.detail:deriveDetail(p);if(!det.length)return '';const der=!(p.detail&&p.detail.length);const cm=der?12:(ASSETS.completeMonths||12);
    const head='<tr><th class="it">項目</th>'+[1,2,3,4,5,6,7,8,9,10,11,12].map((mm,i)=>'<th class="'+(i>=cm?'fut':'')+'">'+mm+'月</th>').join('')+'<th class="yr">年計</th></tr>';
-   const rows=cashFlowRows(det).map(r=>{const cls=r.t==='total'?'rtot':(r.t==='net'?'rnet':'');return '<tr class="'+cls+'"><td class="it">'+esc(r.l)+'</td>'+r.v.map((x,i)=>'<td class="'+(amountConfirmed(r,i,cm)?'confirmed':'fut')+'">'+(x?yen(x):'')+'</td>').join('')+'<td class="yr">'+(r.o?yen(r.o):'')+'</td></tr>';}).join('');
+   // 据置と未入力を区別。予定表に利息のみと明記された月だけ元本ゼロを表示。
+   const year=assetPeriod().year;
+   const scheduled=(p.repaymentSchedule||{}).schedule||[];
+   const deferred=i=>{
+    const period=year+'-'+String(i+1).padStart(2,'0');
+    const entries=scheduled.filter(r=>String(r.date).slice(0,7)===period);
+    return entries.length>0&&entries.every(r=>r.principal===0&&r.interest>0&&r.interest===r.payment);
+   };
+   const rows=cashFlowRows(det).map(r=>{
+    const cls=r.t==='total'?'rtot':(r.t==='net'?'rnet':'');
+    const values=r.v.map((x,i)=>x?yen(x):(r.l==='元本'&&x===0&&deferred(i)?'0':''));
+    const annual=r.o?yen(r.o):(r.o===0&&values.includes('0')?'0':'');
+    return '<tr class="'+cls+'"><td class="it">'+esc(r.l)+'</td>'+values.map((v,i)=>'<td class="'+(amountConfirmed(r,i,cm)?'confirmed':'fut')+'">'+v+'</td>').join('')+'<td class="yr">'+annual+'</td></tr>';
+   }).join('');
    return '<div class="pd-tw"><div class="pd-note">濃字：確定済み ／ 薄字：未確定</div>'+(der?'<div class="pd-note">※ 入力値から自動試算：家賃・管理費は毎月、固都税は納付月に等分、返済は年額÷12。売電や修繕などの実額は「月ごとの調整」で。</div>':'')+'<table class="pd-tbl"><thead>'+head+'</thead><tbody>'+rows+'</tbody></table></div>';}
   function propertyMonthlyPayment(p){
-   // 資産の基準月に合わせる。初回・据置期間の返済を年額平均で置き換えない。
-   const asof=String(ASSETS.asof||'').normalize('NFKC');
-   const jp=asof.match(/(?:令和|R)(\d+)年(\d+)月/);
-   const ad=asof.match(/(20\d{2})[年/.-](\d{1,2})(?:月|[/.-]|$)/);
-   const year=jp?2018+Number(jp[1]):ad?Number(ad[1]):null;
-   const month=jp?Number(jp[2]):ad?Number(ad[2]):null;
-   const period=year&&month>=1&&month<=12?year+'-'+String(month).padStart(2,'0'):null;
+   const {month,period}=assetPeriod();
    const valid=x=>x!==null&&x!==undefined&&x!==''&&Number.isFinite(Number(x))&&Number(x)>=0;
    const scheduled=period&&((p.repaymentSchedule||{}).schedule||[]).filter(r=>String(r.date||'').slice(0,7)===period);
    if(scheduled&&scheduled.length&&scheduled.every(r=>valid(r.payment))){
@@ -1452,6 +1459,16 @@ body.editing .editbtn.on{box-shadow:0 2px 10px rgba(14,124,107,.4);}
     return {amount:rows.reduce((n,r)=>n+Number(r.v[month-1]),0),label:month+'月・元利合計'};
    }
    return {amount:valid(p.payY)?Math.round(Number(p.payY)/12):null,label:'年額÷12の目安'};
+  }
+  function assetPeriod(){
+   // 資産の基準月に合わせる。初回・据置期間の返済を年額平均で置き換えない。
+   const asof=String(ASSETS.asof||'').normalize('NFKC');
+   const jp=asof.match(/(?:令和|R)(\d+)年(\d+)月/);
+   const ad=asof.match(/(20\d{2})[年/.-](\d{1,2})(?:月|[/.-]|$)/);
+   const year=jp?2018+Number(jp[1]):ad?Number(ad[1]):null;
+   const month=jp?Number(jp[2]):ad?Number(ad[2]):null;
+   const period=year&&month>=1&&month<=12?year+'-'+String(month).padStart(2,'0'):null;
+   return {year,month,period};
   }
   function propertyMonthlyPaymentHtml(p){const m=propertyMonthlyPayment(p);
    return '<div class="pc-payment"><span>毎月の返済額</span><b class="num">'+(m.amount===null?'未登録':'¥'+yen(m.amount))+'</b><small>'+m.label+'</small></div>';}
