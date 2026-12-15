@@ -22,3 +22,13 @@ test('detail retry splits failed batches and never assigns another address',asyn
  });
  assert.equal(result[6],null);assert.equal(result[10],rows[10]);assert.equal(result.filter(Boolean).length,11);assert.equal(calls,9);
 });
+test('border probe groups towns, skips own ward and tolerates missing samples',async()=>{
+ const codes=JSON.parse(fs.readFileSync(new URL('../report-city-codes.json',import.meta.url)));
+ const hits=['40136','40137',null,'40136'];
+ const out=await ctx.ReportNetwork.neighbors(33.55,130.35,2000,'福岡県','福岡市早良区',async url=>{
+  if(url.startsWith('/'))return codes;
+  const code=hits.shift();if(!code)throw Error('timeout');
+  return {results:{muniCd:code,lv01Nm:'梅林三丁目'}};
+ });
+ assert.equal(out.length,1);assert.equal(out[0].city,'福岡市城南区');assert.equal([...out[0].towns].join(','),'梅林');
+});

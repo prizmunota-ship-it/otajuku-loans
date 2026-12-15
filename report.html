@@ -247,7 +247,7 @@ table.lst tr.own td{background:#dcfce7;font-weight:800;}
 }
 </style></head><body>
 <div class="wrap">
-<div class="appbar"><div class="lg">🌻 太田塾</div><div class="tg">物件補足レポート</div><div class="tg" style="margin-left:auto;font-weight:800;color:#0f766e">v15.53</div></div>
+<div class="appbar"><div class="lg">🌻 太田塾</div><div class="tg">物件補足レポート</div><div class="tg" style="margin-left:auto;font-weight:800;color:#0f766e">v15.54</div></div>
 
 <div id="inappwarn" style="display:none;background:#fef2f2;border:1.5px solid #fca5a5;border-radius:10px;padding:10px 13px;margin-bottom:12px;font-size:12.5px;line-height:1.8;color:#991b1b;font-weight:700">
   ⚠️ いまLINEなどの<b>アプリ内ブラウザ</b>で開いています。このままだと<b>印刷・PDF保存ができません</b >。<br>
@@ -367,11 +367,11 @@ table.lst tr.own td{background:#dcfce7;font-weight:800;}
 </div>
 
 <script src="/report-comparison.js?v=15.14"></script>
-<script src="/report-network.js?v=2"></script>
+<script src="/report-network.js?v=3"></script>
 <script src="/report-municipalities.js?v=1"></script>
 <script src="/report-masterplan.js?v=6"></script>
 <script src="/vendor/qrcode.js"></script>
-<script type="module" src="/report-masterplan-auto.mjs?v=15.53"></script>
+<script type="module" src="/report-masterplan-auto.mjs?v=15.54"></script>
 <script>
 /* ============ 共通 ============ */
 const STRUCT={wood:{name:"木造",rebuild:150000,useful:22},lgs:{name:"軽量鉄骨造",rebuild:150000,useful:27},steel:{name:"鉄骨造",rebuild:180000,useful:34},rc:{name:"RC",rebuild:200000,useful:47},src:{name:"SRC",rebuild:200000,useful:47}};
@@ -848,6 +848,27 @@ async function suumoSearchCmp(city,pref,md,lat,lon,radius){
         }
       }
     }
+    if(lat&&lon&&radius&&window.ReportMasterPlan&&ReportNetwork.neighbors){
+      const neighbors=await ReportNetwork.neighbors(lat,lon,radius,pref,city).catch(()=>[]);
+      const more=await Promise.all(neighbors.map(async area=>{
+        const q='/api/chintai?pref='+encodeURIComponent(area.pref)+'&city='+encodeURIComponent(area.city)
+          +(md?'&md='+encodeURIComponent(mdGroup(md).join(',')):'')+'&pages=8&detail=0&addr=0';
+        const towns=[...area.towns];
+        const byTown=towns.length?await apiJson(q+'&towns='+encodeURIComponent(towns.join(',')),{timeoutMs:15000,attempts:1}).catch(()=>null):null;
+        const data=byTown?.items?.length?byTown:await apiJson(q,{timeoutMs:15000,attempts:1}).catch(()=>null);
+        if(!data?.items?.length)return [];
+        window.CMP_REGIONAL.push(area.city+(byTown?.items?.length?'（'+towns.join('・')+'）':''));
+        return data.items.filter(x=>!x.anon);
+      }));
+      const extras=window.ReportComparison.uniqueRooms(more.flat());
+      if(extras.length){
+        const keys=[...new Set(extras.map(x=>normTown(x.addr)))].filter(Boolean);
+        for(let i=0;i<keys.length;i+=8)await Promise.all(keys.slice(i,i+8).map(gsiGeocode));
+        for(const x of extras){const g=_gsiGeo[normTown(x.addr)];x._d=g?Math.round(dist(lat,lon,g.lat,g.lon)):null;}
+        window.CMP_FETCHED=window.ReportComparison.uniqueRooms([...j.items.filter(x=>!x.anon),...extras]).length;
+        pool=window.ReportComparison.uniqueRooms([...pool,...extras.filter(x=>x._d!=null&&x._d<=radius+600)]);
+      }
+    }
     /* ★★2026-08-30 太田指示＝「条件が近いものを（同じ建物でもいいので）100室くらい出して、
        その中からさらに近いものを10件に絞る」。
        それまでは「間取り・面積で絞った結果が6件未満なら、その条件を丸ごと捨てる」という
@@ -1160,8 +1181,8 @@ function ownAgeNow(){
 }
 function buildCompPaper(cmp,own,appeal,stationTxt,age,addr,opts){
   opts=opts||{};
-  const actual=num('pactual');
-  if(Number.isSafeInteger(actual)&&actual>0)own={min:actual,max:actual,men:own?.men||num('pmens')};
+  const entered=num('pactual'),actual=Number.isSafeInteger(entered)&&entered>0?entered:0;
+  if(actual)own={min:actual,max:actual,men:own?.men||num('pmens')};
   let appliedAge=ageTol();
   const hasOwn=!!(own&&own.min>0); /* 本物件の賃料が未入力でも募集事例だけは表示する */
   own=own||{min:0,max:0,men:0};
@@ -1412,7 +1433,7 @@ function buildCompPaper(cmp,own,appeal,stationTxt,age,addr,opts){
   const cut=(s,n)=>{s=String(s||'');return s.length>n?s.slice(0,n)+'…':s;};
   let rows='';cmp.forEach((c,i)=>{
     c.no=i+1;
-    const off=ownCity&&c.addr&&c.addr.indexOf(ownCity)<0;if(off)mismatch++;
+    const off=ownCity&&c.addr&&c.addr.indexOf(ownCity)<0&&!(c.d!=null&&c.d<=opts.radius);if(off)mismatch++;
     const dtxt=c.d!=null?(c.d>=1000?(c.d/1000).toFixed(1)+'km':c.d+'m'):'—';
     rows+=`<tr><td class="no"><span style="background:#d97706">${c.no}</span></td><td class="nm">${cut(c.name,16)}</td><td style="font-size:10.5px;color:#475569;white-space:nowrap">${cut((c.addr||'—').replace(/^(北海道|東京都|京都府|大阪府|.{2,3}県)/,'').replace(/^.{2,6}?[市郡].{0,4}?区?/,''),14)}${off?' <span style="color:#d97706">※別</span>':''}</td><td class="r" style="font-weight:700">${dtxt}</td><td class="r">${c.age!=null?'築'+c.age+'年':'—'}</td><td style="font-size:10.5px">${structText(c)}</td><td class="r">${c.men!=null?c.men.toFixed(2)+'㎡':'—'}</td><td class="r">${c.total.toLocaleString()}円</td><td class="r"${c._adj>0?' style="font-weight:700;color:#166534"':''}>${c._adj>0?c._adj.toLocaleString()+'円':(hasAdj?'—':((c.men>0)?Math.round(c.total/c.men).toLocaleString()+'円':'—'))}</td><td class="r" style="font-size:10.5px">${parkTxt(c.name)}</td></tr>`;});
   /* ★成約事例（太田指示 2026-08-14）＝募集中とは別の建物の、掲載が終了した募集の実績。
@@ -1543,7 +1564,7 @@ function buildCompPaper(cmp,own,appeal,stationTxt,age,addr,opts){
   const mdTxt=[srcOf('pmadori')?opts.md:'',(srcOf('pmens')&&own.men>0)?own.men.toFixed(2)+'㎡':''].filter(Boolean).join('／');
   const srcName=k=>k==='suumo'?SRC_SUUMO:(k==='homes'?((SP&&SP.src)||"LIFULL HOME'S 建物情報"):(k==='homes-hist'?"LIFULL HOME'S 賃貸掲載履歴":'作成者の入力値'));
   const mdSrc=mdTxt?srcName(srcOf('pmadori')==='input'?(srcOf('pmens')||'input'):srcOf('pmadori')):'';
-  const rentKey=Number.isSafeInteger(actual)&&actual>0?'actual':srcOf('prentmin');
+  const rentKey=actual?'actual':srcOf('prentmin');
   const rentPeriod=(S&&S.rentPeriod)||'';
   const specTbl=`<div class="bandttl" style="margin-top:0">本物件の概要（比較の基準）</div>
     <table class="calc cmpspec" style="margin-bottom:6px">
@@ -1653,7 +1674,7 @@ function buildCompPaper(cmp,own,appeal,stationTxt,age,addr,opts){
         <span style="font-size:12px;font-weight:800;color:#166534;white-space:nowrap">📈 賃料引き直しの目安</span>
         <span style="font-size:19px;font-weight:900;color:#15803d;line-height:1">月額 ${reset.est.toLocaleString()}円</span>
         <span style="font-size:11px;color:#166534">（${reset.lo.toLocaleString()}〜${reset.hi.toLocaleString()}円）</span>
-        ${hasOwn&&rentKey==='homes-hist'?`<span style="font-size:11.5px;color:#64748b">参考：${rentPeriod||'過去'}の掲載賃料 ${own.min.toLocaleString()}円（現在の賃料・管理費は未確認）</span>`:hasOwn?`<span style="font-size:11.5px;font-weight:800;color:${reset.est>=own.min?'#15803d':'#9a3412'}">${rentKey==='actual'?'現行家賃':rentKey==='suumo'?'募集額':'想定額'} ${own.min.toLocaleString()}円 → 差額  ${reset.est>=own.min?'＋':'△'}${Math.abs(reset.est-own.min).toLocaleString()}円/月（年 ${reset.est>=own.min?'＋':'△'}${(Math.abs(reset.est-own.min)*12).toLocaleString()}円）</span>`:''}
+        ${hasOwn&&rentKey==='homes-hist'?`<span style="font-size:11.5px;color:#64748b">参考：${rentPeriod||'過去'}の掲載賃料 ${ownRent}（現在の賃料・管理費は未確認）</span>`:hasOwn?`<span style="font-size:11.5px;font-weight:800;color:${reset.est>=own.min?'#15803d':'#9a3412'}">${rentKey==='actual'?'現行家賃':rentKey==='suumo'?'募集額':'想定額'} ${own.min.toLocaleString()}円 → 差額  ${reset.est>=own.min?'＋':'△'}${Math.abs(reset.est-own.min).toLocaleString()}円/月（年 ${reset.est>=own.min?'＋':'△'}${(Math.abs(reset.est-own.min)*12).toLocaleString()}円）</span>`:''}
         <span style="font-size:9.5px;color:#166534;flex-basis:100%;line-height:1.4">${reset.mode==='adj'
           ?`周辺${reset.wide?`半径${(window.CMP_WIDE_R||0).toLocaleString()}m以内の`:''}${reset.basis}${reset.n}件を、本物件の${reset.kinds}の差で補正した金額の中央値（${reset.med.toLocaleString()}円/㎡相当）。補正額＝専有面積1㎡あたり500円・築年1年あたり500円・駅徒歩1分あたり300円（募集条件・室内状況により変動）`
           :`周辺${reset.basis}${reset.n}件の㎡単価 中央値${reset.med.toLocaleString()}円/㎡ × ${own.men.toFixed(2)}㎡ による試算（募集条件・室内状況により変動）`}</span>
