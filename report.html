@@ -238,7 +238,7 @@ table.lst tr.own td{background:#dcfce7;font-weight:800;}
 }
 </style></head><body>
 <div class="wrap">
-<div class="appbar"><div class="lg">🌻 太田塾</div><div class="tg">物件補足レポート</div><div class="tg" style="margin-left:auto;font-weight:800;color:#0f766e">v15.47</div></div>
+<div class="appbar"><div class="lg">🌻 太田塾</div><div class="tg">物件補足レポート</div><div class="tg" style="margin-left:auto;font-weight:800;color:#0f766e">v15.48</div></div>
 
 <div id="inappwarn" style="display:none;background:#fef2f2;border:1.5px solid #fca5a5;border-radius:10px;padding:10px 13px;margin-bottom:12px;font-size:12.5px;line-height:1.8;color:#991b1b;font-weight:700">
   ⚠️ いまLINEなどの<b>アプリ内ブラウザ</b>で開いています。このままだと<b>印刷・PDF保存ができません</b >。<br>
@@ -258,6 +258,9 @@ table.lst tr.own td{background:#dcfce7;font-weight:800;}
   <div class="opts">
     <label>調査範囲
       <select id="pradius"><option value="1000">1,000m</option><option value="1500">1,500m</option><option value="2000" selected>2,000m</option></select>
+    </label>
+    <label style="font-weight:700">現物件名
+      <input id="pcurrent" placeholder="任意・改名後の名称" maxlength="70" style="padding:6px 8px;border:1px solid #d1d5db;border-radius:7px;font-size:13px;width:150px">
     </label>
     <label style="font-weight:700" title="購入後に改名した物件など、SUUMO・HOME'S・Googleマップに別の名前で載っている場合に入れてください（例：プライマリー鷹の巣＝シャトレ鷹の巣Ⅴ）">別名・旧名
       <input id="palias" placeholder="例：シャトレ鷹の巣Ⅴ" style="padding:6px 8px;border:1px solid #d1d5db;border-radius:7px;font-size:13px;width:150px">
@@ -358,13 +361,14 @@ table.lst tr.own td{background:#dcfce7;font-weight:800;}
 <script src="/report-municipalities.js?v=1"></script>
 <script src="/report-masterplan.js?v=5"></script>
 <script src="/vendor/qrcode.js"></script>
-<script type="module" src="/report-masterplan-auto.mjs?v=15.47"></script>
+<script type="module" src="/report-masterplan-auto.mjs?v=15.48"></script>
 <script>
 /* ============ 共通 ============ */
 const STRUCT={wood:{name:"木造",rebuild:150000,useful:22},lgs:{name:"軽量鉄骨造",rebuild:150000,useful:27},steel:{name:"鉄骨造",rebuild:180000,useful:34},rc:{name:"RC",rebuild:200000,useful:47},src:{name:"SRC",rebuild:200000,useful:47}};
 const yen=n=>"¥"+Math.round(n).toLocaleString('ja-JP');
 const num=id=>{const v=parseFloat(document.getElementById(id).value);return isNaN(v)?0:v;};
 const val=id=>document.getElementById(id).value.trim();
+document.getElementById('paddr').addEventListener('input',()=>{document.getElementById('pcurrent').value='';});
 const WALK=80,ROAD=1.3; /* 徒歩=道路距離換算(直線×1.3)÷80m/分。駅・バス停はGoogle経路実測で上書き */
 function dist(a,b,c,d){const R=6371000,t=Math.PI/180,x=Math.sin((c-a)*t/2)**2+Math.cos(a*t)*Math.cos(c*t)*Math.sin((d-b)*t/2)**2;return 2*R*Math.asin(Math.sqrt(x));}
 const wmin=m=>Math.max(1,Math.round(m*ROAD/WALK));
@@ -390,8 +394,8 @@ function addrOnly(t){
 }
 /* レポート表記用の住所。①実データで確認できた住所を最優先 ②番地の後ろに付く建物名は落とす
    （Googleは「…14-64 セレストガーデン」のように建物名を足して返すため） */
-function addrPlain(t){
-  let a=(window.SELF&&window.SELF.addr)||addrOnly(t)||'';
+function addrPlain(t,locationOnly=false){
+  let a=(!locationOnly&&window.SELF&&window.SELF.addr)||addrOnly(t)||'';
   /* ⚠️以前は非貪欲マッチだったため、先頭の郵便番号で切れて住所が「〒804-0074」だけになっていた
      （Placesの「建物名　〒〇〇〇-〇〇〇〇 住所」形式で実測・2026-09-16 修正）。
      ①郵便番号を落とす ②都道府県から後ろを住所とみなす（先頭に付く建物名を落とす）
@@ -684,10 +688,10 @@ async function selfByAddr(g,city){
         }
         // 番地は地名を含む全体で照合。過去の掲載名と現名称を分ける。
         const key=x=>String(x||'').normalize('NFKC').replace(/^〒?\d{3}[-−]\d{4}/,'').replace(/\s/g,'').replace(/丁目|番地?|[−‐‑–―－]/g,'-').replace(/(\d)ー(?=\d)/g,'$1-').replace(/号$/,'');
-        const requested=key(val('paddr')), actual=key(j.matched||j.addr);
+        const requested=key(val('paddr').replace(/([0-9０-９]号?)\s+[^\d０-９].*$/,'$1')), actual=key(j.matched||j.addr);
         const local=actual.replace(/^(北海道|東京都|京都府|大阪府|.{2,3}?県)/,'');
         if(!looksLikeName(val('paddr')) && RE_BANTI.test(requested) && actual &&
-           requested!==actual && requested!==local && !requested.startsWith(actual+'号') &&
+           requested!==actual && requested!==local &&
            (requested.includes(city)||requested.includes('県')))break;
         const records=[
           // https://arukonet.jp/detail/b2468705 および所有者確認
@@ -1517,7 +1521,7 @@ function buildCompPaper(cmp,own,appeal,stationTxt,age,addr,opts){
      改名物件は別名（ポータル掲載名）で情報を引くので、そのままだと
      表紙＝プライマリー鷹の巣／この表＝シャトレ鷹の巣Ⅴ と食い違う（2026-08-14 実測）。
      住所を入力した人には従来どおりSUUMO側の建物名を出す。 */
-  const nameCell=((opts.name&&looksLikeName(opts.name))?opts.name:'')||(SP&&SP.currentName)||(S&&S.name?(S.byaddr?'掲載名：':'')+S.name:opts.name)||'';
+  const nameCell=val('pcurrent')||((opts.name&&looksLikeName(opts.name))?opts.name:'')||(SP&&SP.currentName)||(S&&S.name?(S.byaddr?'掲載名：':'')+S.name:opts.name)||'';
   /* ── 間取り・面積：利用者入力かSUUMO実データのときだけ表示 */
   const mdTxt=[srcOf('pmadori')?opts.md:'',(srcOf('pmens')&&own.men>0)?own.men.toFixed(2)+'㎡':''].filter(Boolean).join('／');
   const srcName=k=>k==='suumo'?SRC_SUUMO:(k==='homes'?((SP&&SP.src)||"LIFULL HOME'S 建物情報"):(k==='homes-hist'?"LIFULL HOME'S 賃貸掲載履歴":'作成者の入力値'));
@@ -2386,7 +2390,7 @@ function histSnap(){
   if(!(PENDING&&PENDING.lat))return null;
   return {q:PENDING.query||val('paddr'),ts:Date.now(),
     lat:PENDING.lat,lon:PENDING.lon,title:PENDING.title,name:PENDING.name,moved:!!PENDING.moved,
-    alias:val('palias'),author:val('pauthor'),radius:document.getElementById('pradius').value,
+    current:val('pcurrent'),alias:val('palias'),author:val('pauthor'),radius:document.getElementById('pradius').value,
     opts:['opt_edu','opt_pop','opt_flood','opt_dosha','opt_quake','opt_snow','opt_masterplan'].reduce((o,id)=>{o[id]=document.getElementById(id).checked;return o;},{}),
     madori:val('pmadori'),mens:val('pmens'),rentmin:val('prentmin'),appeal:val('pappeal'),
     ageTol:isFinite(window.__ageTol)?window.__ageTol:null,
@@ -2440,6 +2444,7 @@ async function histPick(i){
   histClose();
   /* ①位置検索に使う入力から先に復元（locateがpaddr/paliasを見るため） */
   el.value=e.q;
+  document.getElementById('pcurrent').value=e.current||'';
   document.getElementById('palias').value=e.alias||'';
   document.getElementById('pauthor').value=e.author||'';
   if(e.radius)document.getElementById('pradius').value=e.radius;
@@ -2581,7 +2586,7 @@ function showConfirm(res,query){
   PENDING={lat:res.lat,lon:res.lon,title:res.title,query:query,name:looksLikeName(query)?query:'',moved:false,
     locType:res.locType||'',psrc:res.src||''};
   const c=document.getElementById('confirm');c.style.display='block';
-  document.getElementById('confaddr').innerHTML='📍 <b>'+res.title+'</b>　<span style="color:#9ca3af">（特定方法：'+(res.src||'地図検索')+'）</span>';
+  document.getElementById('confaddr').innerHTML='📍 <b>'+esc(looksLikeName(query)?res.title:addrPlain(res.title,true))+'</b>　<span style="color:#9ca3af">（特定方法：'+(res.src||'地図検索')+'）</span>';
   const w=document.getElementById('confwarn');
   /* ★Placesは物件名が見つからないと"似た名前の別の建物"を平気で返す（ROOFTOPで返るので
      精度の警告にも掛からない）。実測＝「プライマリー鷹の巣」→「プレアール鷹の巣」（2026-08-30）。
@@ -2893,7 +2898,7 @@ async function buildReportContent(g){
   }else if(!addrLookupDone&&(selfNeed()||selfNeedsBuilding())){
     try{await selfByAddr(g,cityA);}catch(e){}
   }
-  setStatus('📍 '+g.title+'<br>🛰️ 周辺施設・交通データを取得中…（混雑時は取得先を切り替えて自動再取得します）');
+  setStatus('📍 '+esc(addrPlain(g.title,true))+'<br>🛰️ 周辺施設・交通データを取得中…（混雑時は取得先を切り替えて自動再取得します）');
   const nearbyResult=await nearbyTask;
   const els=nearbyResult.elements;
   nearbyUnavailable=!nearbyResult.complete;
@@ -2987,7 +2992,7 @@ async function buildReportContent(g){
   setStatus("📄 取得済みの情報を整理してレポートを作成中…");
   const F=F0;
   const today=new Date();const dstr=today.getFullYear()+'年'+(today.getMonth()+1)+'月'+today.getDate()+'日';
-  const name=query, addr=g.title;
+  const name=esc(val('pcurrent')||(!looksLikeName(query)&&window.SELF?.spec?.currentName)||query), addr=g.title;
   let h='';
 
   /* --- 表紙 --- */

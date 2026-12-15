@@ -30,7 +30,7 @@ function setup(){
   vm.createContext(context);
   vm.runInContext(fs.readFileSync(new URL('../report-comparison.js',import.meta.url),'utf8'),context);
   vm.runInContext("const MD_GROUP=[['1R','1K'],['1DK','1LDK'],['2K','2DK'],['2LDK','3K']];",context);
-  for(const name of ['setByData','srcOf','userNum','looksLikeName','prefOf','cityOf','addrOnly',
+  for(const name of ['setByData','srcOf','userNum','looksLikeName','prefOf','cityOf','addrOnly','addrPlain',
     'selfNeed','selfNeedsBuilding','applySelfBuilding','resetSubjectLookup','applySelfRooms',
     'bantiAddrs','selfByAddr','selfBySpecScan','ownAgeNow','ageTol','mdGroup','sameMd',
     'buildCompPaper','manEn','nzName','buildReportContent','buildReport'])vm.runInContext(fn(name),context);
