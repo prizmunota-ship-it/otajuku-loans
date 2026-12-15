@@ -247,7 +247,7 @@ table.lst tr.own td{background:#dcfce7;font-weight:800;}
 }
 </style></head><body>
 <div class="wrap">
-<div class="appbar"><div class="lg">🌻 太田塾</div><div class="tg">物件補足レポート</div><div class="tg" style="margin-left:auto;font-weight:800;color:#0f766e">v15.54</div></div>
+<div class="appbar"><div class="lg">🌻 太田塾</div><div class="tg">物件補足レポート</div><div class="tg" style="margin-left:auto;font-weight:800;color:#0f766e">v15.55</div></div>
 
 <div id="inappwarn" style="display:none;background:#fef2f2;border:1.5px solid #fca5a5;border-radius:10px;padding:10px 13px;margin-bottom:12px;font-size:12.5px;line-height:1.8;color:#991b1b;font-weight:700">
   ⚠️ いまLINEなどの<b>アプリ内ブラウザ</b>で開いています。このままだと<b>印刷・PDF保存ができません</b >。<br>
@@ -1554,7 +1554,7 @@ function buildCompPaper(cmp,own,appeal,stationTxt,age,addr,opts){
   else {addrCell=addrOnly(addr)||'';addrSrc=window.NAME_MISMATCH?'⚠️地図検索の住所（入力した物件名では特定できず、名前の似た別の建物の可能性あり・要確認）':'Googleマップの住所検索';}
   /* 最寄駅は本レポートの実測値。範囲内に駅が無い場合は「未取得」ではなく事実を書く */
   const stationCell=stationTxt?stationTxt.replace(/^・/,''):((S&&S.station)||'調査対象範囲内に駅なし');
-  const stationSrc=stationTxt?'本レポートの経路実測':(S&&S.station?SRC_SUUMO:'');
+  const stationSrc=stationTxt?(opts.station?.rd?'本レポートの経路実測':'距離からの概算'):(S&&S.station?SRC_SUUMO:'');
   /* ★物件名は表紙と揃えて「利用者が入力した名前」を優先する。
      改名物件は別名（ポータル掲載名）で情報を引くので、そのままだと
      表紙＝プライマリー鷹の巣／この表＝シャトレ鷹の巣Ⅴ と食い違う（2026-08-14 実測）。
@@ -2815,6 +2815,15 @@ function syncMasterPlanSection(){
   if(heading&&toc)heading.textContent='収録内容（全'+toc.children.length+'項目）';
   updateReportTitle();
 }
+// Keep station and route measurements stable during edits to one search.
+const reportStations=new WeakMap();
+function stabilizeStations(g,radius,F){
+  const key=[g.lat,g.lon,radius].join('|');
+  const saved=reportStations.get(g);
+  if(saved?.key===key) F.station=structuredClone(saved.rows);
+  else if(F.station?.length && F.station[0].min>0)
+    reportStations.set(g,{key,rows:structuredClone(F.station)});
+}
 async function buildReportContent(g){
   document.getElementById('go').disabled=true;
   parkCmpEdit();
@@ -3050,6 +3059,7 @@ async function buildReportContent(g){
     }
   }catch(e){}
   setStatus("📄 取得済みの情報を整理してレポートを作成中…");
+  stabilizeStations(g,radius,F0);
   const F=F0;
   const today=new Date();const dstr=today.getFullYear()+'年'+(today.getMonth()+1)+'月'+today.getDate()+'日';
   const name=esc(val('pcurrent')||(!looksLikeName(query)&&window.SELF?.spec?.currentName)||query), addr=g.title;
