@@ -214,9 +214,31 @@ table.lst tr.own td{background:#dcfce7;font-weight:800;}
 .mp-auto .mp-story-row .mp-comparison,.mp-auto .mp-areas p,.mp-auto .mp-cautions p{line-height:1.42}
 .mp-auto .mp-cautions{padding:8px 12px;margin:8px 0}
 .mp-auto .mp-cite svg{min-width:86px}
+@media screen{
+ #report .map.preparing{position:fixed!important;top:0!important;left:0!important;z-index:-1!important;pointer-events:none}
+ .mp-auto .mp-story-row .mp-comparison,.mp-auto .mp-areas p,.mp-auto .mp-cautions p{font-size:17px;line-height:1.65}
+}
+.masterplan-paper.mp-auto h2{font-size:17px}
+.mp-auto .mp-story-head{background:#3d5577;font-size:13px;padding:6px 10px}
+.mp-auto .mp-story-row h3,.mp-auto .mp-areas h3,.mp-auto .mp-cautions h3{font-size:14px;border-left:4px solid #4b7fb5;color:#1f2937;padding-left:8px}
+.mp-auto .mp-target,.mp-auto .mp-pop strong,.mp-auto .mp-pop b{font-size:16px}
+.mp-auto .mp-pop{background:#f1f7fa;border-left-color:#4b7fb5;padding:12px}
+.mp-auto .mp-pop small,.mp-auto .mp-pop footer,.mp-auto .lead{font-size:13px}
+.mp-auto .mp-comparison>div:nth-child(2){background:#f1f6fb}
+.mp-auto .mp-story-row{padding:10px 0}
+.mp-auto .mp-areas p,.mp-auto .mp-cautions p{margin:7px 0}
+.mp-auto .mp-areas{margin:14px 0}
+.mp-auto .mp-cautions{background:#f6f8fb;border-color:#dbe3ee}
+.mp-auto .mp-cautions h3{border-color:#db8319}
+@media print{
+ .mp-auto .mp-story-row .mp-comparison,.mp-auto .mp-areas p,.mp-auto .mp-cautions p{font-size:var(--mp-size,15.2px);line-height:1.55}
+ .mp-auto .mp-pop strong{font-size:16px}
+ .mp-auto .mp-scope,.mp-auto .mp-status,.mp-auto .note{font-size:10px}
+ .mapwrap:has(.preparing)::before{content:"地図を読込中です。レポートの印刷ボタンで再出力してください。";display:block;color:#9a3412}
+}
 </style></head><body>
 <div class="wrap">
-<div class="appbar"><div class="lg">🌻 太田塾</div><div class="tg">物件補足レポート</div><div class="tg" style="margin-left:auto;font-weight:800;color:#0f766e">v15.45</div></div>
+<div class="appbar"><div class="lg">🌻 太田塾</div><div class="tg">物件補足レポート</div><div class="tg" style="margin-left:auto;font-weight:800;color:#0f766e">v15.46</div></div>
 
 <div id="inappwarn" style="display:none;background:#fef2f2;border:1.5px solid #fca5a5;border-radius:10px;padding:10px 13px;margin-bottom:12px;font-size:12.5px;line-height:1.8;color:#991b1b;font-weight:700">
   ⚠️ いまLINEなどの<b>アプリ内ブラウザ</b>で開いています。このままだと<b>印刷・PDF保存ができません</b >。<br>
@@ -336,7 +358,7 @@ table.lst tr.own td{background:#dcfce7;font-weight:800;}
 <script src="/report-municipalities.js?v=1"></script>
 <script src="/report-masterplan.js?v=5"></script>
 <script src="/vendor/qrcode.js"></script>
-<script type="module" src="/report-masterplan-auto.mjs?v=15.44"></script>
+<script type="module" src="/report-masterplan-auto.mjs?v=15.46"></script>
 <script>
 /* ============ 共通 ============ */
 const STRUCT={wood:{name:"木造",rebuild:150000,useful:22},lgs:{name:"軽量鉄骨造",rebuild:150000,useful:27},steel:{name:"鉄骨造",rebuild:180000,useful:34},rc:{name:"RC",rebuild:200000,useful:47},src:{name:"SRC",rebuild:200000,useful:47}};
@@ -1990,7 +2012,7 @@ function fitReportPrint(){
     document.body.appendChild(clone);
     if(p.classList.contains('mp-auto')){
       // Fit the actual text for each municipality, including sources, before scaling.
-      for(const size of [20,19]){
+      for(const size of [15.2,14.5,14]){
         clone.style.setProperty('--mp-size',size+'px');
         p.style.setProperty('--mp-size',size+'px');
         if(clone.offsetHeight*scale<=maxHeight-8)break;
@@ -2161,6 +2183,8 @@ async function ensureMapsLoaded(){
   const y0=window.scrollY;
   for(const el of els){
     if(MAPRDY>=MAPTOT)break;
+    if(el.dataset.loaded)continue;
+    el.classList.remove('preparing');
     window.scrollTo(0,el.getBoundingClientRect().top+window.scrollY-80);
     await new Promise(r=>setTimeout(r,450));
     printBtnState();
@@ -2186,20 +2210,18 @@ async function doPrint(){
   if(document.getElementById('opt_masterplan').checked&&mpMunicipality&&(!window.ReportMasterPlanAuto||window.ReportMasterPlanAuto.getState(mpMunicipality)?.status==='loading')){alert('マスタープランの読取が完了してから印刷してください。');return;}
   const b=document.getElementById('prbtn');
   if(IS_INAPP){printHelp();return;} /* アプリ内ブラウザは印刷機能そのものが無い */
-  if((MAPTOT>0&&MAPRDY>=MAPTOT)||window.__forcePrint){window.print();return;}
+  if(MAPTOT>0&&MAPRDY>=MAPTOT){window.print();return;}
   b.disabled=true;b.textContent='🗺 地図を読み込み中…';
   /* 読み込みが返ってこないとボタンが押せないまま固まる（＝スマホで「何も起きない」状態に見える）。
      20秒で必ず打ち切って操作を返す。 */
   try{await Promise.race([ensureMapsLoaded(),new Promise(r=>setTimeout(r,20000))]);}catch(e){}
   b.disabled=false;
-  if(MAPRDY<MAPTOT)window.__forcePrint=true; /* 次のタップは待たずに印刷する */
-  if(IS_IOS){
-    b.textContent=(MAPRDY>=MAPTOT)?'🖨 準備OK！もう一度押すと印刷':'🖨 このまま印刷する（地図 '+MAPRDY+'/'+MAPTOT+'）';
-    b.style.background='#0f766e';b.style.color='#fff';
-    return;
+  if(!MAPTOT||MAPRDY<MAPTOT){
+    b.textContent='🗺 地図を再確認して印刷';
+    alert('地図の読み込みが完了していません。地図を確認後、もう一度印刷してください。');return;
   }
+  if(IS_IOS){b.textContent='🖨 準備OK！もう一度押すと印刷';return;}
   b.textContent='🖨 PDFで保存 / 印刷';
-  if(MAPRDY<MAPTOT&&!confirm('地図 '+MAPRDY+'/'+MAPTOT+' 枚しか読み込めませんでした。白い地図のページが出る可能性があります。このまま印刷しますか？'))return;
   window.print();
 }
 /* 「印刷できない時は？」の案内。LINE等のアプリ内ブラウザには印刷機能が無いため、
@@ -2233,12 +2255,18 @@ const MAP_MONO=[
   {featureType:'administrative',elementType:'geometry.stroke',stylers:[{saturation:-100},{lightness:-10}]}
 ];
 function initMaps(g){
+  document.querySelectorAll('#report .paper').forEach(p=>{
+    if(!p.querySelector('.map')||p.parentElement.classList.contains('printsheet'))return;
+    const sheet=document.createElement('div');sheet.className='printsheet';p.before(sheet);sheet.appendChild(p);
+  });
   sizeReportMaps();scaleMaps();
   MAPRDY=0;MAPTOT=MAPS.length;window.__forcePrint=false;printBtnState();
+  const run=MAPS;
   MAPS.forEach(cfg=>{
     const el=document.getElementById(cfg.id);if(!el)return;
     const center={lat:cfg.center[0],lng:cfg.center[1]};
-    const map=new google.maps.Map(el,{center:center,zoom:15,mapTypeId:'roadmap',styles:MAP_MONO,
+    el.classList.add('preparing');
+    const map=new google.maps.Map(el,{renderingType:'RASTER',center:center,zoom:15,mapTypeId:'roadmap',styles:MAP_MONO,
       gestureHandling:'cooperative',streetViewControl:false,mapTypeControl:false,fullscreenControl:false,
       zoomControl:true,clickableIcons:false,
       /* ★小数ズームを有効にする（v7.9）。既定は整数刻みのため、赤丸にちょうど合う倍率が
@@ -2273,10 +2301,16 @@ function initMaps(g){
     htmlPins(map,pins);
     /* ★印刷時に地図が出ない対策：全ての地図がタイル読込を終えるまで印刷ボタンを押させない。
        12枚の地図を同時に初期化するため、読み込み完了前に印刷すると白いままのページが混ざる。 */
-    google.maps.event.addListenerOnce(map,'tilesloaded',()=>{MAPRDY++;printBtnState();});
+    let fitted=false;
+    google.maps.event.addListener(map,'tilesloaded',()=>{
+      if(!fitted||map.getZoom()===undefined||run!==MAPS||!el.isConnected||el.dataset.loaded)return;
+      el.dataset.loaded='1';el.classList.remove('preparing');MAPRDY++;printBtnState();
+    });
+    setTimeout(()=>{if(el.isConnected)el.classList.remove('preparing')},18000);
     /* 表示範囲：⚠️構築直後にfitBoundsを呼ぶとタイルが描画されない（実機検証済）。
        必ず最初の'idle'を待ってから合わせること。 */
     google.maps.event.addListenerOnce(map,'idle',()=>{
+      fitted=true;
       if(cfg.fit==='markers'&&(cfg.markers||[]).length){
         const b=circle.getBounds();
         cfg.markers.forEach(mk=>b.extend({lat:mk.lat,lng:mk.lon}));

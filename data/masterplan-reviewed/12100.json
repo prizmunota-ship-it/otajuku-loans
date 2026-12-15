@@ -1,0 +1,70 @@
+{
+  "sourceURL": "https://www.city.chiba.jp/toshi/seisaku/chiba-machi-vision.html",
+  "title": "ちば・まち・ビジョン",
+  "documents": [
+    {
+      "url": "https://www.city.chiba.jp/toshi/seisaku/documents/chiba-machi-vision_230929.pdf",
+      "sha256": "871fba94da7a8b850d0846a0a2ec5a337f1e859d9e70dec494392b8af4302aa0"
+    }
+  ],
+  "story": {
+    "target": {
+      "display": "計画の目標年次は2032年",
+      "page": 11,
+      "url": "https://www.city.chiba.jp/toshi/seisaku/documents/chiba-machi-vision_230929.pdf"
+    },
+    "rows": [
+      {
+        "topic": "千葉駅周辺の商店街",
+        "current": {
+          "display": "店舗が駐車場に変わるなど、駅近くでも土地の低利用が進んでいる。",
+          "page": 118,
+          "url": "https://www.city.chiba.jp/toshi/seisaku/documents/chiba-machi-vision_230929.pdf"
+        },
+        "future": {
+          "display": "容積率の緩和を柔軟に運用し、店舗やオフィスの集積を図る。",
+          "page": 59,
+          "url": "https://www.city.chiba.jp/toshi/seisaku/documents/chiba-machi-vision_230929.pdf"
+        }
+      },
+      {
+        "topic": "幕張新都心",
+        "current": {
+          "display": "業務・研究用地と住宅地など、地区ごとに機能が分かれている。",
+          "page": 120,
+          "url": "https://www.city.chiba.jp/toshi/seisaku/documents/chiba-machi-vision_230929.pdf"
+        },
+        "future": {
+          "display": "各地区をつなぎ、人が行き来しやすい環境をつくる。",
+          "page": 120,
+          "url": "https://www.city.chiba.jp/toshi/seisaku/documents/chiba-machi-vision_230929.pdf"
+        }
+      }
+    ],
+    "areas": [
+      {
+        "display": "千葉都心では、商店街や千葉公園、葭川などの水辺を歩いて回れるようにする方針。",
+        "page": 119,
+        "url": "https://www.city.chiba.jp/toshi/seisaku/documents/chiba-machi-vision_230929.pdf"
+      },
+      {
+        "display": "千城台駅〜桜木駅、みつわ台駅では、駅の近さと緑や農地に触れられる住環境の両立を目指す。",
+        "page": 127,
+        "url": "https://www.city.chiba.jp/toshi/seisaku/documents/chiba-machi-vision_230929.pdf"
+      }
+    ],
+    "risks": [
+      {
+        "display": "モノレール沿線、特に穴川〜千城台間の住宅団地は、人口減少と高齢化が続くと空き家や空き地が増える懸念がある。",
+        "page": 126,
+        "url": "https://www.city.chiba.jp/toshi/seisaku/documents/chiba-machi-vision_230929.pdf"
+      },
+      {
+        "display": "沿線の利用者が減ると、公共交通の減便や運賃上昇につながるおそれがある。",
+        "page": 126,
+        "url": "https://www.city.chiba.jp/toshi/seisaku/documents/chiba-machi-vision_230929.pdf"
+      }
+    ],
+    "statusText": "市の方針と見通し。個別事業の決定や着工時期は別途確認。"
+  }
+}

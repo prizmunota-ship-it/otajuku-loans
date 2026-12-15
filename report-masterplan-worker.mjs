@@ -1,4 +1,4 @@
-import {load} from './report-masterplan-auto.mjs?v=15.44';
+import {load} from './report-masterplan-auto.mjs?v=15.46';
 self.onmessage=async({data})=>{
  const {m,options}=data;
  try{

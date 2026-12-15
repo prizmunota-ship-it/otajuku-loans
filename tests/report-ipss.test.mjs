@@ -30,13 +30,18 @@ test('five-year changes use only projection periods, while the 30-year baseline 
  }
 });
 test('regional evidence and two links survive all reviewed briefs',()=>{
- for(const id of ['40223','01100','40230']){
+ for(const id of ['40223','01100','40230','12100']){
   const pack=JSON.parse(fs.readFileSync('data/masterplan-reviewed/'+id+'.json','utf8'));
-  const [pref,name,city]=ReportMunicipalities.find(r=>r[2]===({'40223':'古賀市','01100':'札幌市','40230':'糸島市'})[id]);
+  const [pref,name,city]=ReportMunicipalities.find(r=>r[2]===({'40223':'古賀市','01100':'札幌市','40230':'糸島市','12100':'千葉市'})[id]);
   const html=render({pref,name,city},{status:'ready',source:{url:pack.sourceURL,title:pack.title},story:pack.story,failures:[]});
   assert.match(html,/地域別の方針と期待される変化/);
   assert.ok(html.includes(pack.story.risks[0].display));
   assert.equal(html.match(/class="mp-cite"/g).length,2);
   if(id==='40223')assert.match(html,/天神では戸建て.*67戸.*51戸.*2015〜2020年度.*商業|天神では戸建て.*67戸.*51戸.*2015〜2020年度.*撤退/);
  }
+});
+
+test('integrated city vision uses the linked current book, not an archive',async()=>{
+ const source=await discover({...m,city:'試験市',host:'example.jp'},async u=>new Response(u.endsWith('/')?'<h1>都市ビジョン</h1>都市計画マスタープランを統合<a href="/vision.pdf"><img alt="【本編】都市ビジョン"></a><a href="/old.pdf">旧都市計画マスタープラン（全編）</a>':''));
+ assert.deepEqual(source.pdfs.map(p=>p.url),['https://example.jp/vision.pdf']);
 });

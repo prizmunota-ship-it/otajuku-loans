@@ -2,6 +2,8 @@
 import '../../report-municipalities.js';
 const rows=globalThis.ReportMunicipalities;
 const seeds={
+ '千葉県千葉市':'https://www.city.chiba.jp/toshi/seisaku/chiba-machi-vision.html',
+ '福岡県糸島市':'https://www.city.itoshima.lg.jp/s021/020/010/020/020/toshi-plan.html',
  '福岡県古賀市':'https://www.city.koga.fukuoka.jp/cityhall/work/toshikeikaku/044.php',
  '大阪府大阪市':'https://www.city.osaka.lg.jp/toshikeikaku/page/0000611512.html',
  '北海道札幌市':'https://www.city.sapporo.jp/s360/11546.html',
@@ -109,6 +111,15 @@ export async function discover(m,fetcher=fetch,startURL=null){
   const titles=[...page.html.matchAll(/<h1\b[^>]*>([\s\S]*?)<\/h1>/gi)].map(x=>plain(x[1])).filter(Boolean);
   const title=titles.find(x=>plan.test(x)||regional.test(x))||titles[0]||plain(/<title>([\s\S]*?)<\/title>/i.exec(page.html)?.[1]||'');
   const all=links(page.html,page.url,m.host);
+  // Integrated plans sometimes link the current book from its cover and archive previous plans below.
+  if(/都市計画マスタープラン/.test(plain(page.html))&&/統合|一体化/.test(plain(page.html))){
+   const covers=links(page.html.replace(/<img\b[^>]*alt="([^"]+)"[^>]*>/gi,' $1 '),page.url,m.host)
+    .filter(x=>/【本編】/.test(x.title)&&title.length>=4&&x.title.includes(title)&&/\.pdf$/i.test(x.url)&&!blocked(new URL(x.url).pathname,robots));
+   if(covers.length===1){
+    candidates.push({url:page.url,title,planKind:'municipal',text:covers[0].title,pdfs:covers});
+    if(page.url===seeds[m.pref+m.city])break;
+   }
+  }
   // An urban planning portal may host several unrelated plans. Select only an unambiguous full plan.
   if(!plan.test(title)&&!regional.test(title)&&!/旧版|過去|審議会|素案|策定経過/.test(title)){
    const plans=all.filter(x=>plan.test(x.title)&&!regional.test(x.title)&&/全編|全体版|全文|一括/.test(x.title)&&/\.pdf(?:\?|$)/i.test(x.url)
@@ -161,7 +172,7 @@ export async function onRequest({request,env}){
   }
   const start=u.searchParams.get('source');
   if(start&&!safeURL(start,m.host))return json({error:'official_host_required'},400);
-  const key='masterplan:v6:'+pref+city+(start?':'+start:'');
+  const key='masterplan:v7:'+pref+city+(start?':'+start:'');
   const cached=await env?.ZAIKO_KV?.get(key,'json');if(cached)return json(cached);
   const result=await discover(m,fetch,start);
   await env?.ZAIKO_KV?.put(key,JSON.stringify(result),{expirationTtl:86400});
