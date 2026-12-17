@@ -1,12 +1,12 @@
 {
-  "asof": "2026/12/16",
+  "asof": "2026/12/17",
   "total": 267,
-  "vacant": 7,
+  "vacant": 8,
   "applied": 11,
-  "taikyo": 1,
-  "lossMan": 61,
+  "taikyo": 2,
+  "lossMan": 62,
   "target": 97,
-  "rate": 97.4,
+  "rate": 97.0,
   "props": [
     {
       "name": "プライマリー上津バイパス",
@@ -165,10 +165,10 @@
     {
       "name": "プライマリー戸畑駅前",
       "units": 21,
-      "vacant": 1,
-      "occupied": 20,
+      "vacant": 2,
+      "occupied": 19,
       "applied": 0,
-      "taikyo": 0,
+      "taikyo": 1,
       "parkTotal": 2,
       "parkVacant": 1,
       "kanri": "DL"
