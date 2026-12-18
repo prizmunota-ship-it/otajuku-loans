@@ -251,7 +251,7 @@ table.lst tr.own td{background:#dcfce7;font-weight:800;}
 }
 </style></head><body>
 <div class="wrap">
-<div class="appbar"><div class="lg">🌻 太田塾</div><div class="tg">物件補足レポート</div><div class="tg" style="margin-left:auto;font-weight:800;color:#0f766e">v15.58</div></div>
+<div class="appbar"><div class="lg">🌻 太田塾</div><div class="tg">物件補足レポート</div><div class="tg" style="margin-left:auto;font-weight:800;color:#0f766e">v15.59</div></div>
 
 <div id="inappwarn" style="display:none;background:#fef2f2;border:1.5px solid #fca5a5;border-radius:10px;padding:10px 13px;margin-bottom:12px;font-size:12.5px;line-height:1.8;color:#991b1b;font-weight:700">
   ⚠️ いまLINEなどの<b>アプリ内ブラウザ</b>で開いています。このままだと<b>印刷・PDF保存ができません</b >。<br>
@@ -277,6 +277,9 @@ table.lst tr.own td{background:#dcfce7;font-weight:800;}
     </label>
     <label style="font-weight:700" title="購入後に改名した物件など、SUUMO・HOME'S・Googleマップに別の名前で載っている場合に入れてください（例：プライマリー鷹の巣＝シャトレ鷹の巣Ⅴ）">別名・旧名
       <input id="palias" placeholder="例：シャトレ鷹の巣Ⅴ" style="padding:6px 8px;border:1px solid #d1d5db;border-radius:7px;font-size:13px;width:150px">
+    </label>
+    <label style="font-weight:700">築年月（任意・入力優先）
+      <input id="pbuilt" type="month" min="1800-01" placeholder="例：2015-04" style="padding:6px 8px;border:1px solid #d1d5db;border-radius:7px;font-size:16px;width:165px">
     </label>
     <label style="font-weight:700">作成者名
       <input id="pauthor" placeholder="例：太田 圭一" style="padding:6px 8px;border:1px solid #d1d5db;border-radius:7px;font-size:13px;width:130px">
@@ -307,7 +310,6 @@ table.lst tr.own td{background:#dcfce7;font-weight:800;}
       <div class="fld"><label>間取り</label><input id="pmadori" placeholder="例：1LDK"></div>
       <div class="fld"><label>専有面積 ㎡</label><input id="pmens" type="number" step="0.01" placeholder="例：41.4"></div>
       <div class="fld"><label>種別・構造<span style="font-weight:400;color:#64748b">（自動取得が違うとき）</span></label><select id="pstruct"><option value="" selected>（自動取得を使う）</option><option value="wood">木造（アパート）</option><option value="lgs">軽量鉄骨（アパート）</option><option value="steel">鉄骨（マンション）</option><option value="rc">RC（マンション）</option><option value="src">SRC（マンション）</option></select></div>
-      <div class="fld"><label for="pbuilt">築年月（任意・入力優先）</label><input id="pbuilt" type="month" min="1800-01" placeholder="例：2015-04" style="min-width:0;width:100%"></div>
       <div class="fld"><label for="pactual">現行家賃（1戸・共益費込／円）</label><input id="pactual" type="number" min="1" step="1" placeholder="任意・駐車場代を除く"></div>
       <div class="fld"><label>想定月額賃料（1戸・円）</label><input id="prentmin" type="number" placeholder="例：63500"></div>
       <div class="fld" style="display:none"><input id="prentmax" type="number"></div>
@@ -376,7 +378,7 @@ table.lst tr.own td{background:#dcfce7;font-weight:800;}
 <script src="/report-municipalities.js?v=1"></script>
 <script src="/report-masterplan.js?v=6"></script>
 <script src="/vendor/qrcode.js"></script>
-<script type="module" src="/report-masterplan-auto.mjs?v=15.58"></script>
+<script type="module" src="/report-masterplan-auto.mjs?v=15.59"></script>
 <script>
 /* ============ 共通 ============ */
 const STRUCT={wood:{name:"木造",rebuild:150000,useful:22},lgs:{name:"軽量鉄骨造",rebuild:150000,useful:27},steel:{name:"鉄骨造",rebuild:180000,useful:34},rc:{name:"RC",rebuild:200000,useful:47},src:{name:"SRC",rebuild:200000,useful:47}};
@@ -1207,7 +1209,6 @@ function subjectVintage(fallback=null){
 function validateVintage(){
   const el=document.getElementById('pbuilt');
   if(!el.validity?.badInput&&(!el.value||subjectVintage().built))return true;
-  document.getElementById('cmpdetails').open=true;
   el.focus();setStatus('築年月は今月以前の年月を指定してください。',true);
   return false;
 }
