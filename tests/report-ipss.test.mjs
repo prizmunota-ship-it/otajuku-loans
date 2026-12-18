@@ -53,16 +53,17 @@ test('all prefectures compare the same 2020–2050 period',()=>{
  for(const [pref,,city] of ReportMunicipalities){
   prefs.add(pref);
   const h=population({pref,city});
-  if(h.includes('国勢調査'))assert.ok(h.includes('mp-rates')&&h.includes(pref),city);
+  if(h.includes('国勢調査'))assert.ok(h.includes('mp-rates')&&h.includes('全国と同じ')&&h.includes(pref+'と同じ'),city);
  }
  assert.equal(prefs.size,47);
  assert.match(population({pref:'北海道',city:'札幌市'}),/-17.0％.*-26.9％.*-11.5％.*全国と同じ増減率の場合より <b>＋6\.6％.*北海道と同じ増減率の場合より <b>＋21\.0％/);
  assert.match(population({pref:'福岡県',city:'糸島市'}),/-12.8％.*-11.0％.*全国と同じ増減率の場合より <b>＋7\.2％.*福岡県と同じ増減率の場合より <b>＋2\.0％/);
  assert.match(comparison('北海道','市',-20),/北海道と同じ増減率の場合より <b>＋9\.4％/);
- assert.doesNotMatch(comparison('北海道','市',-20),/全国と同じ/);
- assert.doesNotMatch(comparison('東京都','区',1),/東京都と同じ/);
- assert.doesNotMatch(comparison('北海道','市',-17.01),/全国と同じ/);
- assert.doesNotMatch(comparison('北海道','市',-30),/mp-gains|ポイント/);
+ assert.match(comparison('北海道','市',-20),/全国と同じ増減率の場合より <b>−3.6％/);
+ assert.match(comparison('東京都','区',1),/東京都と同じ増減率の場合より <b>−1.5％/);
+ assert.match(comparison('北海道','市',-17.01),/全国と同じ増減率の場合より <b>0.0％/);
+ assert.equal(comparison('北海道','市',-30).match(/mp-neutral/g).length,2);
+ assert.match(population({pref:'福岡県',city:'北九州市',name:'北九州市小倉北区'}),/全国と同じ増減率の場合より <b>＋4.5％.*福岡県と同じ増減率の場合より <b>−0.6％/);
  assert.match(comparison('北海道','市',-30),/-17.0％.*-26.9％.*-30.0％/);
  assert.match(comparison('福岡県','市',0),/全国と同じ増減率の場合より <b>＋20\.5％/);
 });
@@ -75,7 +76,7 @@ test('current designated-city wards compare against the parent city',()=>{
  assert.equal(new Set(wards.map(r=>r[2])).size,20);
  for(const [pref,name,city] of wards){
   const html=population(ReportMasterPlan.municipality(pref+name+'1-1'));
-  assert.ok(html.includes(name+'の人口')&&html.includes('mp-ward')&&html.includes(city+'全体'),name);
+  assert.ok(html.includes('全国と同じ')&&html.includes(pref+'と同じ')&&html.includes(name+'の人口')&&html.includes('mp-ward')&&html.includes(city+'全体'),name);
   const future=data[pref+name]?.[6]??({'浜松市中央区':510751,'浜松市浜名区':134766})[name];
   assert.ok(html.includes(future.toLocaleString('ja-JP')+'人'),name);
  }

@@ -47,12 +47,12 @@ export function comparison(pref,label,change,parent=null){
  const rate=n=>(n>0?'+':'')+(n/10).toFixed(1)+'％';
  const cards=[...rates,...(parent?[[parent.city+"全体",parent.rate]]:[]),[label,local]].map(([k,n])=>`<span>${escape(k)} <b>${rate(n)}</b></span>`).join('');
  // Compare 2050 counts from the same local 2020 base, not percentage-point gaps.
- // Skip ties at display precision and any differences rounding to zero.
- const gains=rates.filter(([,n])=>local>n).map(([k,n])=>{
-  const pct=((100+change)/(100+n/10)-1)*100;
-  return pct.toFixed(1)==='0.0'?'':`<span>${escape(k)}と同じ増減率の場合より <b>＋${pct.toFixed(1)}％</b></span>`;
+ const comparisons=rates.map(([k,n])=>{
+  const delta=tenths(((100+change)/(100+n/10)-1)*100);
+  const sign=delta>0?'＋':delta<0?'−':'';
+  return `<span${delta>0?'':' class="mp-neutral"'}>${escape(k)}と同じ増減率の場合より <b>${sign}${(Math.abs(delta)/10).toFixed(1)}％</b></span>`;
  }).join('');
- const summary=gains?`<aside class="mp-gains"><strong>2050年の推計人口</strong>${gains}</aside>`:'';
+ const summary=`<aside class="mp-gains"><strong>2050年の推計人口</strong>${comparisons}</aside>`;
  return `<aside class="mp-rates${parent?' mp-ward':''}">${cards}</aside>${summary}`;
 }
 export function population(m){
