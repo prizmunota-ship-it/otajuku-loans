@@ -24,6 +24,7 @@ export async function onRequest(context) {
     headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'public, max-age=86400', 'access-control-allow-origin': '*' },
   });
   const name = (u.searchParams.get('name') || '').trim();
+  const pref = (u.searchParams.get('pref') || '').trim();
   const city = (u.searchParams.get('city') || '').trim();
   const dbg = u.searchParams.get('debug') ? [] : null;
   if (!name) return json({ found: false, reason: 'no_name' });
@@ -51,14 +52,17 @@ export async function onRequest(context) {
     }
     if (!cands.length) return json({ found: false, reason: 'not_listed', debug: dbg || undefined });
 
-    // ② 名前と市区町村で1件に絞る（別物件を掴まないための照合）
-    //    ⚠️枝番を落とした検索語で当てたときは候補に「オアシス浅生」と「オアシス浅生II」の
-    //    両方が並ぶ。sameName は枝番違いも通すので、先に完全一致を優先しないと
-    //    別棟を掴む。
-    let hit = cands.find((c) => norm(c.name) === norm(name))
-           || cands.find((c) => sameName(c.name, name) && (!city || (c.addr || '').indexOf(city) >= 0))
-           || cands.find((c) => sameName(c.name, name))
-           || (cands.length === 1 ? cands[0] : null);
+    // Do not resolve duplicate names by search order or treat a different wing as a match.
+    const compatible = addr => {
+      const a = norm(addr);
+      return (!city || a.includes(norm(city))) && (!pref || a.includes(norm(pref)));
+    };
+    const matches = cands.filter(c => sameName(c.name, name));
+    const local = matches.filter(c => compatible(c.addr));
+    if (local.length > 1 || (!local.length && matches.length > 1))
+      return json({found:false,reason:'ambiguous_building'});
+    // When the list lacks a usable label, require the detail page to confirm it.
+    const hit = local[0] || matches[0] || (cands.length === 1 ? cands[0] : null);
     if (!hit) return json({ found: false, reason: 'name_mismatch', cands: cands.map((c) => c.name).slice(0, 5), debug: dbg || undefined });
 
     // ③ 物件ページから実データを読む
@@ -88,7 +92,8 @@ export async function onRequest(context) {
     }
     const h1 = (flat(html).match(/\|\s*([^|]{2,40}?)の賃貸物件情報\s*\|/) || [])[1] || '';
     const nm = h1.trim() || (/[\/">]/.test(hit.name) ? '' : hit.name);
-    if (nm && !sameName(nm, name)) return json({ found: false, reason: 'name_mismatch', got: nm, debug: dbg || undefined });
+    if (!compatible(info.addr || hit.addr)) return json({found:false,reason:'location_mismatch'});
+    if (!sameName(nm, name)) return json({ found: false, reason: 'name_mismatch', got: nm, debug: dbg || undefined });
     return json(Object.assign({ found: true, url: purl, src: 'SUUMO物件ライブラリー（実データ）' }, info, { name: nm || name, addr: info.addr || hit.addr, station: info.station || hit.station }));
   } catch (e) {
     return json({ found: false, reason: 'exception: ' + (e && e.message), debug: dbg || undefined });
@@ -104,7 +109,9 @@ function listHits(html) {
     const path = m[1];
     if (out.some((x) => x.path === path)) continue;
     // リンク以降のテキストに「物件名｜住所｜駅」が並ぶ
-    const tail = flat(html.slice(m.index, m.index + 1200));
+    const start = html.indexOf('>', re.lastIndex);
+    if (start < 0) continue;
+    const tail = flat(html.slice(start+1, start+1201).split(/<a\b[^>]*href=["'][^"']*\/library\/tf_/i)[0]);
     const cells = tail.split('|').map((s) => s.trim()).filter(Boolean);
     const nm = cells.find((c) => /[^\s\d]/.test(c) && !/[\/">]/.test(c) && !/^(https?|tf_|築年月|賃貸|売買|イメージ|間取り)/.test(c) && c.length <= 40 && !/[都道府県]$/.test(c)) || '';
     const ad = cells.find((c) => /(北海道|東京都|京都府|大阪府|.{2,3}県).{2,20}/.test(c)) || '';
@@ -202,11 +209,9 @@ function norm(s) {
     .replace(/[ⅠⅡⅢⅣⅤⅥⅦⅧⅨⅩ]/g, (c) => LA[RO.indexOf(c)])
     .toUpperCase();
 }
-/* 完全一致か「A棟・Ⅱ・2号館」程度の短い枝番違いのみ許容（部分一致だと別物件を掴む） */
-function sameName(a, b) {
-  const x = norm(a), y = norm(b);
-  if (!x || !y) return false;
-  if (x === y) return true;
-  const strip = (s) => s.replace(/(棟|号館|番館|館)?$/, '').replace(/[A-Z0-9]{1,3}$/, '');
-  return strip(x) === strip(y) && Math.abs(x.length - y.length) <= 3;
+// Ⅱ and 2 are equivalent. A and B, or Ⅰ and Ⅱ, are not.
+function sameName(a,b) {
+  const key = v => norm(v).replace(/([A-Z0-9])(?:棟|号館|番館)$/,'$1')
+    .replace(/(VIII|VII|VI|IV|IX|III|II|I|V|X)$/, n => String(LA.indexOf(n)+1));
+  return !!key(a) && key(a) === key(b);
 }

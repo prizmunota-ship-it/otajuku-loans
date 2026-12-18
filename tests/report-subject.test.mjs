@@ -33,7 +33,7 @@ function setup(){
   vm.runInContext("const MD_GROUP=[['1R','1K'],['1DK','1LDK'],['2K','2DK'],['2LDK','3K']];",context);
   for(const name of ['setByData','srcOf','userNum','looksLikeName','prefOf','cityOf','addrOnly','addrPlain',
     'selfNeed','selfNeedsBuilding','applySelfBuilding','resetSubjectLookup','applySelfRooms',
-    'bantiAddrs','selfByAddr','selfBySpecScan','ownAgeNow','ageTol','mdGroup','sameMd',
+    'bantiAddrs','selfByAddr','selfBySpecScan','matchListing','subjectVintage','ownAgeNow','ageTol','mdGroup','sameMd',
     'buildCompPaper','manEn','nzName','buildReportContent','buildReport'])vm.runInContext(fn(name),context);
   vm.runInContext("const RE_BANTI=/[0-9０-９]\\s*[-−ー－‐]\\s*[0-9０-９]|[0-9０-９]+\\s*丁目\\s*[-−ー－‐]?\\s*[0-9０-９]|番地?\\s*[0-9０-９]/;",context);
   get('paddr').value='大分県大分市山津町2-1-13';get('pradius').value='1500';
@@ -207,4 +207,58 @@ test('verified address and attributes distinguish current name from archive name
 test('different street number cannot supply a building',async()=>{
  const {c,get}=setup();get('paddr').value='大分県大分市山津町2-1-12';
  await c.selfByAddr(location,'大分市');assert.ok(!c.window.SELF?.name);
+});
+
+test('manual construction date controls selection, table and rent; clearing restores portal date',()=>{
+ const {c,get}=setup();
+ c.window.SELF={name:'テスト',addr:fixture.addr,built:'２０１１年４月',struct:'鉄骨'};
+ const render=()=>{
+   const cmp={name:'テスト用事例',addr:'大分県大分市山津町2丁目2-2',age:15,men:53.22,total:52000,struct:'鉄骨'};
+   const out=c.buildCompPaper([cmp],{min:52000,max:52000,men:53.22},'','',null,fixture.addr,{md:'2DK'});
+   return [out,cmp._adj];
+ };
+ assert.equal(c.ownAgeNow(),15);
+ assert.equal(render()[1],52000);
+ get('pbuilt').value='2015-04';
+ assert.equal(c.ownAgeNow(),11);
+ const [out,adj]=render();assert.equal(adj,54000);
+ assert.match(out,/築11年（2015年4月築）/);assert.match(out,/class="own".*築11年/);
+ get('pbuilt').value='2015-10';assert.equal(c.ownAgeNow(),10);
+ get('pbuilt').value='2026-10';assert.equal(c.ownAgeNow(),null);
+ get('pbuilt').value='';assert.equal(c.ownAgeNow(),15);
+ c.window.SELF.built='2011年13月';assert.equal(c.ownAgeNow(),null);
+});
+test('require matching building, city and prefecture even when a portal returns one candidate',()=>{
+ const {c}=setup(),item={name:'テストⅡ',addr:'福岡県北九州市八幡西区木屋瀬'};
+ assert.ok(c.matchListing(item,'テスト2','北九州市八幡西区','福岡県'));
+ assert.ok(!c.matchListing(item,'テストⅠ'));
+ assert.ok(!c.matchListing(item,'テストⅡ','北九州市小倉北区'));
+ assert.ok(!c.matchListing(item,'テストⅡ','','佐賀県'));
+ assert.ok(!c.matchListing({name:'テストA棟'},'テストB棟'));
+});
+
+test('conflicting dates do not affect rent until the user supplies the month',()=>{
+ const {c,get}=setup();
+ c.window.SELF={built:'2011年4月',builtConflict:true};
+ assert.equal(c.ownAgeNow(),null);
+ const cmp={name:'比較用マンション',addr:'大分県大分市山津町2丁目2-2',age:15,men:53.22,total:52000};
+ const out=c.buildCompPaper([cmp],{min:52000,max:52000,men:53.22},'','',null,fixture.addr,{md:'2DK'});
+ assert.ok(out.includes('要確認（築年月の相違）'));
+ assert.equal(cmp._adj,52000);
+ get('pbuilt').value='2015-04';assert.equal(c.ownAgeNow(),11);
+});
+
+test('library rejects ambiguous names, wrong city and sibling building, accepts matching detail',async()=>{
+ const src=fs.readFileSync(new URL('../functions/api/suumolib.js',import.meta.url),'utf8').replace('export async','async');
+ const run=async(name,city,count=1)=>{
+   const list=Array.from({length:count},(_,i)=>'<a href="/library/tf_40/sc_1/to_'+i+'/">テストⅡ</a><div>福岡県北九州市八幡西区</div>').join('');
+   const detail='<h1>テストⅡの賃貸物件情報</h1><div>住所</div><div>福岡県北九州市八幡西区</div><div>最寄駅</div><div>駅歩5分</div><div>築年月</div><div>2011年4月</div>';
+   const ctx=vm.createContext({Response,URL,fetch:async url=>new Response(url.includes('ichiran')?list:detail)});
+   vm.runInContext(src,ctx);
+   return (await ctx.onRequest({request:{url:'https://example.org/?name='+name+'&city='+city}})).json();
+ };
+ assert.equal((await run('テスト2','北九州市')).built,'2011年4月');
+ assert.equal((await run('テストⅠ','北九州市')).found,false);
+ assert.equal((await run('テストⅡ','福岡市')).found,false);
+ assert.equal((await run('テストⅡ','北九州市',2)).reason,'ambiguous_building');
 });
