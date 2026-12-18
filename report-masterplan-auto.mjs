@@ -32,12 +32,20 @@ const ipssURL='https://www.ipss.go.jp/pp-shicyoson/j/shicyoson23/t-page.asp';
 // 社人研 令和5年推計 表II-1 2050年指数（2020年=100）
 // https://www.ipss.go.jp/pp-shicyoson/j/shicyoson23/1kouhyo/gaiyo.pdf#page=19
 const index2050={"全国":83,"北海道":73.1,"青森県":61,"岩手県":64.7,"宮城県":79.5,"秋田県":58.4,"山形県":66.6,"福島県":68,"茨城県":78.3,"栃木県":77.7,"群馬県":78.4,"埼玉県":90.3,"千葉県":90.5,"東京都":102.5,"神奈川県":92.3,"新潟県":69.3,"富山県":73.6,"石川県":79.2,"福井県":74.7,"山梨県":75.5,"長野県":77.2,"岐阜県":74.2,"静岡県":77.9,"愛知県":88.5,"三重県":76.1,"滋賀県":86.5,"京都府":80.5,"大阪府":82.2,"兵庫県":79.7,"奈良県":71.8,"和歌山県":68.5,"鳥取県":73.3,"島根県":74.1,"岡山県":80,"広島県":79.6,"山口県":69,"徳島県":66.8,"香川県":76.2,"愛媛県":70.8,"高知県":65.2,"福岡県":87.2,"佐賀県":76.5,"長崎県":66.2,"熊本県":78,"大分県":74.9,"宮崎県":74.5,"鹿児島県":73.7,"沖縄県":94.8};
-export function comparison(pref,label,change){
+// 社人研・令和5年推計 総人口および指数（浜松市の区再編後、22138・22139）
+// https://www.ipss.go.jp/pp-shicyoson/j/shicyoson23/6houkoku/houkoku.pdf#page=144
+const reorganized={
+ '静岡県浜松市中央区':[607923,596935,582320,566573,549303,530685,510751],
+ '静岡県浜松市浜名区':[156069,151656,149026,145943,142576,138788,134766]
+};
+const tenths=x=>Math.round(Math.abs(x)*10)*Math.sign(x);
+const changeRate=v=>(v[6]/v[0]-1)*100;
+export function comparison(pref,label,change,parent=null){
  if(!Object.hasOwn(index2050,pref))return '';
  const rates=[['全国',index2050.全国],[pref,index2050[pref]]].map(([k,x])=>[k,Math.round(x*10)-1000]);
- const local=Math.round(Math.abs(change)*10)*Math.sign(change);
+ const local=tenths(change);
  const rate=n=>(n>0?'+':'')+(n/10).toFixed(1)+'％';
- const cards=[...rates,[label,local]].map(([k,n])=>`<span>${escape(k)} <b>${rate(n)}</b></span>`).join('');
+ const cards=[...rates,...(parent?[[parent.city+"全体",parent.rate]]:[]),[label,local]].map(([k,n])=>`<span>${escape(k)} <b>${rate(n)}</b></span>`).join('');
  // Compare 2050 counts from the same local 2020 base, not percentage-point gaps.
  // Skip ties at display precision and any differences rounding to zero.
  const gains=rates.filter(([,n])=>local>n).map(([k,n])=>{
@@ -45,14 +53,20 @@ export function comparison(pref,label,change){
   return pct.toFixed(1)==='0.0'?'':`<span>${escape(k)}と同じ増減率の場合より <b>＋${pct.toFixed(1)}％</b></span>`;
  }).join('');
  const summary=gains?`<aside class="mp-gains"><strong>2050年の推計人口</strong>${gains}</aside>`:'';
- return `<aside class="mp-rates">${cards}</aside>${summary}`;
+ return `<aside class="mp-rates${parent?' mp-ward':''}">${cards}</aside>${summary}`;
 }
 export function population(m){
  const region=m.pref==='福島県'&&'いわき市 相馬市 南相馬市 広野町 楢葉町 富岡町 川内村 大熊町 双葉町 浪江町 葛尾村 新地町 飯舘村'.split(' ').includes(m.city);
  const id=m.pref+(region?'浜通り地域':m.city);
- const values=projections[id]||projections[id.replace('七ケ宿','七ヶ宿').replace('梼原','檮原')];
- if(!values)return '<p>社人研の自治体別推計なし</p>';
- const change=(values[6]/values[0]-1)*100;
+ const base=projections[id]||projections[id.replace('七ケ宿','七ヶ宿').replace('梼原','檮原')];
+ if(!base)return '<p>社人研の自治体別推計なし</p>';
+ const ward=!region&&m.city.endsWith('市')&&m.name?.startsWith(m.city)&&m.name.endsWith('区')
+   &&(reorganized[m.pref+m.name]||projections[m.pref+m.name]);
+ const values=ward||base;
+ const change=changeRate(values);
+ const parent=ward?{city:m.city,rate:tenths(changeRate(base))}:null;
+ const area=ward?m.name:region?'浜通り地域全体（13市町村）':m.city+'全体';
+ const label=ward?m.name.slice(m.city.length):region?'浜通り地域':m.city;
  const periods=values.slice(2).map((v,i)=>({start:2025+i*5,delta:v-values[i+1]}));
  const max=Math.max(...periods.map(x=>Math.abs(x.delta)));
  const peaks=periods.filter(x=>Math.abs(x.delta)===max);
@@ -60,7 +74,16 @@ export function population(m){
  const diff=values[6]-values[1];
  const outlook=`2025〜2050年の推計は${diff===0?'増減なし':Math.abs(diff).toLocaleString('ja-JP')+'人'+(diff<0?'減':'増')}`;
 
- return `<section class="mp-pop"><b>${escape(region?'浜通り地域全体（13市町村）':m.city+'全体')}の人口｜2020年 → 2050年</b><div>${values.filter((_,i)=>i%2===0).map((n,i)=>`<span><small>${2020+i*10}年${i?'推計':'国勢調査'}</small><strong>${n.toLocaleString('ja-JP')}人</strong></span>`).join('')}</div>${comparison(m.pref,region?'浜通り地域':m.city,change)}<footer>${outlook}${trend?'。'+trend:''}</footer></section>`;
+ let footer=outlook+(trend?'。'+trend:'');
+ if(parent){
+   const local=tenths(change),city=parent.rate;
+   const note=local===city?'市全体と同じ増減率'
+     :local<0&&city<0?'市全体より人口減少が'+(local>city?'緩やか':'大きい')
+     :local>0&&city>0?'市全体より人口増加率が'+(local>city?'高い':'低い')
+     :local===0?'横ばい':local>0?'人口増加':'人口減少';
+   footer=escape(label)+'は'+note+'。市全体の2050年推計は'+base[6].toLocaleString('ja-JP')+'人';
+ }
+ return `<section class="mp-pop"><b>${escape(area)}の人口｜2020年 → 2050年</b><div>${values.filter((_,i)=>i%2===0).map((n,i)=>`<span><small>${2020+i*10}年${i?'推計':'国勢調査'}</small><strong>${n.toLocaleString('ja-JP')}人</strong></span>`).join('')}</div>${comparison(m.pref,label,change,parent)}<footer>${footer}</footer></section>`;
 }
 function citation(label,url){
  let svg='';

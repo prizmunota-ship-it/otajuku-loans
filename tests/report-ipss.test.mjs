@@ -66,3 +66,20 @@ test('all prefectures compare the same 2020–2050 period',()=>{
  assert.match(comparison('北海道','市',-30),/-17.0％.*-26.9％.*-30.0％/);
  assert.match(comparison('福岡県','市',0),/全国と同じ増減率の場合より <b>＋20\.5％/);
 });
+
+import '../report-masterplan.js';
+import data from '../report-ipss.mjs';
+test('current designated-city wards compare against the parent city',()=>{
+ const wards=ReportMunicipalities.filter(([,n,c])=>c.endsWith('市')&&n.endsWith('区'));
+ assert.equal(wards.length,171);
+ assert.equal(new Set(wards.map(r=>r[2])).size,20);
+ for(const [pref,name,city] of wards){
+  const html=population(ReportMasterPlan.municipality(pref+name+'1-1'));
+  assert.ok(html.includes(name+'の人口')&&html.includes('mp-ward')&&html.includes(city+'全体'),name);
+  const future=data[pref+name]?.[6]??({'浜松市中央区':510751,'浜松市浜名区':134766})[name];
+  assert.ok(html.includes(future.toLocaleString('ja-JP')+'人'),name);
+ }
+ assert.match(population(ReportMasterPlan.municipality('福岡県北九州市小倉北区城内1-1')),/北九州市全体 <b>-22.4％.*小倉北区 <b>-13.3％.*減少が緩やか/);
+ assert.match(population(ReportMasterPlan.municipality('福岡市早良区梅林6-10-41')),/福岡市全体 <b>\+0.6％.*早良区 <b>-6.1％/);
+ for(const address of ['東京都中央区銀座1','福岡県糸島市前原1'])assert.doesNotMatch(population(ReportMasterPlan.municipality(address)),/mp-ward/);
+});
